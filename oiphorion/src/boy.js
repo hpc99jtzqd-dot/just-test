@@ -28,7 +28,8 @@ vec3 headSpace(vec3 q){
 }
 // 윗부분이 뒤로 쏠리고 이마 쪽은 낮게 부푼 천 모자. 챙은 얇게 말아 올린다.
 float boyCap(vec3 a){
-  a.y-=.018+.048*a.z;
+  // 앞을 조금 들어 올려 위에서 내려다보는 지도 카메라에서도 눈썹이 챙 밑으로 보이게 한다
+  a.y-=.03+.072*a.z;
   vec3 r=a-vec3(.012,.438,-.066);
   r.y-=.025*r.x-.026*r.z;
   float top=sdEll(r,vec3(.551,.285,.52));
@@ -139,7 +140,7 @@ vec3 boyColor(vec3 p,vec3 n,vec3 rd,float id,float px){
   vec3 q=dwLocal(p),v=q-vec3(0.,uDw3.y*.42+uDw3.z,0.),a=headSpace(v);
   float aa=clamp(px*.56,.001,.016);
   vec3 ink=vec3(.174,.159,.196), milk=vec3(1.,.975,.917);
-  vec3 vest=vec3(.293,.202,.199), blue=vec3(.235,.474,.638),color=blue;
+  vec3 vest=vec3(.776,.553,.255), blue=vec3(.235,.474,.638),color=blue;
   float face=0.,unlit=0.;
   if(id==20.){
     vec3 b=coatSpace(v);
@@ -186,7 +187,7 @@ vec3 boyColor(vec3 p,vec3 n,vec3 rd,float id,float px){
         color=mix(color,ink,max(iris,.88*lineAt(eye-1.,.055,aa*9.)));
         float brow=f.y-.127-.227*f.x+1.51*f.x*f.x;
         float mouth=a.y+.229+.52*a.x*a.x;
-        float detail=lineAt(brow,.009+.15*aa,aa)*(1.-smoothstep(.05,.094,abs(f.x)));
+        float detail=lineAt(brow,.012+.3*aa,aa)*(1.-smoothstep(.05,.094,abs(f.x)));
         detail=max(detail,lineAt(mouth,.0065+.22*aa,aa)*(1.-smoothstep(.06,.093,abs(a.x))));
         detail=max(detail,lineAt(a.x+.012+.22*(a.y+.107),.0037,aa)*(1.-smoothstep(.01,.036,abs(a.y+.107))));
         color=mix(color,vec3(.22,.145,.129),detail);

@@ -455,7 +455,7 @@ ${BOY_GLSL}
 /* 잃어버린 모자: 동일한 파란 캡을 풀밭에 살짝 기울여 놓는다. */
 float lostHat(vec3 p,vec4 hat){vec3 q=(p-hat.xyz)/uDw2.x;float b=length(q-vec3(.15,0.,.1))-.95;if(b>.3)return b*uDw2.x;
   vec3 h=rotY(q,hat.w);h=vec3(.94*h.x-.342*h.y,.342*h.x+.94*h.y,h.z);
-  return boyCap(h+vec3(0.,.448,0.))*uDw2.x;}
+  return boyCap(h+vec3(0.,.46,0.))*uDw2.x;}  /* boyCap이 모자를 .012 들어 올린 만큼 내린다 */
 /* 망가진 트램펄린: 한쪽이 땅에 닿게 기울어 누웠고, 테 한 군데가 끊기고 매트가 찢어졌으며 다리 둘이 꺾였다.
    28 테(끊김) / 29 매트(찢김) / 30 다리. 소년의 27(다리·신발)과 나누는 건 소년 몸 좌표로 색을 고르기 때문 */
 vec2 brokenTramp(vec3 p){vec3 q=rotY((p-uBroken.xyz)/uDw2.x,uBroken.w);float b=length(q-vec3(0.,.35,0.))-1.45;if(b>.3)return vec2(b*uDw2.x,28.);

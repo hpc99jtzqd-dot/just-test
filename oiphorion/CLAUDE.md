@@ -147,6 +147,7 @@ node tools/shot.js 1280 800 out.png --at=2026-11-05T10:00 --fixture=lose2 [--vie
 node --test tools/journey.test.cjs tools/map-terrain.test.cjs                             # 단위 시험
 node tools/journey-e2e.cjs                       # 전체 e2e (약 10분). E2E_ONLY=이름일부 로 하나만
 node tools/gallery.js <폴더> 1280 860            # 디자인 점검: 메인·책상·채석장·실험·한 주 보기를 차례로 캡처
+SHOT_DIR=<폴더> node tools/scenes.cjs hero 390 844 week 1 2026-11-02T10:00 lose2   # 장면 차례로 찍기 + 렌더 시간(머리 주석 참고)
 npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대비 검사
 ```
 
