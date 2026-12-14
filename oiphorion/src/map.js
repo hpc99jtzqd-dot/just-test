@@ -297,9 +297,8 @@ laputa:`    vec2 q=door*1.85;
     c=mix(c,vec3(1.9,1.95,2.),wf*.85);                                                                // 가장자리에서 떨어지는 가는 폭포
     float wisp=max(1.-smoothstep(.8,1.05,length((q+vec2(.10,.012))/vec2(.07,.016))),1.-smoothstep(.8,1.05,length((q-vec2(.12,-.03))/vec2(.06,.014))));
     c=mix(c,vec3(.97,.96,1.),wisp*.9);                                                                // 섬을 감싸는 구름 자락`};
-/* 물체 거리 함수. 걷기용(objM)은 소년을 뺀 사본이다: SwiftShader는 if 안의 코드도 늘 실행하므로 코드를 아예 빼야 걷는 비용이 준다.
-   소년은 main에서 따로 짧게 걷는다. 법선·색칠은 소년을 포함한 obj를 쓴다. */
-const objSrc=(M,name,dw)=>`vec2 ${name}(vec3 p,float foliage){
+/* 물체 거리 함수(걷기·법선 공용). 소년은 여기 없다: 소년 겹(BOY_FS)이 풍경 위에 따로 그린다. */
+const objSrc=(M,name)=>`vec2 ${name}(vec3 p,float foliage){
   float d=1e5,id=0.;
   if(uDay>.5)for(int i=0;i<10;i++){if(gNM[i]<.5)continue;vec3 q=p-uNodes[i].xyz;float b=length(q)-3.;float dd=b;if(b<.4)dd=min(sdBox(q-vec3(0.,.7,0.),vec3(.09,.9,.09)),sdBox(q-vec3(0.,1.7,0.),vec3(.8,.32,.12)));if(dd<d){d=dd;id=10.+float(i);}}
   // 하루: 침엽수와 활엽수를 따로 돈다. 한 반복 안에서 '조건 ? 침엽수 : 활엽수'로 고르면 GPU가 두 모양을 다 계산하는 일이 많다.
@@ -329,7 +328,6 @@ const objSrc=(M,name,dw)=>`vec2 ${name}(vec3 p,float foliage){
     if(b>.3){if(b<d){d=b;id=9.;}}
     else{float fr=sdBox(q-vec3(0.,1.35,0.),vec3(.78,1.42,.1));float pn=sdBox(q-vec3(0.,1.3,.06),vec3(.64,1.28,.08));
       if(fr<d){d=fr;id=9.;} if(pn<d){d=pn;id=9.5;}}}
-${dw?`  if(gOM[4]>.5){vec2 w=dwarf(p);if(w.x<d){d=w.x;id=w.y;}}`:''}
   for(int i=0;i<6;i++){if(uDay>.5&&gHM[i]>.5){float h=lostHat(p,uHats[i]);if(h<d){d=h;id=21.;}}}
   if(uDay>.5&&gOM[5]>.5){vec2 bt=brokenTramp(p);if(bt.x<d){d=bt.x;id=bt.y;}}
   return vec2(d,id);
@@ -345,8 +343,7 @@ uniform vec4 uNodes[10]; uniform vec4 uTrees[48]; uniform vec4 uRocks[6];
 uniform vec3 uTent, uSign, uFlag, uDoor; uniform float uSignRot; uniform vec2 uDoorUV;
 uniform vec4 uHouse;  // 오른쪽 들판의 외딴집: 바닥 중심 xyz · 돌린 각도(하루만)
 uniform vec3 uGiant;  // 하늘 끝까지 닿는 거대한 나무: 밑동 중심(하루만)
-uniform vec4 uDw, uDw2;  // 난쟁이: 발 위치 xyz · 바라보는 방향 / 크기 · 찌그러짐 · 켜짐 · 뜬 높이
-uniform vec4 uDw3;  // 모자 씀 · 트램펄린을 발밑에(3선) · 트램펄린 위로 튄 높이 · 트램펄린 없음(그 주에 잃음)
+uniform vec4 uDw, uDw2, uDw3;  // 소년은 소년 겹(BOY_FS)이 그린다. 풍경은 크기 uDw2.x만 쓴다(떨어진 모자·망가진 트램펄린)
 uniform vec4 uHats[6];  // 그 주에 잃은 모자들: 놓인 자리 xyz · 돌린 각도. 없으면 y=-500
 uniform vec4 uBroken;   // 잃은 트램펄린(망가진 채 누움): 자리 xyz · 돌린 각도. 없으면 y=-500
 uniform sampler2D uPath; uniform vec2 uPathOn;  // 샛길·오솔길 거리(R·G) / 각 길이 열렸는지
@@ -505,24 +502,20 @@ vec3 dayTreeN(vec3 p){vec3 n=vec3(0.);float s=gTA.w/1.45;
   return normalize(n);}
 // 광선마다 미리 고른 '가까이 지나갈 수 있는' 나무·표지(1이면 계산). 광선이 경계 구를 아예 안 지나면 그 물체는 걷는 동안 건너뛴다.
 // 직선이 들어가지 않는 구는 아무리 성큼 걸어도 뚫지 않으므로 안전하고, 걸음도 길어진다. 색칠·법선 단계에서는 모두 1.
-float gTM[${M.treeCount}],gNM[10],gRM[${ROCKS.length}],gOM[6],gHM[6];  // gOM: 천막·안내판·깃발·옛 문·소년·망가진 트램펄린
+float gTM[${M.treeCount}],gNM[10],gRM[${ROCKS.length}],gOM[6],gHM[6];  // gOM: 천막·안내판·깃발·옛 문·(비움)·망가진 트램펄린
 float rayNear(vec3 ro,vec3 rd,vec3 c,float r){vec3 o=c-ro;float b=dot(o,rd);return step(-r,b)*step(dot(o,o)-b*b,r*r);}
 void objMaskAll(){for(int i=0;i<${M.treeCount};i++)gTM[i]=1.;for(int i=0;i<10;i++)gNM[i]=1.;for(int i=0;i<${ROCKS.length};i++)gRM[i]=1.;
   for(int i=0;i<4;i++)gOM[i]=1.;gOM[4]=1.;gOM[5]=uBroken.y>-100.?1.:0.;for(int i=0;i<6;i++)gHM[i]=uHats[i].y>-100.?1.:0.;}
-${objSrc(M,'objM',false)}float objNormalDistance(vec3 p){return objM(p,${sceneMode==='day'?'0.':'1.'}).x;}
+${objSrc(M,'objM')}float objNormalDistance(vec3 p){return objM(p,${sceneMode==='day'?'0.':'1.'}).x;}
 vec3 objN(vec3 p){vec3 n=vec3(0.);for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*objNormalDistance(p+k*.004);}return normalize(n);}
-float shadow(vec3 p,float withDw){
+float shadow(vec3 p){
   float res=1.,t=.25;
   // Day hills have a maximum slope below .06; the high sun cannot be occluded by them.
   // Keep tree, sign and character shadows, but avoid 56 terrain probes on the meadow.
   if(uDay<.5){for(int i=0;i<56;i++){vec3 q=p+uL*t;if(q.y>42.)break;float h=q.y-hm(q.xz);res=min(res,9.*h/t);if(res<.01)break;t+=clamp(h*.45,.2,5.);}}
   for(int i=0;i<${M.treeCount*3};i++){vec4 tr=uTrees[i];vec3 oc=tr.xyz-p;float b=dot(oc,uL);if(b>0.){float dd=length(oc-uL*b)-tr.w;res=min(res,clamp(.5+dd*2./max(b,.5)*2.,0.,1.));}}
   if(uDay>.5)for(int i=0;i<10;i++){vec3 oc=uNodes[i].xyz-p;float b=dot(oc,uL);if(b>0.&&b<6.){float dd=length(oc-uL*b)-1.4;res=min(res,clamp(.4+dd*3.,0.,1.));}}
-  if(withDw>.5&&uDw2.z>.5){float s=uDw2.x;
-    for(int i=0;i<4;i++){vec3 c;float r;
-      if(i==0){c=vec3(0.,.76,.04);r=.306;}else if(i==1){c=vec3(0.,1.72,.02);r=.42;}else if(i==2){c=vec3(0.,2.8,.02);r=uDw3.x>.5?.5:.43;}else{c=mix(vec3(0.,1.415,-.398),vec3(0.,.32,0.),uDw3.y);r=.825;}
-      if(i<3)c.y+=uDw3.y*.42+uDw3.z;else if(uDw3.w>.5)break;
-      vec3 oc=uDw.xyz+rotY(c*s,uDw.w)-p;float b=dot(oc,uL);if(b>0.){float dd=length(oc-uL*b)-r*s;res=min(res,clamp(.3+dd*2.2,0.,1.));}}}
+  // 소년의 그림자와 발밑 그늘은 풍경에 넣지 않는다. 소년 겹(BOY_FS)이 풍경 위에 얹는다.
   return clamp(res,0.,1.);
 }
 vec3 SUN=vec3(1.,.95,.86)*2.7;
@@ -604,8 +597,7 @@ vec3 shadeGround(vec3 p,vec3 rd,float t){
   if(uDay>.5)ao*=mix(.55,1.,smoothstep(2.6,4.6,length(rotY(p-uHouse.xyz,uHouse.w).xz/vec2(1.,1.25))));  // 외딴집 접지 그늘
   if(uDay>.5)ao*=mix(.45,1.,smoothstep(13.,30.,length(p.xz-uGiant.xz)));  // 거대한 나무 밑동 그늘
   if(uDay>.5&&uBroken.y>-100.)ao*=mix(.55,1.,smoothstep(.6,2.2,length(p.xz-uBroken.xz)/uDw2.x));
-  if(uDw2.z>.5){float dd=length(p.xz-uDw.xz)/uDw2.x;ao*=mix(mix(.42,.9,clamp(uDw2.w*.7,0.,1.)),1.,smoothstep(.35,1.3,dd));}
-  float dif=max(dot(n,uL),0.)*shadow(p+n*.08,1.);
+  float dif=max(dot(n,uL),0.)*shadow(p+n*.08);
   if(uDay>.5){
     // Dapple only beneath the crowns. The flower clearing stays sunlit.
     float canopy=0.;
@@ -628,23 +620,19 @@ vec3 shadeCloud(vec3 p,vec3 rd,float t){
   float far=smoothstep(150.,700.,t);n=normalize(mix(n,vec3(0.,1.,0.),far*.7));
   float dif=clamp(dot(n,uL)*.65+.35,0.,1.);
   float sh=1.;
-  if(p.x>-80.&&p.x<150.&&p.z>-120.&&p.z<60.) sh=shadow(p+vec3(0.,.1,0.),1.);
+  if(p.x>-80.&&p.x<150.&&p.z>-120.&&p.z<60.) sh=shadow(p+vec3(0.,.1,0.));
   float cav=mix(.62,1.,c.a)*mix(.85,1.,c.r);
   vec3 lit=vec3(.75,.79,.81),dark=vec3(.29,.38,.47);
   vec3 col=mix(dark,lit,dif*mix(.35,1.,sh))*cav;
   col+=vec3(.9,.95,1.)*.35*pow(1.-max(dot(n,-rd),0.),4.)*sh;
   return col;
 }
-vec3 shadeObj(vec3 p,vec3 rd,float id,float t,bool onBoy){
-  // Canopy normals do not need four complete scene SDF evaluations. The boy,
-  // his cap and trampoline retain their original precise tetrahedral normal.
+vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
+  // Canopy normals do not need four complete scene SDF evaluations.
   vec3 n;
-  if(uDay>.5&&id>1.5&&id<2.5){n=dayTreeN(p);}else if(uDay>.5&&onBoy){
-    n=vec3(0.);for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*dwarf(p+k*.004).x;}n=normalize(n);
-    return boyColor(p,n,rd,id,2.*t/(uFl*uRes.y*uDw2.x));
-  }else n=objN(p);
+  if(uDay>.5&&id>1.5&&id<2.5){n=dayTreeN(p);}else n=objN(p);
   float leafGlow=0.,toon=0.;
-  float sh=shadow(p+n*.06,0.);
+  float sh=shadow(p+n*.06);
   float dif=max(dot(n,uL),0.)*sh;
   vec3 alb=vec3(.5);float spec=0.,gloss=8.,emi=0.;
   vec3 ref=reflect(rd,n);float fre=pow(1.-max(dot(n,-rd),0.),5.);
@@ -822,17 +810,7 @@ void main(){
       if(h>0.){float t=max(b-sqrt(h),.5),te=min(b+sqrt(h),tl);
         for(int j=0;j<48;j++){if(t>te)break;vec3 q=ro+rd*t-a.xyz+vec3(0.,2.35*s,0.);float d=length(q-vec3(0.,clamp(q.y,s,3.4*s),0.))-2.65*s;if(d<.4)d=leafyT(q/s,float(i)).x*s;
        if(d<.0015*t){trT=t;tl=t;gTA=a;gTI=float(i);break;}t+=d*.9;}}}}`:''}
-  // 소년은 세로로 긴 경계 상자를 통과하는 광선만 계산한다.
-  float dwT=-1.,dwId=20.;
-  if(uDay>.5&&uDw2.z>.5){
-    vec3 boxCenter=uDw.xyz+vec3(0.,1.72+uDw3.y*(.42+uDw3.z)*.5,0.)*uDw2.x;
-    vec3 ext=vec3(uDw3.w>.5?.92:1.32,1.80+uDw3.y*(.42+uDw3.z)*.5,uDw3.w>.5?.92:1.32)*uDw2.x;
-    vec3 lo=(boxCenter-ro-ext)/rd,hi=(boxCenter-ro+ext)/rd;
-    vec3 nearT=min(lo,hi),farT=max(lo,hi);
-    float t=max(max(nearT.x,nearT.y),max(.5,nearT.z)),te=min(min(farT.x,farT.y),farT.z);
-    if(hit>0.)te=min(te,hit);if(trT>0.)te=min(te,trT);
-    if(t<te){
-      for(int j=0;j<96;j++){if(t>te)break;vec2 w=dwarf(ro+rd*t);if(w.x<.000235*t){dwT=t;dwId=w.y;break;}t+=w.x*.82;}}}
+  // 소년은 풍경에 넣지 않는다. 소년 겹(BOY_FS)이 이 풍경 위에 따로 그린다.
   // 물건
   vec3 bmin=vec3(-72.,-18.,-48.),bmax=vec3(56.,${sceneMode==='day'?22:46}.,48.);  // 하루 물체는 가장 높은 나무도 18 안팎이라 천장을 낮춰 하늘 광선이 빨리 빠져나가게
   vec3 iv=1./rd,t0=(bmin-ro)*iv,t1=(bmax-ro)*iv,tmn=min(t0,t1),tmx=max(t0,t1);
@@ -843,14 +821,13 @@ void main(){
     if(uDay>.5)for(int i=0;i<10;i++)gNM[i]=rayNear(ro,rd,uNodes[i].xyz,3.3);
     for(int i=0;i<${ROCKS.length};i++)gRM[i]=rayNear(ro,rd,uRocks[i].xyz,2.4);
     gOM[0]=rayNear(ro,rd,uTent-vec3(0.,1.7,0.),3.4);gOM[1]=rayNear(ro,rd,uSign+vec3(0.,3.,0.),3.9);gOM[2]=rayNear(ro,rd,uFlag+vec3(.7,2.,0.),2.8);
-    gOM[3]=rayNear(ro,rd,uDoor+vec3(0.,1.3,0.),2.4);gOM[4]=uDw2.z>.5?rayNear(ro,rd,uDw.xyz+vec3(0.,2.1*uDw2.x,0.),4.5*uDw2.x+1.):0.;
+    gOM[3]=rayNear(ro,rd,uDoor+vec3(0.,1.3,0.),2.4);gOM[4]=0.;
     gOM[5]=uBroken.y>-100.?rayNear(ro,rd,uBroken.xyz,2.*uDw2.x+.5):0.;
     for(int i=0;i<6;i++)gHM[i]=uHats[i].y>-100.?rayNear(ro,rd,uHats[i].xyz,1.6*uDw2.x+.4):0.;
-    if(trT>0.)lim=min(lim,trT);if(dwT>0.)lim=min(lim,dwT);
+    if(trT>0.)lim=min(lim,trT);
     for(int i=0;i<160;i++){vec2 o=objM(ro+rd*tt,${sceneMode==='day'?'0.':'1.'});if(o.x<(o.y>19.5?.0004:.0015)*tt){ot=tt;oid=o.y;break;}tt+=o.x*.9;if(tt>lim)break;}
     objMaskAll();}
   if(trT>0.&&(ot<0.||trT<ot)){ot=trT;oid=2.;}
-  if(dwT>0.&&(ot<0.||dwT<ot)){ot=dwT;oid=dwId;}
   // 외딴집: 경계 구(반지름 3.8)와 만나는 광선만 집 모양으로 짧게 걷는다
   float ht=-1.;
   if(uDay>.5){vec3 oc=ro-uHouse.xyz-vec3(0.,2.1,0.);float b=dot(oc,rd),hh=b*b-dot(oc,oc)+14.44;
@@ -867,14 +844,14 @@ void main(){
   vec3 col;
   if(gt>0.){col=shadeGiant(ro+rd*gt,rd);}
   else if(ht>0.){col=fogit(shadeHouse(ro+rd*ht,rd),ht,rd);}
-  else if(ot>0.){col=shadeObj(ro+rd*ot,rd,oid,ot,ot==dwT);col=fogit(col,ot,rd);}
+  else if(ot>0.){col=shadeObj(ro+rd*ot,rd,oid,ot);col=fogit(col,ot,rd);}
   ${sceneMode==='day'?`else if(hit>0.){vec3 p=ro+rd*hit;col=fogit(shadeGround(p,rd,hit),hit,rd);}`:`else if(hit>0.){vec3 p=ro+rd*hit;col=kind<1.5?fogit(shadeGround(p,rd,hit),hit,rd):mix(fogit(shadeCloud(p,rd,hit),hit,rd),gSky,smoothstep(260.,650.,hit));}
   else if(rd.y<0.){float tt=(CY+2.-ro.y)/rd.y;col=mix(fogit(shadeCloud(ro+rd*tt,rd,tt),tt,rd),gSky,smoothstep(260.,650.,tt));}`}  // 하루에는 구름 바다가 없다
   else col=gSky;
   // 문 빛
   {vec3 dc=uDoor+vec3(0.,1.3,0.)-ro;float b=dot(dc,rd);if(b>0.){float g=length(dc-rd*b);col+=lin(vec3(1.,.95,.8))*.7*exp(-g*g*.12)*(hit<0.||hit>b-2.?1.:.0);}}
   if(uDay>.5&&(ot>0.||gt>0.||ht>0.||hit>0.)){
-    float light=oid>=19.5?.52:1.;
+    float light=oid>=19.5?.52:1.;  // 떨어진 모자·망가진 트램펄린은 소년처럼 저녁빛을 덜 받는다
     col*=mix(vec3(1.),vec3(1.2,.73,.54),uDusk*light);
     col*=mix(vec3(1.),vec3(.13,.25,.49),uNight*light);
     col+=vec3(.012,.018,.058)*uNight;
@@ -885,14 +862,156 @@ void main(){
   if(uDay>.5)col=mix(col,col*vec3(1.02,.97,1.05)+vec3(.035,.02,.05),.15);  // 파스텔 그레이딩: 그늘을 라벤더 쪽으로 살짝 들어 올림
   float vg=1.-.12*dot(uv*.5,uv*.5);col*=vg;
   col+=(h12(gl_FragCoord.xy)-.5)/255.;
-  gl_FragColor=vec4(col,1.);
+  // 하루: 알파에 '소년을 가릴 수 있는 물체'까지의 거리를 log2로 적는다(땅·하늘은 1 = 가리지 않음).
+  // 소년 겹은 이 값으로 앞에 선 나무·표지를 소년보다 먼저 그린다. 8비트라 2.4%씩 끊기므로 비교에 여유를 둔다.
+  float occ=gt>0.?gt:ht>0.?ht:ot;
+  gl_FragColor=vec4(col,${sceneMode==='day'?'occ>0.?clamp(log2(max(occ,1.))/9.,0.,.99):1.':'1.'});
 }`;
 }
+/* 소년 겹(하루 장면만). 풍경은 텍스처(uBg)에 한 번만 그려 두고, 소년이 움직이면 소년 둘레만 두 번에 나눠 다시 그린다.
+   풍경 셰이더(나무·집·거대한 나무·땅 색칠)를 다시 돌리지 않으므로 한 장면이 훨씬 가볍다.
+   ① 땅 겹(BOY_GROUND_FS): 있던 자리 ∪ 갈 자리(그림자 포함) 사각형. 바탕을 옮겨 적고, 땅에 소년의 그림자(구 넷)와 발밑 그늘을 얹는다.
+      풍경 색을 톤 매핑·색 보정 전의 빛으로 되돌려 햇빛·하늘빛 비율만큼 줄인 뒤 main과 같은 순서로 다시 매핑한다.
+      그림자 밖은 계산이 항등이라 바탕 픽셀이 그대로 나온다(이음매 없음).
+   ② 소년 겹(BOY_FS): 몸짓에 맞춘 좁은 상자(uBox, 소년 좌표)의 화면 사각형만. 소년을 걷고, 맞지 않은 픽셀은 버린다(discard).
+      풍경 알파의 '가리는 물체까지 거리'보다 멀면 걷지 않는다(앞에 선 나무·표지 뒤로 숨는다).
+   SwiftShader는 if 안을 늘 계산하고, 반복문도 첫 바퀴는 늘 돈다. 그래서 비싼 소년 계산은 좁은 사각형에만 그리고,
+   법선은 걷는 반복문의 뒤쪽 네 바퀴로 잰다(거리 함수가 한 번만 들어가 기계어 옮기기도 짧다).
+   마지막 색 처리(저녁빛, 톤 매핑, 채도, 파스텔, 비네트, 디더)는 풍경 main의 끝과 같아야 한다. 한쪽을 고치면 함께 고친다. */
+const BOY_COMMON=`precision highp float;
+uniform vec2 uRes; uniform vec3 uRo,uCu,uCv,uCw,uL; uniform float uFl,uDusk,uNight;
+uniform vec4 uDw,uDw2,uDw3,uGround; uniform sampler2D uBg;
+float h12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+const vec3 DUSK=vec3(1.2,.73,.54),NIGHT=vec3(.13,.25,.49),NIGHT_ADD=vec3(.012,.018,.058),LUMA=vec3(.299,.587,.114),AIR=vec3(.32,.59,.68);
+const vec3 PASTEL_K=vec3(1.003,.9955,1.0075),PASTEL_B=vec3(.00525,.003,.0075);
+vec3 toScreen(vec3 c,float light,float vg,float dith){
+  c*=mix(vec3(1.),DUSK,uDusk*light);c*=mix(vec3(1.),NIGHT,uNight*light);c+=NIGHT_ADD*uNight;
+  c=pow(1.-exp(-c*1.85),vec3(1./2.2));
+  c=mix(vec3(dot(c,LUMA)),c,1.05);
+  return (c*PASTEL_K+PASTEL_B)*vg+dith;
+}
+/* 소년 둘레의 풀밭은 거의 평평하다(기울기 .04 이하). 소년 발밑의 접평면(uGround: 높이·x기울기·z기울기)과 만나는 거리 */
+float groundT(vec3 ro,vec3 rd){vec3 o=ro-vec3(uDw.x,uGround.x,uDw.z);float den=rd.y-uGround.y*rd.x-uGround.z*rd.z;
+  float t=-(o.y-uGround.y*o.x-uGround.z*o.z)/den;return den<-1e-4&&t>.5?t:1e9;}
+`;
+const BOY_GROUND_FS=()=>`${BOY_COMMON}
+uniform vec4 uSh[4];  /* 그림자 구 넷(세계 좌표 중심 · 반지름, 반지름<0이면 없음): shadowSpheres() */
+void main(){
+  vec2 fc=gl_FragCoord.xy;
+  vec4 bg=texture2D(uBg,fc/uRes);
+  vec2 uv=(2.*fc-uRes)/uRes.y;
+  vec3 rd=normalize(uv.x*uCu+uv.y*uCv+uFl*uCw),ro=uRo;
+  float tObj=bg.a>.995?1e9:exp2(bg.a*9.)*1.025,hit=groundT(ro,rd);
+  float vg=1.-.12*dot(uv*.5,uv*.5),dith=(h12(fc)-.5)/255.;
+  float on=step(hit,1e8)*step(hit,tObj)*step(.5,uDw2.z),sb=1.;
+  vec3 p=ro+rd*hit+vec3(0.,.08,0.);
+  for(int i=0;i<4;i++){vec4 S=uSh[i];vec3 oc=S.xyz-p;float b=dot(oc,uL);if(b>0.&&S.w>0.)sb=min(sb,clamp(.3+(length(oc-uL*b)-S.w)*2.2,0.,1.));}
+  float dd=length(p.xz-uDw.xz)/uDw2.x,ao=max(.62,mix(mix(.42,.9,clamp(uDw2.w*.7,0.,1.)),1.,smoothstep(.35,1.3,dd)));
+  /* 풀밭에서 햇빛(SUN·n·L·잎 그늘 평균)과 하늘빛(AMB)의 몫 */
+  vec3 S=vec3(1.62,1.54,1.39),A=vec3(.30,.44,.78),r=mix(vec3(1.),(S*sb+A*ao)/(S+A),on);
+  vec3 c=(bg.rgb-dith)/vg;
+  c=(c-PASTEL_B)/PASTEL_K;
+  c=(c+.05*dot(c,LUMA))/1.05;
+  c=-log(1.-pow(clamp(c,0.,.999),vec3(2.2)))/1.85;
+  c=(c-NIGHT_ADD*uNight)/(mix(vec3(1.),DUSK,uDusk)*mix(vec3(1.),NIGHT,uNight));
+  vec3 F=AIR*(smoothstep(20.,195.,hit)*.54);
+  gl_FragColor=vec4(min(r.x,min(r.y,r.z))<.999?toScreen(F+(c-F)*r,1.,vg,dith):bg.rgb,1.);
+}`;
+const BOY_FS=()=>`${BOY_COMMON}
+uniform vec3 uBoxLo,uBoxHi; uniform vec4 uHead;
+${BOY_GLSL}
+void main(){
+  boyPose();
+  vec2 fc=gl_FragCoord.xy;
+  vec4 bg=texture2D(uBg,fc/uRes);
+  vec2 uv=(2.*fc-uRes)/uRes.y;
+  vec3 rd=normalize(uv.x*uCu+uv.y*uCv+uFl*uCw),ro=uRo;
+  float tObj=bg.a>.995?1e9:exp2(bg.a*9.)*1.025;
+  /* 몸짓에 맞춘 상자(소년 좌표)와 광선이 겹치는 구간만 걷는다. 소년 좌표 1 = 세계 uDw2.x */
+  vec3 lro=rotY(ro-uDw.xyz,-uDw.w)/uDw2.x,lrd=rotY(rd,-uDw.w);
+  vec3 lo=(uBoxLo-lro)/lrd,hi=(uBoxHi-lro)/lrd,nT=min(lo,hi),fT=max(lo,hi);
+  float t=max(max(max(nT.x,nT.y),nT.z)*uDw2.x,.5),te=min(min(min(fT.x,fT.y),fT.z)*uDw2.x,min(groundT(ro,rd),tObj))*step(.5,uDw2.z);
+  /* 머리와 몸을 따로 걷는다. 머리는 둘레 구(uHead, 세계 좌표)와 겹치는 구간만, 몸은 머리에 맞은 거리보다 가까운 구간만.
+     반복문마다 맞으면 다음 네 바퀴는 같은 거리 함수로 법선(사면체 네 점)을 잰다 */
+  vec3 oc=ro-uHead.xyz;float b=dot(oc,rd),hh=b*b-dot(oc,oc)+uHead.w*uHead.w;
+  float ta=max(-b-sqrt(max(hh,0.)),t),tae=hh>0.?min(-b+sqrt(hh),te):-1.,dwT=-1.,dwId=22.;
+  vec3 hp=vec3(0.),n=vec3(0.);int k=-1;
+  for(int j=0;j<72;j++){
+    if(ta>tae||k>3)break;
+    vec3 tap=k<0?vec3(0.):tet(k);
+    vec2 w=boyHead(dwLocal(k<0?ro+rd*ta:hp+tap*.004));
+    if(k<0){if(w.x<.000235*ta){dwT=ta;dwId=w.y;hp=ro+rd*ta;k=0;}else ta+=w.x*.82;}
+    else{n+=tap*w.x;k++;}
+  }
+  if(k<4)dwT=-1.;
+  float idB=20.;vec3 hb=vec3(0.),nb=vec3(0.);int kb=-1;
+  if(dwT>0.)te=min(te,dwT);
+  for(int j=0;j<100;j++){
+    if(t>te||kb>3)break;
+    vec3 tap=kb<0?vec3(0.):tet(kb);
+    vec2 w=boyBody(dwLocal(kb<0?ro+rd*t:hb+tap*.004));
+    if(kb<0){if(w.x<.000235*t){idB=w.y;hb=ro+rd*t;kb=0;}else t+=w.x*.82;}
+    else{nb+=tap*w.x;kb++;}
+  }
+  if(kb>3){dwT=t;dwId=idB;hp=hb;n=nb;}
+  if(dwT<0.)discard;
+  vec3 c=boyColor(hp,normalize(n),rd,dwId,2.*dwT/(uFl*uRes.y*uDw2.x));
+  gl_FragColor=vec4(toScreen(mix(c,AIR,smoothstep(20.,195.,dwT)*.54),.52,1.-.12*dot(uv*.5,uv*.5),(h12(fc)-.5)/255.),1.);
+}`;
+/* 풍경 텍스처를 화면에 옮겨 적는다(띠 단위로 그릴 때, 소년 겹이 없을 때) */
+const BLIT_FS='precision mediump float;uniform sampler2D uBg;uniform vec2 uRes;void main(){gl_FragColor=vec4(texture2D(uBg,gl_FragCoord.xy/uRes).rgb,1.);}';
 
 /* ───── 렌더러 ───── */
 const stageEl=document.getElementById("stage"), cv=document.getElementById("gl");
 let gl=null, prog=null, vertexBuffer=null, compiledMap=0, compiledScene='', U={}, raster={band:0,y:0,raf:0,done:false};
 const scenePrograms=new Map();
+/* 소년 겹: 풍경 텍스처(4번 단위)와 그 프레임버퍼, 옮겨 적기·땅 겹·소년 프로그램. 하나라도 안 되면 소년은 SVG로 그린다. */
+let boyProg=null, groundProg=null, blitProg=null, BU={}, GU={}, blitRes=null, bgTex=null, bgFbo=null, bgSize='';
+function linkProgram(fs){
+  const p=gl.createProgram(),shaders=[];
+  try{
+    for(const [type,source] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){
+      const sh=gl.createShader(type);shaders.push(sh);gl.shaderSource(sh,source);gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh);
+    }
+    gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }catch(e){gl.deleteProgram(p);throw e;}
+  finally{for(const sh of shaders)gl.deleteShader(sh);}
+}
+function initBoyLayer(){
+  try{
+    blitProg=linkProgram(BLIT_FS);groundProg=linkProgram(BOY_GROUND_FS());boyProg=linkProgram(BOY_FS());
+    for(const [P,L] of [[boyProg,BU],[groundProg,GU]]){
+      for(const n of ['uRes','uRo','uCu','uCv','uCw','uL','uFl','uDusk','uNight','uDw','uDw2','uDw3','uGround','uJ','uBg','uBoxLo','uBoxHi','uSh','uHead'])L[n]=gl.getUniformLocation(P,n);
+      gl.useProgram(P);gl.uniform1i(L.uBg,4);gl.uniform3f(L.uL,DW_L[0],DW_L[1],DW_L[2]);
+    }
+    blitRes=gl.getUniformLocation(blitProg,'uRes');
+    gl.useProgram(blitProg);gl.uniform1i(gl.getUniformLocation(blitProg,'uBg'),4);
+    bgTex=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,bgTex);
+    [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST));
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
+    bgFbo=gl.createFramebuffer();
+  }catch(e){console.warn('소년 겹 없음, SVG 소년을 쓴다:',e.message);boyProg=null;}
+  gl.useProgram(prog);
+  return !!boyProg;
+}
+/* 풍경 텍스처를 캔버스 크기에 맞춘다. 프레임버퍼가 안 되면 false(그때는 소년을 SVG로) */
+function ensureBg(w,h){
+  if(!boyProg)return false;
+  if(bgSize===w+'x'+h)return true;
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,bgTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,bgFbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,bgTex,0);
+  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(!ok){console.warn('풍경 텍스처를 만들 수 없어 SVG 소년을 쓴다');boyProg=null;dw.hidden=false;return false;}
+  bgSize=w+'x'+h;return true;
+}
+/* 사각형 [x0,y0,x1,y1](캔버스 픽셀, 아래가 0)을 지금 프로그램으로 그린다 */
+function drawRect(r){ if(!r) return;
+  const x0=Math.max(0,r[0]), y0=Math.max(0,r[1]), x1=Math.min(cv.width,r[2]), y1=Math.min(cv.height,r[3]);
+  if(x1<=x0||y1<=y0) return; gl.scissor(x0,y0,x1-x0,y1-y0); gl.drawArrays(gl.TRIANGLES,0,3); }
 function initGL(){
   try{ gl=cv.getContext("webgl",{preserveDrawingBuffer:true,antialias:false,alpha:false}); }catch(e){ gl=null; }
   if(!gl){ stageEl.classList.add("nogl"); return false; }
@@ -924,7 +1043,7 @@ function initGL(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   ensureWeekCloud();bindScenery();
-  dw.hidden=true;  // WebGL이 되면 난쟁이는 셰이더가 그린다. 안 되면 SVG가 남는다
+  dw.hidden=initBoyLayer();  // 소년 겹이 되면 소년은 셰이더가 그린다. 안 되면 SVG가 남는다
   return true;
 }
 // 컴파일·링크 성공 뒤에만 교체한다. 실패하면 이전 프로그램과 진행 기록을 유지한다.
@@ -938,8 +1057,8 @@ function useMapProgram(n){
       const sh=gl.createShader(type);shaders.push(sh);gl.shaderSource(sh,source);gl.compileShader(sh);
       if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(next,sh);
     }
-    gl.linkProgram(next);if(!gl.getProgramParameter(next,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(next));
-    const uniforms={};for(const name of ['uDay','uDusk','uNight','uRes','uRo','uCu','uCv','uCw','uFl','uHm','uCl','uSky','uHN','uDom','uL','uNodes','uTrees','uRocks','uTent','uSign','uFlag','uDoor','uSignRot','uDoorUV','uHouse','uGiant','uDw','uDw2','uDw3','uHats','uBroken','uPath','uPathOn'])uniforms[name]=gl.getUniformLocation(next,name);
+    gl.bindAttribLocation(next,0,'a');gl.linkProgram(next);if(!gl.getProgramParameter(next,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(next));
+    const uniforms={};for(const name of ['uDay','uDusk','uNight','uRes','uRo','uCu','uCv','uCw','uFl','uHm','uCl','uSky','uHN','uDom','uL','uNodes','uTrees','uRocks','uTent','uSign','uFlag','uDoor','uSignRot','uDoorUV','uHouse','uGiant','uDw2','uHats','uBroken','uPath','uPathOn'])uniforms[name]=gl.getUniformLocation(next,name);
     const loc=gl.getAttribLocation(next,'a'),old=prog;
     gl.useProgram(next);gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
     prog=next;U=uniforms;compiledMap=n;compiledScene=sceneMode;bindScenery();
@@ -1036,6 +1155,8 @@ function adaptQuality(ms){
   if(q!==QUALITY){ QUALITY=q; store.set("oi.quality",String(q)); }
   window.__quality=QUALITY;
 }
+/* 장소마다 저녁빛·밤빛(풍경과 소년 겹이 같은 값을 쓴다) */
+const duskOf=()=>at==='evening'?1:at==='dawn'?.55:0, nightOf=()=>at==='camp'?1:at==='closing'?.75:at==='hobby'?.35:0;
 let bootHold=true;  // 저장 기록이 오기 전에는 풍경을 그리지 않는다(같은 장면을 두 번 그리지 않게)
 function render(){
   if(!gl||bootHold) return;
@@ -1050,15 +1171,36 @@ function render(){
   gl.uniform2f(U.uRes,w,h); gl.uniform3fv(U.uRo,CAM.ro); gl.uniform3fv(U.uCu,CAM.cu); gl.uniform3fv(U.uCv,CAM.cv); gl.uniform3fv(U.uCw,CAM.cw); gl.uniform1f(U.uFl,CAM.fl);
   gl.uniform1f(U.uSignRot,Math.atan2(CAM.ro[0]-SIGN[0],CAM.ro[2]-SIGN[1]));
   if(sceneMode==='day'){
-    gl.uniform1f(U.uDusk,at==='evening'?1:at==='dawn'?.55:0);
-    gl.uniform1f(U.uNight,at==='camp'?1:at==='closing'?.75:at==='hobby'?.35:0);
+    gl.uniform1f(U.uDusk,duskOf()); gl.uniform1f(U.uNight,nightOf());
     window.__doorUV=DOOR_UV;gl.uniform2f(U.uDoorUV,DOOR_UV[0],DOOR_UV[1]);}
-  nodeUniforms(); worldUniforms(); dwarfUniforms(); DW.drawn=dwarfRect(); DW.dirty=false;
+  gl.uniform4f(U.uDw2,DW_S,0,0,0);  // 풍경에는 소년이 없다(크기만 떨어진 모자·망가진 트램펄린이 쓴다)
+  nodeUniforms(); worldUniforms();
+  // 하루: 풍경은 텍스처에 그리고 띠마다 화면에 옮겨 적은 뒤, 그 띠에 걸친 소년 부분을 소년 겹으로 얹는다
+  const layered=sceneMode==="day"&&ensureBg(w,h); raster.layered=layered;
+  if(layered){ boyCamera(w,h); dwarfUniforms(); DW.drawn=dwarfRect(); DW.tight=boyRect(); } else DW.drawn=DW.tight=null;
+  DW.dirty=false;
   gl.enable(gl.SCISSOR_TEST);
   const band=Math.max(6,Math.floor(140000/w)); let y=h; raster.done=false; stageEl.classList.add("painting");
-  const step=()=>{ const y0=Math.max(0,y-band); gl.scissor(0,y0,w,y-y0); gl.drawArrays(gl.TRIANGLES,0,3); y=y0;
-    if(y>0) raster.raf=requestAnimationFrame(step); else { gl.finish(); window.__renderMs=performance.now()-renderStart; adaptQuality(window.__renderMs); if(!window.__firstRenderMs)window.__firstRenderMs=performance.now(); window.__renderScene=sceneMode; raster.done=true; stageEl.classList.remove("painting"); if(DW.dirty) drawDwarf(); window.__rendered=(window.__rendered||0)+1; } };
+  const step=()=>{ const y0=Math.max(0,y-band);
+    if(layered){ gl.bindFramebuffer(gl.FRAMEBUFFER,bgFbo); gl.scissor(0,y0,w,y-y0); gl.drawArrays(gl.TRIANGLES,0,3); gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.useProgram(blitProg); gl.uniform2f(blitRes,w,h); drawRect([0,y0,w,y]);
+      const r=DW.drawn, q=DW.tight;
+      if(r){ gl.useProgram(groundProg); drawRect([r[0],Math.max(r[1],y0),r[2],Math.min(r[3],y)]); }
+      if(q){ gl.useProgram(boyProg); drawRect([q[0],Math.max(q[1],y0),q[2],Math.min(q[3],y)]); }
+      gl.useProgram(prog); }
+    else { gl.scissor(0,y0,w,y-y0); gl.drawArrays(gl.TRIANGLES,0,3); }
+    y=y0;
+    if(y>0) raster.raf=requestAnimationFrame(step); else { gl.finish(); window.__renderMs=performance.now()-renderStart; adaptQuality(window.__renderMs); if(!window.__firstRenderMs)window.__firstRenderMs=performance.now(); window.__renderScene=sceneMode; raster.done=true; stageEl.classList.remove("painting"); if(DW.dirty) drawDwarf(); window.__rendered=(window.__rendered||0)+1; idleAfterPaint(); } };
   raster.raf=requestAnimationFrame(step);
+}
+/* 소년 겹·땅 겹의 카메라·빛(풍경을 새로 그릴 때마다) */
+function boyCamera(w,h){
+  for(const [P,L] of [[groundProg,GU],[boyProg,BU]]){
+    gl.useProgram(P);
+    gl.uniform2f(L.uRes,w,h); gl.uniform3fv(L.uRo,CAM.ro); gl.uniform3fv(L.uCu,CAM.cu); gl.uniform3fv(L.uCv,CAM.cv); gl.uniform3fv(L.uCw,CAM.cw); gl.uniform1f(L.uFl,CAM.fl);
+    gl.uniform1f(L.uDusk,duskOf()); gl.uniform1f(L.uNight,nightOf());
+  }
+  gl.useProgram(prog);
 }
 
 /* ───── 겹: 노드 라벨 · 오솔길 · 난쟁이 ───── */
@@ -1143,19 +1285,24 @@ function decorate(){
     revealStop();
   }
 }
-/* ───── 난쟁이 ─────
-   셰이더 안에서 그린다. 풍경은 한 번만 그리므로, 난쟁이가 움직이면
-   있던 자리와 갈 자리(그림자 포함)를 감싸는 사각형만 scissor로 다시 그린다.
-   픽셀마다 결과가 정해져 있어서 이어 붙인 자리에 이음매가 생기지 않는다. */
+/* ───── 소년 ─────
+   소년 겹(BOY_FS)이 그린다. 풍경은 텍스처에 한 번만 그려 두므로, 소년이 움직이면
+   있던 자리와 갈 자리(그림자 포함)를 감싸는 사각형만 소년 겹으로 다시 그린다. 풍경 셰이더는 다시 돌리지 않는다.
+   몸짓(걸음 위상 · 걸음 크기 · 기지개 · 고개 돌림)은 boy.js의 boyJoints()가 관절 각도의 cos·sin으로 풀어 uJ로 넘긴다.
+   셰이더는 삼각함수를 다시 계산하지 않고 boyPose()에서 꺼내 쓰기만 한다. */
 const motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
 let reduce=motionPreference.matches;
 motionPreference.addEventListener("change",e=>{
   reduce=e.matches;
   if(reduce&&walking){const target=walking.to;cancelAnimationFrame(walking.raf);walking=null;at=target;placeDwarf(...NXZ[target]);arrived(target);}
+  else if(reduce)settle();
 });
-const DW_S=1.42, DW={x:0,y:0,z:0,yaw:0,goal:null,hop:0,sq:0,bounce:0,on:false,dirty:false,drawn:null};
+const DW_S=1.42, DW={x:0,y:0,z:0,yaw:0,goal:null,hop:0,sq:0,bounce:0,ph:0,gait:0,st:0,hy:0,on:false,dirty:false,drawn:null,tight:null};
 let maxHop=0;
-window.__dw=Object.freeze({get hat(){return !hatLost()},get tramp(){return trampMode()},get feet(){return feetMode()},get walking(){return !!walking},get hop(){return DW.hop},get maxHop(){return maxHop}});
+window.__dw=Object.freeze({get hat(){return !hatLost()},get tramp(){return trampMode()},get feet(){return feetMode()},get walking(){return !!walking},get hop(){return DW.hop},get maxHop(){return maxHop},
+  get act(){return idle.act},get pose(){return [DW.ph,DW.gait,DW.st,DW.hy]}});
+// 시험·캡처용: 몸짓을 정해 한 번 그린다(예: __boyPose({st:1}) 기지개, {gait:1,ph:1.57} 걸음)
+window.__boyPose=p=>{stopIdle();Object.assign(DW,p);drawDwarf();};
 /* 갈림길과 한 주 기록에 따라 난쟁이가 달라진다(명세 규칙 4·5).
    2선: 서두르다 모자를 잃는다. 그날은 하루 종일 모자 없이 다니고(되찾기 없음), 잃은 모자는
         수업 없는 날엔 꺼진 오전 칸 옆, 수업 날엔 집(출발) 옆에 놓여 있다. 다음 날 아침엔 새 모자.
@@ -1213,66 +1360,150 @@ function worldUniforms(){if(!gl)return;
 function feetY(x,z){ const g=groundY(x,z); if(sceneMode==="day")return g;let y=g;
   for(const id of NODE_ORDER){ const d=Math.hypot(x-NXZ[id][0],z-NXZ[id][1]); if(d<1.6) y=Math.max(y,g+(nodeY(id)+.26-g)*smooth(1.6,1.15,d)); }
   return y; }
-function dwarfUniforms(){ if(!gl) return;
-  gl.uniform4f(U.uDw,DW.x,DW.y+DW.hop,DW.z,DW.yaw); gl.uniform4f(U.uDw2,DW_S,DW.sq,DW.on&&sceneMode==="day"?1:0,DW.hop);
-  const tm=trampMode(); gl.uniform4f(U.uDw3,hatLost()?0:1,tm==="feet"?1:0,tm==="feet"?DW.bounce:0,tm==="none"?1:0); }
+function dwarfUniforms(){ if(!boyProg) return;
+  const tm=trampMode(), J=boyJoints(DW.ph,DW.gait,DW.st,DW.hy), [lo,hi]=boyBox();
+  // 발밑 풀밭의 접평면: 높이와 기울기(MAP_SCENES.dayHeight를 미분)
+  const gx=.036*Math.cos(DW.x*.045), gz=-.033*Math.sin(DW.z*.06);
+  for(const [P,L] of [[groundProg,GU],[boyProg,BU]]){
+    gl.useProgram(P);
+    gl.uniform4f(L.uDw,DW.x,DW.y+DW.hop,DW.z,DW.yaw); gl.uniform4f(L.uDw2,DW_S,DW.sq,DW.on&&sceneMode==="day"?1:0,DW.hop);
+    gl.uniform4f(L.uDw3,hatLost()?0:1,tm==="feet"?1:0,tm==="feet"?DW.bounce:0,tm==="none"?1:0);
+    gl.uniform4f(L.uGround,DW.y,gx,gz,0); gl.uniform4fv(L.uJ,J);
+  }
+  gl.uniform3fv(BU.uBoxLo,lo); gl.uniform3fv(BU.uBoxHi,hi); gl.uniform4fv(BU.uHead,headSphere());
+  gl.useProgram(groundProg); gl.uniform4fv(GU.uSh,shadowSpheres());
+  gl.useProgram(prog); }
+/* 머리(얼굴·머리카락·모자)를 감싸는 구(세계 좌표 중심, 반지름). boy.js의 headSpace·upperSpace를 거꾸로 따라간다:
+   머리 좌표 (0,.2,0) 둘레 반지름 .66 → 목(2.32)에서 고개 젖힘·돌림을 되돌리고 → 몸 기울기 → 3선 들림 → 눌림 → 세계 */
+function headSphere(){
+  const run=clamp((DW.gait-1)/.4,0,1), lean=.05*Math.min(DW.gait,1)+.08*run-.09*DW.st, hp=.40*DW.st, hy=DW.hy;
+  let y=.544, z=.039; [y,z]=[Math.cos(hp)*y+Math.sin(hp)*z, -Math.sin(hp)*y+Math.cos(hp)*z];
+  let x=Math.sin(hy)*z; z=Math.cos(hy)*z; y+=2.32; z+=.02;
+  z+=lean*(y-1.3); y+=feetMode()?.42+DW.bounce:0;
+  const sy=1-DW.sq*.14, sxz=1+DW.sq*.12, c=Math.cos(DW.yaw), s=Math.sin(DW.yaw); x*=sxz; y*=sy; z*=sxz;
+  return [DW.x+(c*x-s*z)*DW_S, DW.y+DW.hop+y*DW_S, DW.z+(s*x+c*z)*DW_S, .82*Math.max(1,sxz,sy)*DW_S];
+}
+/* 땅에 드리우는 소년 그림자를 구 넷(다리·몸통·머리·트램펄린)으로 근사한다. 소년 좌표 → 세계 좌표(중심, 반지름).
+   걸으면 다리 구를, 기지개를 켜면 머리 구를(팔이 올라가므로) 키운다 */
+function shadowSpheres(){
+  const fm=feetMode(), lift=fm?.42+DW.bounce:0, c=Math.cos(DW.yaw), s=Math.sin(DW.yaw), out=new Float32Array(16);
+  const L=[[0,.76+lift,.04,.306+.08*DW.gait],[0,1.72+lift,.02,.42],[0,2.8+.22*DW.st+lift,.02,(hatLost()?.43:.5)+.08*DW.st],fm?[0,.32,0,.825]:[0,1.415,-.398,.825]];
+  L.forEach(([x,y,z,r],i)=>{ out.set([DW.x+(c*x-s*z)*DW_S, DW.y+DW.hop+y*DW_S, DW.z+(s*x+c*z)*DW_S, i===3&&trampMode()==="none"?-1:r*DW_S],i*4); });
+  return out;
+}
+/* 몸짓에 맞춘 소년 상자(소년 좌표: 발 = 원점, 1 = DW_S). 걸을 땐 앞뒤로 길게, 기지개는 위·뒤로, 3선은 발밑 트램펄린만큼 넓고 높게.
+   눌림(sq>0)은 낮고 넓게, 늘임(sq<0)은 높고 좁게(boy.js dwLocal과 같은 배율) */
+function boyBox(){
+  const fm=feetMode(), g=Math.min(Math.max(DW.gait,0),1.4), lift=fm?.42+DW.bounce:0, sy=1-DW.sq*.14, sxz=1+DW.sq*.12, X=(fm?1.1:.98)*sxz;
+  return [[-X,-.1*sy,-Math.max(fm?1.1:0,.8+.35*g+.2*DW.st)*sxz],[X,(3.58+lift)*sy,Math.max(fm?1.1:0,.88+.3*g)*sxz]];
+}
+/* 사각형 둘: 상자 꼭짓점들을 화면에 비춰 감싼다 */
+function screenRect(pts,pad){
+  const sx=cv.width/VW.W, sy=cv.height/VW.H; let x0=1e9,x1=-1e9,ya=1e9,yb=-1e9;
+  pts.forEach(P=>{ const q=project(P); x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); ya=Math.min(ya,q[1]); yb=Math.max(yb,q[1]); });
+  return [Math.floor(x0*sx)-pad, Math.floor(cv.height-yb*sy)-pad, Math.ceil(x1*sx)+pad, Math.ceil(cv.height-ya*sy)+pad];
+}
+function boyRect(){
+  if(!DW.on||!CAM) return null;
+  const [lo,hi]=boyBox(), c=Math.cos(DW.yaw), s=Math.sin(DW.yaw), pts=[];
+  for(const lx of [lo[0],hi[0]]) for(const ly of [lo[1],hi[1]]) for(const lz of [lo[2],hi[2]])
+    pts.push([DW.x+(c*lx-s*lz)*DW_S, DW.y+DW.hop+ly*DW_S, DW.z+(s*lx+c*lz)*DW_S]);
+  return screenRect(pts,2);
+}
 const DW_L=v3.norm([-.62,.66,.42]);
 function dwarfRect(){
   if(!DW.on||!CAM) return null;
   const c=Math.cos(DW.yaw), s=Math.sin(DW.yaw), k=DW_S*1.18, pts=[], y0=DW.y+DW.hop;
-  const top=feetMode()?3.92+DW.bounce:3.5;
+  const top=(feetMode()?3.92+DW.bounce:3.5)+.2*DW.st;  // 기지개를 켜면 손이 모자 위로 올라간다
   for(const lx of [-1.2,1.2]) for(const lz of [-1.8,1.1]) for(const ly of [-.1,top]){
     const P=[DW.x+(c*lx-s*lz)*k, y0+ly*k, DW.z+(s*lx+c*lz)*k]; pts.push(P);
     if(ly>0){ const gy=DW.y-.2, t=(P[1]-gy)/DW_L[1]; pts.push([P[0]-DW_L[0]*t,gy,P[2]-DW_L[2]*t]); } }
   for(const a of [0,1.57,3.14,4.71]) pts.push([DW.x+Math.cos(a)*1.5*DW_S,DW.y,DW.z+Math.sin(a)*1.5*DW_S]);
-  const sx=cv.width/VW.W, sy=cv.height/VW.H; let x0=1e9,x1=-1e9,ya=1e9,yb=-1e9;
-  pts.forEach(P=>{ const q=project(P); x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); ya=Math.min(ya,q[1]); yb=Math.max(yb,q[1]); });
-  const pad=4;
-  return [Math.floor(x0*sx)-pad, Math.floor(cv.height-yb*sy)-pad, Math.ceil(x1*sx)+pad, Math.ceil(cv.height-ya*sy)+pad];
+  return screenRect(pts,4);
 }
-function drawRect(r){ if(!r) return;
-  const x0=Math.max(0,r[0]), y0=Math.max(0,r[1]), x1=Math.min(cv.width,r[2]), y1=Math.min(cv.height,r[3]);
-  if(x1<=x0||y1<=y0) return; gl.scissor(x0,y0,x1-x0,y1-y0); gl.drawArrays(gl.TRIANGLES,0,3); }
 function drawDwarf(){
-  if(!gl||sceneMode!=="day") return;
+  if(!boyProg||sceneMode!=="day") return;
   if(!raster.done){ DW.dirty=true; return; }  // 풍경을 그리는 중이면 다 그린 뒤에
-  DW.dirty=false; const a=DW.drawn, b=dwarfRect(); dwarfUniforms();
+  if(!raster.layered) return;                  // 풍경 텍스처가 지금 화면 것이 아니면(주간 보기 뒤) 다음 render가 그린다
+  // ① 땅 겹: 있던 자리와 갈 자리(그림자 포함)를 바탕으로 되돌리며 새 그림자를 얹는다 ② 소년 겹: 새 자리의 좁은 상자만
+  DW.dirty=false; const a=DW.drawn, b=dwarfRect(), q=boyRect(); dwarfUniforms();
+  gl.useProgram(groundProg);
   if(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]) drawRect([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
   else { drawRect(a); drawRect(b); }
-  DW.drawn=b;
+  gl.useProgram(boyProg); drawRect(q);
+  gl.useProgram(prog);
+  DW.drawn=b; DW.tight=q;
 }
 const angTo=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
-/* 가만히 있을 땐 카메라 쪽을 보되, 등의 트램펄린이 보이게 비스듬히 선다 */
-const idleYaw=(x,z)=>Math.atan2(x-CAM.ro[0],CAM.ro[2]-z)-.44;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=k=>k*k*(3-2*k);
+/* 쉬는 방향: 화면을 똑바로 보지 않는다. 카메라를 보는 방향에서 1.25rad(72°) 돌아서 화면 가운데 쪽(풍경 안쪽)을 본다.
+   얼굴 옆선과 등의 트램펄린이 함께 보이고, 둘러볼 때 얼굴이 잠깐 이쪽으로 온다. */
+function restYaw(x,z){
+  const cy=Math.atan2(x-CAM.ro[0],CAM.ro[2]-z), right=a=>Math.cos(a)*CAM.cu[2]-Math.sin(a)*CAM.cu[0];
+  const inward=project([x,DW.y+2,z])[0]<VW.W/2?1:-1;
+  return right(cy+1.25)*inward>=right(cy-1.25)*inward?cy+1.25:cy-1.25;
+}
 function placeDwarf(x,z,hop,squash,yaw){
   DW.x=x; DW.z=z; DW.y=feetY(x,z); DW.hop=hop||0; DW.sq=squash||0; DW.on=true;
   maxHop=Math.max(maxHop,DW.hop);
-  if(!gl){ placeDwarfSVG(x,z,hop,squash); return; }
-  if(yaw===undefined){ DW.goal=angTo(DW.yaw,idleYaw(x,z)); if(reduce||!DW.drawn) DW.yaw=DW.goal; DW.idleAt=performance.now(); DW.settled=false; startBreathing(); } else { DW.goal=null; DW.yaw=yaw; }
+  if(!boyProg){ placeDwarfSVG(x,z,hop,squash); return; }
+  if(yaw===undefined){ DW.ph=DW.gait=DW.st=DW.hy=DW.bounce=0; DW.goal=CAM?angTo(DW.yaw,restYaw(x,z)):DW.yaw; if(reduce||!DW.drawn) DW.yaw=DW.goal; startIdle(); } else { DW.goal=null; DW.yaw=yaw; }
   drawDwarf();
 }
-/* 숨쉬기: 도착한 뒤 잠깐만 살짝 눌렸다 펴진다(3선은 통통 튄다). 1초에 열두 번쯤 다시 그린다.
-   소년 둘레도 풍경과 같은 무거운 셰이더로 그리므로, 계속 숨쉬면 노트북 GPU가 쉬지 못한다.
-   그래서 숨 두 번(튀기 네 번) 뒤에는 쉬는 자세로 한 번 그리고 멈춘다. 다시 걷거나 도착하면 또 숨쉰다. */
-const BREATHE_MS=3600, BOUNCE_MS=3040;
-let breathT=0, breathFrame=0;
-function startBreathing(){
-  if(!breathFrame&&gl&&!reduce&&sceneMode==="day") breathFrame=requestAnimationFrame(breathe);
+/* 쉬는 동안의 몸짓. 풍경을 다 그린 뒤: (돌아서기) → (3선이면 통통 튀기) → 둘러보기 → 기지개 → 한 번 더 둘러보기 → 멈춤.
+   정해진 순서가 끝나면 그친다. 소년 둘레만 다시 그려도 계속 움직이면 노트북이 쉬지 못한다(함정 8).
+   동작 사이는 setTimeout으로 기다리고(애니메이션 프레임을 돌리지 않는다), 동작하는 동안만 초당 30번(느린 기기 20번) 그린다.
+   두루마리·책상 같은 겹이 지도를 덮고 있거나 탭이 숨어 있으면 그 동작은 건너뛴다. 움직임 줄이기면 하지 않는다. */
+const IDLE_PLAN=[[0,'turn'],[0,'bounce'],[700,'look'],[5200,'stretch'],[8500,'look']];
+const LOOK=[[0,0],[700,1],[1400,1],[2200,-.85],[2900,-.85],[3500,0]];  // [시각 ms, 고개 돌림(0.85rad 단위)]
+const idle={step:0,timer:0,raf:0,act:null,t0:0,drawn:0,wait:false,from:0,side:1,looks:0};
+function stopIdle(){ clearTimeout(idle.timer); cancelAnimationFrame(idle.raf); idle.timer=idle.raf=0; idle.act=null; idle.wait=false; }
+function startIdle(){
+  stopIdle(); idle.step=0; idle.looks=0;
+  if(!boyProg||reduce||sceneMode!=="day"){ settle(); return; }
+  if(raster.done&&raster.layered) nextIdle(); else idle.wait=true;  // 풍경을 다 그린 뒤에 시작한다
 }
-function breathe(now){
-  breathFrame=0;
-  if(sceneMode!=="day"||walking||!DW.on||DW.settled)return;
-  if(!raster.done){startBreathing();return;}
-
-  if(!reduce&&now-breathT<(feetMode()?50:83)){startBreathing();return;}
-  breathT=now;
-  const age=performance.now()-(DW.idleAt||0);
-  if(reduce||!ov.hidden||age>(feetMode()?BOUNCE_MS:BREATHE_MS)){ DW.bounce=0; DW.sq=0; if(DW.goal!==null) DW.yaw=DW.goal; DW.settled=true; drawDwarf(); return; }
-  if(feetMode()){ const ph=(age/760)%1; DW.bounce=.55*Math.sin(ph*Math.PI); DW.sq=ph<.12||ph>.88?.7:0; }  // 3선: 발밑 트램펄린에서 통통 튄다
-  else { DW.bounce=0; DW.sq=.16*(.5-.5*Math.cos(age/1800*Math.PI*2)); }
-  if(DW.goal!==null) DW.yaw+=(DW.goal-DW.yaw)*.3;  // 걷기를 마치면 천천히 돌아선다
-  drawDwarf(); startBreathing();
+function idleAfterPaint(){ if(idle.wait&&raster.layered){ idle.wait=false; nextIdle(); } }
+const mapCovered=()=>document.hidden||!!document.querySelector(".overlay:not([hidden])");
+function nextIdle(){
+  const plan=IDLE_PLAN[idle.step++];
+  if(!plan){ settle(); return; }
+  idle.timer=setTimeout(()=>{ idle.timer=0;
+    if(walking||sceneMode!=="day") return;
+    // 도착하면 새 카메라로 풍경을 다시 그린다. 그리는 중이면 이 동작을 미뤘다가 다 그린 뒤(idleAfterPaint) 다시 시작한다
+    if(!raster.done||!raster.layered){ idle.step--; idle.wait=true; return; }
+    const act=plan[1];
+    if(act==="turn"&&(DW.goal===null||Math.abs(DW.goal-DW.yaw)<.05)||act==="bounce"&&!feetMode()||mapCovered()){ nextIdle(); return; }
+    if(act==="look"){ const cy=Math.atan2(DW.x-CAM.ro[0],CAM.ro[2]-DW.z); idle.side=(angTo(cy,DW.goal)>cy?1:-1)*(idle.looks++%2?-1:1); }  // 처음엔 이쪽(카메라 쪽)으로, 두 번째는 반대로
+    idle.act=act; idle.t0=performance.now(); idle.from=DW.yaw; idle.drawn=0; idle.raf=requestAnimationFrame(idleFrame);
+  },plan[0]);
 }
+function idleFrame(now){
+  idle.raf=0;
+  if(walking||sceneMode!=="day"||!idle.act) return;
+  const e=Math.max(0,now-idle.t0), g=DW.goal===null?DW.yaw:DW.goal; let done=false;
+  if(idle.act==="turn"){
+    // 제자리에서 돌아선다: 작게 두 걸음 떼며
+    const dur=clamp(Math.abs(g-idle.from)*700,250,900), k=Math.min(1,e/dur);
+    DW.yaw=idle.from+(g-idle.from)*ease(k); DW.gait=.3*Math.sin(Math.PI*k); DW.ph=2*Math.PI*k; done=k>=1;
+  }else if(idle.act==="bounce"){
+    // 3선: 발밑 트램펄린에서 통통 튄다. 팔은 균형 잡듯 조금 벌린다
+    const ph=(e/760)%1; DW.bounce=.55*Math.sin(ph*Math.PI); DW.sq=ph<.12||ph>.88?.7:0; DW.st=.28*clamp(Math.min(e,3040-e)/250,0,1); done=e>=3040;
+  }else if(idle.act==="look"){
+    // 고개를 이쪽저쪽으로 돌려 둘러본다. 몸은 고개의 5분의 1만큼 따라 돈다
+    let i=1; while(i<LOOK.length-1&&LOOK[i][0]<e) i++;
+    const [t0,v0]=LOOK[i-1],[t1,v1]=LOOK[i], h=.85*idle.side*(v0+(v1-v0)*ease(clamp((e-t0)/(t1-t0),0,1)));
+    DW.hy=h; DW.yaw=g-.2*h; done=e>=LOOK[LOOK.length-1][0];
+  }else if(idle.act==="stretch"){
+    // 기지개: 팔을 머리 위로 뻗고 발끝으로 서며 고개를 젖힌다(눈을 감고 하품). 0.95초 올리고, 버티고, 0.8초 내린다
+    const st=e<950?ease(e/950):e<1900?1:ease(clamp(1-(e-1900)/800,0,1));
+    DW.st=st; DW.sq=-.25*st; DW.hop=.08*st; done=e>=2700;
+  }
+  if(done){ DW.ph=DW.gait=DW.st=DW.hy=DW.bounce=DW.sq=DW.hop=0; DW.yaw=g; idle.act=null; drawDwarf(); nextIdle(); return; }
+  if(now-idle.drawn>=(QUALITY<1?50:33)){ idle.drawn=now; drawDwarf(); }
+  idle.raf=requestAnimationFrame(idleFrame);
+}
+function settle(){ stopIdle(); DW.ph=DW.gait=DW.st=DW.hy=DW.bounce=DW.sq=0; if(!walking){ DW.hop=0; if(DW.goal!==null) DW.yaw=DW.goal; } drawDwarf(); }
 function placeDwarfSVG(x,z,hop,squash){
   const y=groundY(x,z), feet=project([x,y,z]), head=project([x,y+3.4,z]);
   const hpx=Math.max(38,feet[1]-head[1]), w=hpx*.9, lift=hop?(project([x,y+hop,z])[1]-feet[1]):0;
@@ -1306,6 +1537,7 @@ function routeFrom(x,z,id){ let best={d:1e9};
   return graphRoute({e:best.e,u:best.u,x,z},id); }
 function cumOf(pts){ const c=[0]; for(let i=1;i<pts.length;i++) c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])); return c; }
 function walkTo(id){
+  stopIdle(); DW.st=DW.hy=DW.bounce=0;
   let pts, v0=0;
   if(walking){ cancelAnimationFrame(walking.raf); const [x,z]=walking.pos, [vx,vz]=walking.vel, s=Math.hypot(vx,vz);
     pts=routeFrom(x,z,id);
@@ -1317,23 +1549,32 @@ function walkTo(id){
   sel=id; showInfo(); decorate();
   const cum=cumOf(pts), total=cum[cum.length-1];
   if(reduce||total<.5){ at=id; placeDwarf(NXZ[id][0],NXZ[id][1]); arrived(id); return; }
-  /* 1초 남짓에 닿게: 거리에 비례하되 0.35~1.4초. 빨리 갈수록 한 번에 멀리 뛴다(초당 5번쯤).
-     위치 곡선은 처음 기울기 v(이어받은 속도), 끝 기울기 0인 3차 곡선. v=0이면 부드러운 출발·도착 */
-  const fm=feetMode(), dur=Math.max(fm?600:350,Math.min(fm?1800:1400,total*(fm?28:22))), hopLen=Math.max(fm?6:2.6,total/dur*1000*(fm?.4:.2)), hopH=fm?2.6:.95, t0=performance.now();
-  const v=Math.min(2.5,v0*dur/total), ease=k=>v*k+(3-2*v)*k*k+(v-2)*k*k*k;
+  /* 걷기: 거리에 비례해 0.9~5초. 처음과 끝 0.35초쯤만 빨라지고 느려지는 사다리꼴 속도다(도중에 방향을 바꾸면 지금 속도에서 이어 간다).
+     걸음 위상은 간 거리로 정한다(보폭 = 순항 속도 ÷ 1초 걸음 수). 빠를수록 뛰기가 섞여 보폭·팔 흔들기가 커지고, 팔꿈치를 굽히고, 몸이 앞으로 기운다.
+     걸을 땐 디딘 다리가 기운 만큼 몸을 낮춰 발이 땅에 붙어 있고, 뛸 땐 낮추지 않아 두 발이 잠깐 뜬다.
+     3선(발밑 트램펄린)은 예전처럼 크게 튀어 가고, 팔은 균형 잡듯 조금 벌린다. */
+  const fm=feetMode(), dur=fm?clamp(700+total*35,700,2600):clamp(900+total*55,900,5000), t0=performance.now();
+  const a=Math.min(.3,350/dur), u0=Math.min(1.6,v0*dur/total), U=(1-a*u0/2)/(1-a);
+  const S=y=>y*y*y-y*y*y*y/2;  // 부드러운 가속 구간의 이동 거리(∫smoothstep)
+  const prof=k=>k<a?[u0*k+(U-u0)*a*S(k/a),u0+(U-u0)*ease(k/a)]:k>1-a?[1-U*a*S((1-k)/a),U*ease((1-k)/a)]:[a*(u0+U)/2+U*(k-a),U];
+  const cruise=U*total/dur*1000, run=clamp((cruise-6)/8,0,1), stride=clamp(cruise/(2.2+1.4*run),1.2,4.2), hopLen=Math.max(6,total/dur*400);
   maxHop=0;
   dw.classList.remove("idle"); walking={to:id,pos:pts[0].slice(),vel:[0,0],t:t0,drawn:0};
   const step=now=>{
-    const k=Math.min(1,(now-t0)/dur), d=ease(k)*total;
+    const k=clamp((now-t0)/dur,0,1), [sk,uk]=prof(k), d=sk*total;
     let i=1; while(i<cum.length-1&&cum[i]<d) i++;
     const f=(d-cum[i-1])/((cum[i]-cum[i-1])||1), x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, z=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f;
     const dt=now-walking.t; if(dt>0) walking.vel=[(x-walking.pos[0])/dt,(z-walking.pos[1])/dt]; walking.pos=[x,z]; walking.t=now;
-    const a=project([pts[i-1][0],0,pts[i-1][1]]), b=project([pts[i][0],0,pts[i][1]]); dw.classList.toggle("flip",b[0]<a[0]-.01);
+    const pa=project([pts[i-1][0],0,pts[i-1][1]]), pb=project([pts[i][0],0,pts[i][1]]); dw.classList.toggle("flip",pb[0]<pa[0]-.01);
     const want=Math.atan2(-(pts[i][0]-pts[i-1][0]),pts[i][1]-pts[i-1][1]); DW.yaw=DW.yaw+(angTo(DW.yaw,want)-DW.yaw)*.18;
-    const ph=(d/hopLen)%1, hop=Math.sin(ph*Math.PI)*hopH*(1-Math.pow(1-Math.min(1,k*6),2))*(k>.97?0:1), sq=ph<.12||ph>.88?(fm?1:.8):0;
-    // 걷는 동안 다시 그리기는 초당 30번(느린 기기면 20번)까지만. 위치는 시간으로 정해지므로 속도는 같고, 도착 자리는 아래에서 꼭 그린다.
-    if(k>=1||!gl||now-walking.drawn>=(QUALITY<1?50:33)){ walking.drawn=now; placeDwarf(x,z,hop,sq*(k<.98?1:0),DW.yaw); }
-    if(k<1) walking.raf=requestAnimationFrame(step); else { walking=null; at=id; dw.classList.add("idle"); placeDwarf(NXZ[id][0],NXZ[id][1]); arrived(id); }
+    let hop=0, sq=0;
+    if(fm){ const ph=(d/hopLen)%1; hop=Math.sin(ph*Math.PI)*2.6*(1-Math.pow(1-Math.min(1,k*6),2))*(k>.97?0:1); sq=(ph<.12||ph>.88)&&k<.98?1:0;
+      DW.gait=0; DW.st=.28*Math.min(1,k*5,(1-k)*5); }
+    else { const w=Math.min(1,uk/U*1.2)*(1+.4*run), rs=clamp((w-1)/.4,0,1);
+      DW.gait=w; DW.ph=d/stride*Math.PI; hop=-(1-rs)*1.3*DW_S*(1-Math.cos(w*(.36+.06*rs)*Math.sin(DW.ph))); }
+    // 다시 그리기는 초당 30번(느린 기기 20번)까지만. 위치는 시간으로 정해지므로 속도는 같고, 도착 자리는 아래에서 꼭 그린다.
+    if(k>=1||!boyProg||now-walking.drawn>=(QUALITY<1?50:33)){ walking.drawn=now; placeDwarf(x,z,hop,sq,DW.yaw); }
+    if(k<1) walking.raf=requestAnimationFrame(step); else { walking=null; at=id; DW.gait=DW.st=0; dw.classList.add("idle"); placeDwarf(NXZ[id][0],NXZ[id][1]); arrived(id); }
   };
   walking.raf=requestAnimationFrame(step);
 }
@@ -1456,7 +1697,9 @@ function layoutAll(){
   document.body.classList.add("journey-day");
   // 첫 로딩: WebGL 만들기·셰이더 컴파일을 저장 기록을 기다리는 동안 미리 한다. 1픽셀을 한 번 그려 두면
   // GPU 쪽(SwiftShader)이 셰이더를 기계어로 옮기는 일(가장 긴 단계)을 그동안 뒤에서 해 둔다.
-  if(initGL()){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
+  if(initGL()){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);gl.drawArrays(gl.TRIANGLES,0,3);
+    if(boyProg){for(const P of [boyProg,groundProg,blitProg]){gl.useProgram(P);gl.drawArrays(gl.TRIANGLES,0,3);}gl.useProgram(prog);}  // 소년 겹도 미리 기계어로
+    gl.flush();}
   window.__boot.glMs=performance.now();
   layoutAll();
   let to,lastW=VW.W,lastH=window.innerHeight; window.addEventListener("resize",()=>{ clearTimeout(to); to=setTimeout(()=>{ if(Math.abs(stageEl.clientWidth-lastW)>2||((VW.land||document.body.classList.contains("vista"))&&Math.abs(window.innerHeight-lastH)>2)){ lastW=stageEl.clientWidth; lastH=window.innerHeight; layoutAll(); } },180); });
@@ -1479,7 +1722,10 @@ document.getElementById("dayMarkers").addEventListener("click",e=>{
   if(sign)nodesEl.querySelector(`[data-id="${sign.dataset.place}"]`)?.click();
 });
 const MAP_VIEW={
-  showWeek(){if(sceneMode==="week")return;savedDayPosition={x:DW.x,z:DW.z,yaw:DW.yaw}; if(walking){cancelAnimationFrame(walking.raf);walking=null;pausedDayPosition=true;}jumpOnArrive=false;closeScroll();sceneMode="week";document.body.classList.remove("journey-day");uploadSceneTerrain();setCamera();buildOverlay();render();},
+  showWeek(){if(sceneMode==="week")return;
+    // 몸짓을 멈추고 선 자세로 둔다(돌아왔을 때 기지개·걸음 도중 자세로 굳어 있지 않게). 걷던 중이면 그 방향, 쉬던 중이면 쉬는 방향
+    stopIdle();DW.ph=DW.gait=DW.st=DW.hy=DW.bounce=0;if(!walking&&DW.goal!==null)DW.yaw=DW.goal;
+    savedDayPosition={x:DW.x,z:DW.z,yaw:DW.yaw}; if(walking){cancelAnimationFrame(walking.raf);walking=null;pausedDayPosition=true;}jumpOnArrive=false;closeScroll();sceneMode="week";document.body.classList.remove("journey-day");uploadSceneTerrain();setCamera();buildOverlay();render();},
   showDay(){if(sceneMode==="day")return;sceneMode="day";document.body.classList.add("journey-day");uploadSceneTerrain();setCamera();buildOverlay();decorate();const p=savedDayPosition;placeDwarf(p?p.x:NXZ[at][0],p?p.z:NXZ[at][1],0,0,p?.yaw);render();},
   get is3D(){return !!gl;},
   sections(){return MAP_SCENES.sections(ROAD).map(s=>({...s,screen:project(P3(...s.center,1)),points:s.points.map(p=>project(P3(...p,.15)))}));},

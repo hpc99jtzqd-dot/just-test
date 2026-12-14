@@ -11,6 +11,7 @@ canvas{cursor:grab;touch-action:pan-y}
 canvas:active{cursor:grabbing}
 input{display:block;width:min(100%,320px);margin:8px auto 16px;accent-color:#176662}
 nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#acts{margin-top:8px}
 button{font:inherit;font-weight:600;color:inherit;border:1px solid #b4c2b6;border-radius:18px;background:transparent;padding:7px 13px;cursor:pointer}
 button[aria-pressed=true]{background:#176662;color:#fff;border-color:#176662}
 </style>
@@ -18,11 +19,12 @@ button[aria-pressed=true]{background:#176662;color:#fff;border-color:#176662}
 <div id="paper"><!--@PORTRAIT@--></div>
 <canvas hidden width="640" height="760" aria-label="소년을 끌어 돌려 보기"></canvas>
 <input type="range" min="-180" max="180" value="-24" aria-label="소년을 돌려 보기">
-<nav><button aria-pressed="true">모자</button><button aria-pressed="true">트램펄린</button><button>처음 자세</button><button id="switch" aria-pressed="false">그림 보기</button></nav>
+<nav id="gear"><button aria-pressed="true">모자</button><button aria-pressed="true">트램펄린</button><button>처음 자세</button><button id="switch" aria-pressed="false">그림 보기</button></nav>
+<nav id="acts"><button data-act="walk">걷기</button><button data-act="run">뛰기</button><button data-act="look">둘러보기</button><button data-act="stretch">기지개</button></nav>
 <p hidden>3D 회전은 WebGL을 지원하는 브라우저에서 사용할 수 있어요.</p></main>
 <script>
 /*@MODEL@*/
-const cv=document.querySelector('canvas'),slider=document.querySelector('input'),buttons=document.querySelectorAll('button');
+const cv=document.querySelector('canvas'),slider=document.querySelector('input'),buttons=document.querySelectorAll('#gear button'),acts=document.getElementById('acts');
 const gl=cv.getContext("webgl",{alpha:true,antialias:false,preserveDrawingBuffer:true});
 const paper=document.getElementById('paper'),mode=buttons[3];
 const on=i=>buttons[i].getAttribute('aria-pressed')==='true';
@@ -42,6 +44,7 @@ function init(){
   uniform vec2 res;
   ${BOY_GLSL}
   void main(){
+    boyPose();
     vec2 uv=(gl_FragCoord.xy-.5*res)*(3.91/res.y);
     vec3 rd=normalize(vec3(0.,-.044,-1.));
     vec3 ro=vec3(uv.x,1.712-uv.y*rd.z,uv.y*rd.y)-rd*2.34;
@@ -68,7 +71,8 @@ function init(){
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(program,'pt');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  const pose=gl.getUniformLocation(program,'uDw'),gear=gl.getUniformLocation(program,'uDw3'),res=gl.getUniformLocation(program,'res');
+  const pose=gl.getUniformLocation(program,'uDw'),gear=gl.getUniformLocation(program,'uDw3'),res=gl.getUniformLocation(program,'res'),body=gl.getUniformLocation(program,'uJ');
+  const P={ph:0,gait:0,st:0,hy:0};
 
   let timer,frame;
   function render(small=false){
@@ -76,6 +80,7 @@ function init(){
     if(cv.width!==w){cv.width=w;cv.height=Math.round(w*760/640);}
     gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(res,cv.width,cv.height);
     gl.uniform4f(pose,0,0,0,slider.valueAsNumber*Math.PI/180);
+    gl.uniform4fv(body,boyJoints(P.ph,P.gait,P.st,P.hy));
     gl.uniform4f(gear,Number(on(0)),0,0,Number(!on(1)));
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
@@ -91,6 +96,24 @@ function init(){
     slider.value=((angle-(e.clientX-x)*360/cv.clientWidth+540)%360+360)%360-180;turn();
   };
   slider.oninput=turn;
+  /* 몸짓 미리 보기: 정해진 시간만 작은 화면으로 움직이고(초당 20번), 끝나면 처음 자세를 크게 한 번 그린다 */
+  const sm=k=>k*k*(3-2*k),LOOK=[[0,0],[700,1],[1400,1],[2200,-.85],[2900,-.85],[3500,0]];
+  const ACT={
+    walk:[3000,e=>{const w=Math.min(1,e/300,(3000-e)/300);P.gait=w;P.ph=e/1000*2.6*Math.PI;}],
+    run:[3000,e=>{const w=Math.min(1,e/300,(3000-e)/300);P.gait=1.4*w;P.ph=e/1000*3.6*Math.PI;}],
+    look:[3500,e=>{let i=1;while(i<LOOK.length-1&&LOOK[i][0]<e)i++;const [t0,v0]=LOOK[i-1],[t1,v1]=LOOK[i];P.hy=.85*(v0+(v1-v0)*sm(Math.min(1,Math.max(0,(e-t0)/(t1-t0)))));}],
+    stretch:[2700,e=>{P.st=e<950?sm(e/950):e<1900?1:sm(Math.max(0,1-(e-1900)/800));}]
+  };
+  let playing=0;
+  acts.onclick=ev=>{
+    const b=ev.target.closest('[data-act]');if(!b)return;
+    cancelAnimationFrame(playing);clearTimeout(timer);cancelAnimationFrame(frame);
+    const [dur,f]=ACT[b.dataset.act],t0=performance.now();let last=0;
+    const tick=now=>{const e=Math.min(dur,now-t0);Object.assign(P,{ph:0,gait:0,st:0,hy:0});
+      if(e>=dur){playing=0;render();return;}
+      f(e);if(now-last>=50){last=now;render(true);}playing=requestAnimationFrame(tick);};
+    playing=requestAnimationFrame(tick);
+  };
   return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);render();};
 }
 let draw;
@@ -98,7 +121,7 @@ try { if(gl)draw=init(); } catch(error){ console.warn(error); }
 function update(){
   const ink=on(3)||!draw;
   paper.hidden=!ink;
-  cv.hidden=slider.hidden=ink;
+  cv.hidden=slider.hidden=acts.hidden=ink;
   paper.classList.toggle('bare',!on(0));
   paper.classList.toggle('light',!on(1));
   mode.textContent=ink?'3D 보기':'그림 보기';

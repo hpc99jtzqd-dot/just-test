@@ -21,7 +21,7 @@ function vistaMode(on){
   if(!VW.land) {
     sizeStage();
     setCamera();
-    if(!walking) DW.yaw=DW.goal=idleYaw(DW.x,DW.z);
+    if(!walking) DW.yaw=DW.goal=restYaw(DW.x,DW.z);
     if(!gl){buildOverlay();placeDwarfSVG(DW.x,DW.z,DW.hop,DW.sq);}
     render();
   }
