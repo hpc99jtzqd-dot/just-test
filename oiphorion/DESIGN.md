@@ -1,29 +1,30 @@
 ---
-version: alpha
+version: field-guide
 name: Euphorion
 description: 오이포리온(Euphorion)은 하루를 햇살 든 들판의 산책으로, 한 주를 정상으로 가는 등정으로 보여 주는 공부 운영체제다. 화면은 세 가지 재질로 나뉜다. 3D 들판 위에 떠 있는 하늘 유리판, 집중할 때 지도를 덮는 흰 종이 책상, 코드를 펼쳐 읽는 두루마리 종이다. 행동은 물빛 하나({colors.primary})로, 시작과 완료는 잎빛 하나({colors.go})로만 칠한다.
 
 colors:
-  primary: "#0b6d9c"
-  primary-bright: "#12a6d6"
+  sunlight: "#e6ae51"
+  primary: "#176662"
+  primary-bright: "#48b4a8"
   on-primary: "#ffffff"
-  go: "#23700f"
-  go-bright: "#4fb22c"
+  go: "#367042"
+  go-bright: "#62a65e"
   on-go: "#ffffff"
-  ink: "#10243f"
-  ink-soft: "#31475f"
-  ink-mute: "#566679"
+  ink: "#18383b"
+  ink-soft: "#405754"
+  ink-mute: "#536962"
   surface: "#ffffff"
-  surface-sheet: "#f4f8fc"
-  surface-selected: "#e6f5fc"
-  surface-glass: "#f2f8fe"
-  hairline: "#dde2e8"
-  hairline-strong: "#bcc4ce"
-  focus-surface: "#0b2a4f"
-  focus-surface-top: "#143f6e"
+  surface-sheet: "#f5f6ef"
+  surface-selected: "#e0f0e9"
+  surface-glass: "#fffdf4"
+  hairline: "#dce2da"
+  hairline-strong: "#b9c9bc"
+  focus-surface: "#133e46"
+  focus-surface-top: "#20525a"
   on-focus: "#ffffff"
-  on-focus-soft: "#d7ebff"
-  on-focus-accent: "#9fd4ff"
+  on-focus-soft: "#e1f1ed"
+  on-focus-accent: "#afe2d5"
   on-focus-warn: "#ffd9a0"
   stone: "#74602c"
   stone-tint: "#dfe7d6"
@@ -39,11 +40,11 @@ colors:
   on-sky-soft: "#eef5ff"
   meadow: "#fffce8"
   on-meadow: "#29422c"
-  paper: "#dddbd5"
-  paper-ink: "#24221f"
-  paper-ink-soft: "#5a564e"
-  paper-red: "#7b3322"
-  paper-blue: "#2c4862"
+  paper: "#f4eedc"
+  paper-ink: "#342d22"
+  paper-ink-soft: "#635840"
+  paper-red: "#963f28"
+  paper-blue: "#215950"
 
 typography:
   display:
@@ -139,6 +140,9 @@ spacing:
   lg: 16px
   xl: 24px
   xxl: 32px
+  atlas-gutter: 24px
+  atlas-bar: 68px
+  atlas-stop: 96px
   gutter: 16px
   panel-pad: 18px
   sheet-pad: 24px
@@ -147,6 +151,10 @@ spacing:
   row-h: 54px
 
 components:
+  trail-sun:
+    backgroundColor: "{colors.sunlight}"
+    textColor: "{colors.ink}"
+    typography: "{typography.caption}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -336,6 +344,9 @@ components:
 CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있다(`--c-*` 색, `--fs-*` 글자 크기, `--r-*` 모서리, `--s-*` 간격, `--e-*` 그림자).
 새 화면이나 부품을 만들 때는 여기 없는 값을 새로 지어내지 않는다. 꼭 필요하면 이 파일에 먼저 토큰을 더하고 이유를 적는다.
 
+## 산행 수첩
+지도는 가운데를 비워 소년과 다음 표지를 보여 준다. 나침반의 해와 시간대별 그림은 금빛, 버튼은 짙은 물빛, 현재 집중할 일은 짙은 청록으로 표시한다. 영문 로고에만 Georgia 계열 세리프를 쓴다. 68px 상단 탐색 막대, 양쪽 수첩과 하단 96px 장소 띠는 그림자와 1px 안쪽 선을 공유한다. 작은 화면에서는 풍경과 장소 띠를 먼저 놓고, 본문과 설정은 그 아래로 흐른다. 풍경 모드는 지도의 기록을 바꾸지 않는다.
+
 ## Overview
 
 **한 줄 성격: 햇살 든 들판 위의 유리판, 그리고 집중할 때 펼치는 흰 종이.**
@@ -345,7 +356,7 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 
 화면은 세 가지 재질로 나뉜다. 섞지 않는다.
 
-1. **하늘 유리판(Sky Glass)**: 들판 위에 떠 있는 머리말, 안내판, 한 주 기록 칸. 거의 불투명한 흰 유리, 위쪽에 얇은 반사광, 아래로 넓은 푸른 그림자를 둔다. 반짝이는 물방울 단추와 비눗방울이 있는, 2000년대 맑은 유리 감성이다.
+1. **하늘 유리판(Sky Glass)**: 따뜻한 상아색 반투명 판에 잉크색 활자를 쓴다. 그림자는 푸른 녹색으로 짧게 퍼진다. 하늘과 들판의 경계에 글자를 직접 얹지 않는다.
 2. **책상 종이(Desk Sheet)**: 책상·채석장·2주 실험처럼 집중하거나 기록하는 화면. 지도를 짙은 남색 막({colors.scrim}, 78%)으로 덮고 그 위에 차분한 흰 종이({colors.surface-sheet}) 한 장을 둔다. 여기서는 유리 효과와 광택을 쓰지 않는다. 지금 할 것만 짙은 남색 판({colors.focus-surface})으로 띄운다.
 3. **두루마리 종이(Scroll Paper)**: 두루마리 펼치기에서만 쓰는 회색 한지. 손글씨({typography.hand})와 코드({typography.code})가 이 재질에서만 나온다.
 
@@ -355,9 +366,9 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 
 색의 역할은 넷이다. 나머지는 모두 중립색이다.
 
-- **물빛 Primary ({colors.primary}, #0b6d9c)**: 행동과 선택. 두루마리 펼치기, 저장, 고른 칩, 지금 줄의 왼쪽 띠. 밝은 물빛({colors.primary-bright})은 빛나는 테두리와 진행 막대에만 쓴다(흰 바탕과 2.8:1이라 글자나 초점 고리로는 모자라다).
-- **잎빛 Go ({colors.go}, #23700f)**: 시작과 완료. 책상의 '시작', 실험 준비하기, '지금' 칩, 체크한 원. 한 화면에 잎빛 채운 단추는 하나만 둔다.
-- **남색 Focus ({colors.focus-surface}, #0b2a4f)**: '지금'. 머리말의 지금 띠, 책상의 지금 판. 이 판 위의 글은 흰색({colors.on-focus}), 보조는 {colors.on-focus-soft}, 머리표는 {colors.on-focus-accent}, 경고는 {colors.on-focus-warn}.
+- **물빛 Primary ({colors.primary}, #176662)**: 행동과 선택. 두루마리 펼치기, 저장, 고른 칩, 지금 줄의 왼쪽 띠. 밝은 물빛({colors.primary-bright})은 빛나는 테두리와 진행 막대에만 쓴다(흰 바탕과 2.8:1이라 글자나 초점 고리로는 모자라다).
+- **잎빛 Go ({colors.go}, #367042)**: 시작과 완료. 책상의 '시작', 실험 준비하기, '지금' 칩, 체크한 원. 한 화면에 잎빛 채운 단추는 하나만 둔다.
+- **남색 Focus ({colors.focus-surface}, #133e46)**: '지금'. 머리말의 지금 띠, 책상의 지금 판. 이 판 위의 글은 흰색({colors.on-focus}), 보조는 {colors.on-focus-soft}, 머리표는 {colors.on-focus-accent}, 경고는 {colors.on-focus-warn}.
 - **돌빛 Stone ({colors.stone}, #74602c)**: 채석장의 덩이(◆)와 넘긴 돌. 채석장과 덩이 표시에만 쓴다.
 
 중립과 신호:
@@ -399,21 +410,21 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 
 간격은 4px 바탕의 여섯 단계다: xs 4, sm 8, md 12, lg 16, xl 24, xxl 32(`--s-*`).
 
-- **데스크톱(900px 이상)**: 들판이 화면 전체. 왼쪽 위에 머리말(최대 560px), 오른쪽 위에 안내판(310px), 오른쪽 아래에 장소 카드 격자(5열). 가운데는 비워 소년과 길이 보이게 한다. 패널이 다음 행선지나 소년을 가리면 패널이 아니라 3D 쪽 배치를 고친다.
-- **폰(900px 미만)**: 머리말 → 들판 → 장소 카드(3열) → 안내판 순으로 쌓는다. 좌우 여백은 `max(16px, safe-area)`.
+- **데스크톱(900px 이상)** 상단에 보기 전환과 요일을 둔다. 왼쪽 수첩에는 고른 장소를, 오른쪽 수첩에는 지금 할 일과 기상 기록을 표시한다. 한 주 보기에서는 오른쪽에 등정 기록을 둔다.
+- **폰(900px 미만)** 탐색 막대, 지도, 가로로 넘기는 장소 띠, 선택한 장소와 기상 기록 순이다. 풍경 모드는 화면 높이에 맞춰 카메라를 재계산한다.
 - **책상 종이**: 가운데 한 장, 폭 `min(600px, 100%)`, 안쪽 여백 xl(24px, 폰에서는 16px까지 줄어든다). 구역 사이 xl(24px), 구역 안 sm~md.
 - 누르는 것은 최소 34px(작은 단추), 보통 40px, 목록 줄 54px. 손가락(`pointer:coarse`)에서는 칩을 36px로 키운다.
 
 ## Elevation & Depth
 
-깊이는 세 단계 그림자만 쓴다(`--e-*`). 모두 푸른 기가 도는 그림자다(검은 그림자 금지).
+그림자는 푸른 기를 띤다. 수첩의 그림자는 `--atlas-shadow`를 쓴다.
 
 - **e1** `0 3px 10px rgba(10,40,110,.28)`: 지도 표지, 칩, 물방울 단추.
-- **e2** `0 12px 30px rgba(10,40,110,.28)` + 안쪽 위 반사광 `inset 0 1px 0 #fff`: 하늘 유리판.
+- **e2** 수첩은 청록색 그림자 두 겹과 안쪽 흰 선으로 분리한다.
 - **e3** `0 24px 60px rgba(4,14,48,.5)`: 책상 종이(가장 위).
 
-유리판은 그림자에 더해 위쪽 42%에 흰 반사광(`.info::before`)을 둔다. 책상 종이 안에서는 그림자 대신 흰 카드와 얇은 선으로 층을 나눈다.
-오버레이 뒤는 흐림(blur 6px)과 남색 막. 오버레이가 열리면 비눗방울을 멈춘다(흐림을 매 프레임 다시 계산하지 않게).
+책상 종이 안에서는 흰 카드와 얇은 선으로 층을 나눈다.
+오버레이에는 반투명 막을 쓴다. 두루마리 뒤의 풍경은 흐림 필터 없이 어둡게 한다.
 
 ## Shapes
 
@@ -431,8 +442,8 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 ## Components
 
 ### 단추 (Buttons)
-- **Primary(물빛)** `button-primary`: 하늘 유리판의 주 행동(두루마리 펼치기). 유리 위에서는 광택 그라데이션(`--aqua-btn`)과 안쪽 반사광을 쓴다. 판 하나에 하나.
-- **Go(잎빛)** `button-go`: 시작·완료(책상 '시작', 실험 준비하기, 마침 기록). 유리 위에서는 `--leaf-btn` 광택.
+- **Primary(물빛)** `button-primary`는 두루마리를 펼치는 단추에 쓴다. 물빛 단색 위에 흰 글씨를 둔다.
+- **Go(잎빛)** `button-go`는 시작과 완료에 쓴다.
 - **Secondary(흰 알약)** `button-secondary`: 그 밖의 모든 행동. 흰 바탕, {colors.hairline-strong} 테두리, 글자 {colors.ink}. 작은 것은 `button-secondary-small`(34px, 13px).
 - **On-focus**: 남색 판 위의 보조 단추는 반투명 흰 바탕(10%)과 흰 테두리(35%).
 - **Quiet**: 줄 안의 도구(쪼개기, 위로, 지우기). 연한 바탕 사각(sm), 테두리 없음.
@@ -441,10 +452,10 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 ### 칩과 띠
 - **지금 칩** `chip-now`: 잎빛 알약 안의 흰 12px 글자.
 - **고른 칩** `chip-selected`: 요일, 하루/한 주 보기, 어림짐작(1·2·3). 물빛 바탕 흰 글자.
-- **지금 띠** `now-strip`: 머리말 안의 남색 띠. "지금 칸 · 블록 이름 · 끝까지 N분 · 쪼개기". 페이지를 열면 이것부터 보인다.
+- **지금 띠** `now-strip`은 기상 기록 위에 놓는다. 현재 블록과 남은 시간, 쪼개기 단추가 들어간다.
 
 ### 판
-- **하늘 유리판** `panel-glass`: 머리말 설정판, 안내판. 위쪽 반사광, e2 그림자.
+- **하늘 유리판** `panel-glass`는 따뜻한 상아색 바탕의 수첩이다.
 - **책상 종이** `sheet`: 책상·채석장·실험이 모두 같은 틀(`.desk`)을 쓴다. 머리: 제목(title-md) + 메타(body-sm, ink-soft) + 닫기(40px 원).
 - **지금 판** `focus-card`: 책상 맨 위. 머리표 → 할 것(title-lg) → 큰 시계(clock) → 진행 막대(6px) → 다음 것.
 - **카드** `card`: 흰 바탕, {colors.hairline} 선, md 모서리. 고른 상태는 `card-selected`, 주의는 `card-warn`, 그만두기는 `card-stop`.
@@ -455,8 +466,8 @@ CSS에서는 `src/head.html`의 `:root`에 같은 이름의 변수로 들어 있
 - **초점 고리**: 모든 누를 수 있는 것에 `outline: 3px solid {colors.primary}; outline-offset: 2px`(`--focus`, 흰 바탕과 5.6:1). 남색 판 위에서는 흰 고리(`--focus-on-dark`).
 
 ### 들판 위의 것
-- **지도 표지** `map-tag`: 흰 알약, 장소 이름(서울알림체 13px) + 시각(코딩 글꼴 11px). 고르면 물빛 광택으로 바뀐다.
-- **장소 카드** `place-card`: 지도 아래 격자. 들판 크림색, 길 색 아랫줄.
+- **지도 표지** 소년과 수첩을 피해 가까운 장소의 이름을 표시한다. 한 주 보기에서는 표지에서 해당 지점까지 가는 선을 잇는다.
+- **장소 카드** 하단의 가로 띠에 선으로 그린 그림, 장소와 시각을 둔다. 고른 곳은 물빛 바탕, 지금은 금빛 점, 완료는 체크로 구별한다.
 
 ### 두루마리
 - 위아래 나무 막대, 회색 한지, 붉은 낙관(닫기). 제목은 서울알림체, 이야기와 계획은 손글씨, 코드는 코딩 글꼴. 두루마리 밖의 화면에 이 재질을 쓰지 않는다.

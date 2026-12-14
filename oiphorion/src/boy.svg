@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 52 66">
+  <ellipse cx="20" cy="47" rx="11" ry="1.65" fill="#17283a" opacity=".29"/>
+  <g class="dw-feet" display="none">
+    <path d="M9 46 8 50M31 46 32 50" stroke="#222e44" stroke-width="1.3"/>
+    <ellipse cx="20" cy="46" rx="16" ry="3" fill="#26394f" stroke="#4192a5" stroke-width="1.6"/>
+  </g>
+  <g class="body"><g class="wob">
+    <g class="dw-tramp" transform="translate(16 25) rotate(7)">
+      <path d="M-6 9 -9 12M4 9 3 12" stroke="#253344" stroke-linecap="round" stroke-width="1.25"/>
+      <ellipse rx="11" ry="14" fill="#25374d" stroke="#183947" stroke-width="3.1"/>
+      <ellipse rx="11" ry="14" fill="none" stroke="#438fa2" stroke-width="2.4"/>
+      <ellipse rx="11" ry="14" fill="none" stroke="#24526a" stroke-width="2.55" stroke-dasharray=".45 6.11"/>
+      <ellipse rx="8.9" ry="11.6" fill="none" stroke="#5d8e9f" stroke-width=".38"/>
+    </g>
+    <g class="dw-boy" transform="translate(3.2 -5) scale(.084)" stroke="#332e35" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 양말과 구두 -->
+      <path fill="#efe6d1" d="M154 481h42l-8 96h-30zM215 477h40l-1 94h-31z"/>
+      <path fill="#bfb6a5" stroke="none" d="M156 530l32-11-1 55h-9l2-44-24 5zM216 520l36-4v54h-8l-1-45-26 3z"/>
+      <path fill="#674630" d="M157 567q16 5 33-2l10 21q27 3 31 18l-1 9q-46 10-78 1l-2-15zM222 565q14 4 32-2l6 15q33 6 34 23l-2 6q-39 6-79-1l1-19z"/>
+      <path fill="#372e2c" d="M151 605q27 7 80 0l-1 9q-45 9-78 0zM214 597q39 7 80 1l-2 9q-40 6-79-1z"/>
+      <path stroke="#c4996a" stroke-width="4" d="M180 580l13-2m-9 10 13-3m46-9 12-2m-7 10 12-3"/>
+      <!-- 짙은 반바지 -->
+      <path fill="#30394d" d="M146 358l113-3q8 42 4 84l4 39-8 22-8 11h-35l-8-24-3-56-8 51 4 10-10 27-34 2-12-18q-12-14-6-48z"/>
+      <path fill="#232c40" stroke="none" d="M149 373l109-4 4 30-51-6 10 73 14 19-15-5 29 19-33 1-10-80-11 58-14-7-19 15 12-25 3-61-31-4z"/>
+      <path d="M155 508l38-2m22-7 43-2" fill="none"/>
+      <!-- 손과 셔츠 소매 -->
+      <path fill="#e8b594" d="M122 394l25-9 12 24 6 18-4 6-6-2-1 11-12 5-11-3-6-9-5-15zM281 388l27-2 10 23-2 21-14 7-9-4-3-9-5 4-6-6 3-14z"/>
+      <path fill="none" stroke="#975f4c" stroke-width="2" d="M154 431l-5-15m-5 28-4-10m-4 8-5-10m160-9 5-13m5 23 3-10m4 7 3-9"/>
+      <path fill="#f8f0df" d="M115 383q21-12 32-9l7 23-31 8zM276 379l30-4 4 17-29 6z"/>
+      <!-- 어깨와 소매 -->
+      <path fill="#397699" d="M232 220l30 12 31 84-1 15 21 49-37 10-18-44-8-44-9-9z"/>
+      <path fill="#28516e" stroke="none" d="M258 246l21 77 12 9-9 1 10 52-14 3-20-48-8-46z"/>
+      <path fill="#efebdf" d="M160 228l25-18 46 3 24 18-5 92-75 1z"/>
+      <path fill="#503734" d="M165 254q20 31 52 47l29-28 8 103-93 5z"/>
+      <path fill="#38779e" d="M179 214l-37 14-26 105 14 11-6 38q48 7 71 1l9-74zM235 217l24 16q15 30 6 69l-4 26 9 44-27 5-8-27 8-45z"/>
+      <path fill="#28516e" stroke="none" d="M144 245l14 41-14 48 20 7-15 4-4 37-20-3 7-36-12-12zM263 269l-9 54 7 41 6 4-7-42z"/>
+      <path fill="#4684aa" d="M176 214l-20 5-6 37 14 6-10 7 46 89zM236 218l16 11 4 30-8 3 7 7-19 83z"/>
+      <path fill="#38779e" d="M147 228q-12-9-24 6l-49 77q-5 8 0 17l41 62q20-3 36-13l-33-59 34-53"/>
+      <path fill="#295470" stroke="none" d="M144 266l-27 52 33 58-14 5-29-59-18-8 25 1z"/>
+      <path fill="none" d="M91 315l26 4"/>
+      <path class="dw-strap" d="M178 214q-44-3-49 17l13 17m117-16 5 17" fill="none" stroke="#203e59" stroke-width="8"/>
+      <circle fill="#2d2730" cx="183" cy="339" r="6"/><circle fill="#2d2730" cx="179" cy="369" r="6"/>
+      <!-- 깃과 나비넥타이 -->
+      <path fill="#b27c65" d="M185 177l42 4-1 35-9 21-30-23z"/>
+      <path fill="#fff9ed" d="M185 204l32 26 7 70-11-1-3-56-23 7-9-38zM225 210l12 9-1 30-17-16z"/>
+      <path fill="#ad282e" d="M213 234q-30-21-29-5l5 12-2 11q1 8 27-5 26 13 26 3l-3-11 2-10q-3-11-26 5z"/>
+      <path fill="#85232c" d="M209 233h11v13h-11z"/><path d="M199 238l9 3m14-2 9-4" fill="none"/>
+      <!-- 옆으로 넘긴 갈색 머리와 얼굴 -->
+      <path fill="#826853" d="M123 157l-37-43 20-17q-6-65 82-70 108-8 98 80l-18 43-88 18z"/>
+      <path fill="#e8b494" d="M128 130l14-48 111-15 24 30-6 63q-2 23-21 31l-28 9q-20 3-56-11-17-7-23-21-15-2-23-16-7-15 8-22z"/>
+      <path fill="#d39c81" stroke="none" d="M140 113l6-27 110-16 18 30-22-4-47 10-34-7-14 8-6 47-10-4z"/>
+      <path fill="#ad7564" stroke="none" d="M142 141q-11-13-16 0-1 13 12 16-5-5-1-11l5 2z"/>
+      <path fill="#876e54" d="M114 97q3-57 80-58 91-2 91 64l-11 16-18-24q-36 2-67-11l14 11-36-8-21 24-3 34-13-19z"/>
+      <path fill="#fcf5e7" d="M165 131q2-18 15-18 14 1 13 18-1 20-14 20-15-1-14-20zM239 134q1-17 12-17 11 0 11 17-1 18-12 18-12-1-11-18z"/>
+      <g fill="#2d2a32" stroke="none">
+        <ellipse cx="177.5" cy="133.4" rx="11.7" ry="16.5"/><ellipse cx="248.6" cy="135.5" rx="9.7" ry="15.3"/>
+        <path d="M164 103q12 0 36 8l-1 3q-21-8-35-11zM236 113q18-5 31-4-9 1-30 7z"/>
+      </g>
+      <path fill="none" stroke="#764634" stroke-width="2" d="M223 130l-1 6m0 8 2 6-2 4m-18 19q14-2 31 1"/>
+      <!-- 회청색 캡 -->
+      <g class="dw-hat">
+        <path fill="#4a647d" d="M111 97l16 5q112-29 176 1 12-10-10-21l-40-23-120 11z"/>
+        <path fill="#7893a6" d="M106 108Q64 72 111 32 163-17 230 17L278 42Q326 69 298 94q-43-25-161 9-23 11-31 5z"/>
+        <path fill="#485973" stroke="none" d="M103 43q-15 30 18 47 103-32 177-8l8-5-9 16q-39-26-166 10l-22 4q-26-22-6-64z"/>
+        <path fill="#aec1ca" stroke="none" d="M185 8q35 0 73 26l-19-4q-18-15-54-22z"/>
+        <path fill="#405069" stroke="none" d="M163 32q37-6 84 0-37-1-84 0z"/>
+        <path fill="#708799" stroke="none" d="M167 90q76-16 118 2-41-12-118-2z"/>
+      </g>
+    </g>
+  </g></g>
+</svg>

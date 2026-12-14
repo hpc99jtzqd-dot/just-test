@@ -36,20 +36,41 @@ const MAP_SCENES = {
     const ro=[x-vx*17+vz*5,ground(x,z)+5.6,z-vz*17-vx*5],ta=[x+vx*15,ground(x,z)+2.7,z+vz*15];
     return {ro,ta,fl:aspect<.85?1.2:1.65,zone};
   },
-  labels(points,width,height){
-    // 폰은 두 줄 카드, 넓은 화면은 한 줄 알약(길·정상을 덜 덮는다).
-    const phone=width<600,placed=[],w=phone?112:160,h=phone?58:32;
-    return points.map(p=>{
+  labels(points,width,height,blocks=[],route=[]){
+    // Place nearest first. Avoid the route, the boy at a stop, and both panels.
+    const placed=[],w=width<600?106:116,h=32;
+    const crosses=(x,y,a,b)=>a<x+w+4&&a>x-4&&b<y+h+4&&b>y-4;
+    // 표지와 길 사이의 선분도 자리를 차지한다. 기존 선 위에 새 표지를 덮거나
+    // 새 선을 다른 표지 안으로 통과시키지 않도록 두 방향을 함께 검사한다.
+    function through(x,y,ax,ay,bx,by){
+      const dx=bx-ax,dy=by-ay;
+      if(Math.max(ax,bx)<x-4||Math.min(ax,bx)>x+w+4||
+         Math.max(ay,by)<y-4||Math.min(ay,by)>y+h+4)return false;
+      return Math.abs(dx*(y+h/2-ay)-dy*(x+w/2-ax)) <=
+        Math.abs(dx)*(h/2+4)+Math.abs(dy)*(w/2+4);
+    }
+    function intersect(a,b,c,d){
+      const side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+      return side(a,b,c)*side(a,b,d)<0 && side(c,d,a)*side(c,d,b)<0;
+    }
+    return points.map(([px,py],i)=>{
       let best=null;
-      for(let y=82;y<height-105;y+=h+6)for(let x=8;x<=width-w-8;x+=phone?120:w+8){
-        if(width>=900&&x<550&&y<355)continue;
-        if(width>=900&&x+w>width-330)continue;  // 데스크톱 오른쪽 기록 칸
+      for(let y=10;y<=height-h-8;y+=10)for(let x=8;x<=width-w-8;x+=10){
+        const dx=x+w/2-px,dy=y+h/2-py;
+        let cost=dx*dx+dy*dy+(i===0&&dy>0?12000:0);
+        if(best&&cost>=best.cost)continue;
         if(placed.some(b=>x<b.x+w+6&&x+w+6>b.x&&y<b.y+h+6&&y+h+6>b.y))continue;
-        if(points.some(q=>q[0]>x-20&&q[0]<x+w+20&&q[1]>y-38&&q[1]<y+h+10))continue;  // 기준점(소년·정상 깃발)은 덮지 않는다
-        const cost=(x+w/2-p[0])**2+(y+h/2-p[1])**2;
+        if(blocks.some(b=>x<b.r&&x+w>b.l&&y<b.b&&y+h>b.t))cost+=1e7;
+        if(points.some(([a,b])=>a>x-18&&a<x+w+18&&b>y-34&&b<y+h+24))cost+=1e6;
+        if(best&&cost>=best.cost)continue;
+        if(placed.some((b,j)=>through(x,y,points[j][0],points[j][1],b.x+w/2,b.y+h/2)||
+          through(b.x,b.y,px,py,x+w/2,y+h/2)||
+          intersect(points[i],[x+w/2,y+h/2],points[j],[b.x+w/2,b.y+h/2])))cost+=1e5;
+        if(route.some(([a,b])=>crosses(x,y,a,b)))cost+=12000;
         if(!best||cost<best.cost)best={x,y,w,h,cost};
       }
-      best=best||{x:8,y:82+placed.length*(h+6),w,h};placed.push(best);return best;
+      if(!best)best={x:8,y:8+i*(h+4),w,h};
+      placed.push(best);return best;
     });
   },
   // Equal arc-length sections; terrain construction anchors remain untouched.

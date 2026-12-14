@@ -40,8 +40,9 @@ if len(leave) != 4: errs.append("LEAVE_AT에서 월~목 출발 시각 4개를 �
 head = (read("head.html")
         .replace("/*@NODES_CSS@*/", read("font-hand.css") + "\n" + read("nodes.css") + "\n" + read("week.css") + "\n" + read("desk.css") + "\n" + read("quarry.css"))
         .replace("/*@SCROLL_CSS@*/", read("scroll.css"))
+        .replace("/*@ATLAS_CSS@*/", read("atlas.css"))
         .replace("/*@MOTION_CSS@*/", read("motion.css")))
-js = "\n".join(read(f) for f in ["data.js", "school.js", "routines.js", "journey.js", "scroll.js", "desk.js", "quarry.js", "experiment.js", "map-scenes.js", "map.js", "week.js"])
+js = "\n".join(read(f) for f in ["data.js", "school.js", "routines.js", "journey.js", "scroll.js", "desk.js", "quarry.js", "experiment.js", "map-scenes.js", "atlas.js", "boy.js", "map.js", "week.js"])
 js = js.replace("__CPP__", json.dumps(cpp, ensure_ascii=False).replace("</", "<\\/"))
 js = js.replace("__ANCHORS__", json.dumps(anchors)).replace("__LEAVE__", json.dumps(leave))
 
@@ -66,7 +67,7 @@ if missing: print("참고: 손글씨 글꼴에 없는 글자", "".join(missing),
 unused = sorted(anchors.keys() - used)
 if unused: print("참고: 아무 블록도 부르지 않는 앵커", unused)
 
-page = head + "\n" + read("body.html") + "\n<script>\n" + js + "\n</script>\n"
+page = head + "\n" + read("body.html").replace("<!--@BOY@-->", read("boy.svg")) + "\n<script>\n" + js + "\n</script>\n"
 dist = ROOT / "dist"; dist.mkdir(exist_ok=True)
 (dist / "artifact.html").write_text(page, encoding="utf-8")
 skeleton = ('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">\n'
@@ -75,3 +76,8 @@ skeleton = ('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">\n'
             'img{max-width:100%}[hidden]{display:none!important}</style>\n</head><body>\n')
 (dist / "index.html").write_text(skeleton + page + "</body></html>\n", encoding="utf-8")
 print(f"dist/artifact.html, dist/index.html ({len(page):,} bytes), study_os.cpp {cpp_lines}줄(앵커 {len(anchors)}개 제외)")
+# 게임과 같은 모델을 별도 데이터나 저장소 없이 돌려 볼 수 있다.
+portrait = read("boy.svg").replace('viewBox="-6 -16 52 66"', 'viewBox="-6 -10 52 62"')
+(dist / "boy.html").write_text(
+    read("turntable.html").replace("/*@MODEL@*/", read("boy.js")).replace("<!--@PORTRAIT@-->", portrait),
+    encoding="utf-8")

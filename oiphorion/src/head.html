@@ -15,18 +15,18 @@
   color-scheme:light;
   --sky-top:#547889; --sky-mid:#1f56d6; --sky-low:#4d8ff0; --sky-rim:#c4e2ff;
   --grass:#6cbf42; --grass-deep:#486039; --road:#ddd9c9;
-  --ink:#10243f; --ink-soft:#31475f; --on-sky:#ffffff; --on-sky-soft:#eef5ff;
+  --ink:#18383b; --ink-soft:#405754; --on-sky:#ffffff; --on-sky-soft:#eef5ff;
   /* 흰 글자를 얹는 버튼·칩: 글자가 놓이는 가운데 띠가 4.5:1 이상 되게 깊게 깐다 */
-  --aqua-btn:linear-gradient(180deg,#1a8bbd 0%,#0a6a98 38%,#07567d 100%);
-  --leaf-btn:linear-gradient(180deg,#34901c 0%,#23700f 42%,#1c5c0c 100%);
+  --aqua-btn:var(--c-primary); --leaf-btn:var(--c-go);
+  --atlas:#fffdf4; --gold:#e6ae51; --gutter:clamp(16px,2vw,32px); --bar:68px; --stop:96px;
+  --atlas-shadow:0 2px 4px #102f3921,0 10px 28px #102f3926,inset 0 0 0 1px #ffffffa8;
   --glass-hi:rgba(255,255,255,.90); --glass-lo:rgba(228,243,255,.76); --glass-edge:rgba(255,255,255,.95);
   --glass-shine:rgba(255,255,255,.95); --shadow:rgba(10,40,110,.28);
-  --aqua:#12a6d6; --aqua-deep:#0b6d9c; --leaf:#4fb22c; --leaf-hi:#a6ee6e;
+  --aqua:#48b4a8; --aqua-deep:#176662; --leaf:#62a65e; --leaf-hi:#a6ee6e;
   --node:#ffd23a; --node-deep:#c98a06; --node-rim:#5a3b06; --secret:#ff5a4a; --secret-deep:#a8231a;
-  --bubble-rim:rgba(160,220,255,.7); --bubble-core:rgba(255,255,255,.06);
-  --overlay:rgba(40,80,150,.2);
-  --paper:#dddbd5; --paper-hi:#efede8; --paper-lo:#c3c0b9; --paper-edge:rgba(70,66,58,.28);
-  --paper-ink:#24221f; --paper-ink-soft:#5a564e; --paper-red:#7b3322; --paper-blue:#2c4862;
+  --overlay:rgba(14,42,46,.64);
+  --paper:#f4eedc; --paper-hi:#fffbee; --paper-lo:#d2c6a9; --paper-edge:rgba(70,66,58,.28);
+  --paper-ink:#342d22; --paper-ink-soft:#635840; --paper-red:#963f28; --paper-blue:#215950;
   --paper-teal:#2d5a55; --paper-ochre:#7a5a1c; --paper-mark:rgba(58,55,49,.10); --paper-rule:rgba(58,55,49,.07);
   --paper-hl:rgba(196,110,60,.16); --rod:#7a736a; --rod-hi:#c9c2b6; --rod-lo:#4a453e;
   --f-game:"Oi Alrim","서울알림체 TTF","서울알림체","서울알림체 OTF","Seoul Alrim TTF","Seoul Alrim","Seoul Alrim OTF","SeoulAlrimTTF","SeoulAlrim TTF","SeoulAlrim","SeoulAlrimOTF","Jua","Gowun Dodum","Apple SD Gothic Neo",sans-serif;
@@ -35,13 +35,13 @@
   --f-code:"Nanum Gothic Coding","D2Coding",ui-monospace,monospace;
   --f-hand:"Oi Hand","Nanum Pen Script","Gowun Dodum",cursive;
   /* ── DESIGN.md 토큰: 값을 바꿀 때는 DESIGN.md의 YAML부터 고친다 ── */
-  --c-primary:#0b6d9c; --c-primary-bright:#12a6d6; --c-go:#23700f;
-  --c-ink-mute:#566679; --c-surface:#ffffff; --c-sheet:#f4f8fc; --c-selected:#e6f5fc;
+  --c-primary:#176662; --c-primary-bright:#48b4a8; --c-go:#367042;
+  --c-ink-mute:#536962; --c-surface:#ffffff; --c-sheet:#f5f6ef; --c-selected:#e0f0e9;
   --c-line:rgba(16,36,63,.12); --c-line-strong:rgba(16,36,63,.22);
-  --c-focus-bg:#0b2a4f; --c-focus-top:#143f6e; --c-on-focus-soft:#d7ebff; --c-on-focus-accent:#9fd4ff; --c-on-focus-warn:#ffd9a0;
+  --c-focus-bg:#133e46; --c-focus-top:#20525a; --c-on-focus-soft:#e1f1ed; --c-on-focus-accent:#afe2d5; --c-on-focus-warn:#ffd9a0;
   --c-stone:#74602c; --c-stone-tint:#dfe7d6; --c-stone-line:#6f8068;
   --c-danger:#b8301f; --c-danger-tint:#fff1ee; --c-warn:#7a2a12; --c-warn-tint:#fff3e2; --c-warn-line:#f0b678;
-  --c-scrim:rgba(12,30,64,.78); --c-meadow:#fffce8; --c-on-meadow:#29422c;
+  --c-scrim:rgba(12,35,40,.78); --c-meadow:#fffce8; --c-on-meadow:#29422c;
   --fs-display:clamp(30px,3.7vw,54px); --fs-title-lg:28px; --fs-title-md:24px; --fs-title-sm:18px;
   --fs-lg:16px; --fs-md:15px; --fs-sm:14px; --fs-label:13px; --fs-cap:12px;
   --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:26px; --r-full:999px;
@@ -54,60 +54,23 @@
 h1,.i-name,.p-title,.wk-title,.dk-head h2,.dk-cur,.dk-clock{font-weight:700!important;font-synthesis-weight:none}
 [hidden]{display:none!important}
 body{margin:0;background:linear-gradient(180deg,var(--sky-top) 0 45%,var(--grass-deep) 45% 100%);color:var(--ink);font-family:var(--f-body);font-size:var(--fs-md);line-height:1.55}
-.bubbles{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-.bubble{position:absolute;bottom:-80px;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.3) 15%,var(--bubble-core) 48%,var(--bubble-rim) 80%,rgba(255,255,255,.75) 96%,transparent 100%);
-  animation:rise var(--d) linear var(--delay) infinite}
-@keyframes rise{from{transform:translate(0,0)}25%{transform:translate(14px,-30vh)}50%{transform:translate(-10px,-60vh)}75%{transform:translate(12px,-90vh)}to{transform:translate(0,-125vh)}}
-
 .world{position:relative}
 .stage{position:relative;width:100%;overflow:hidden;touch-action:manipulation}
 #trail{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2;overflow:visible}
 
-/* ── 머리말 ── */
-.head{display:flex;flex-direction:column;gap:8px;color:var(--on-sky);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 18px}
-.eyebrow{font-size:var(--fs-cap);letter-spacing:.14em;color:var(--on-sky-soft)}
-h1{font-family:var(--f-game);font-weight:400;font-size:var(--fs-display);line-height:1.05;margin:0;text-wrap:balance;
-  background:linear-gradient(180deg,#ffffff 45%,#cfe8ff 55%,#ffffff);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 0 rgba(8,30,110,.55)) drop-shadow(0 0 18px rgba(170,215,255,.6))}
-.lead{margin:0;font-size:var(--fs-md);color:var(--on-sky-soft);max-width:30em}
-.glass{position:relative;background:linear-gradient(180deg,var(--glass-hi),var(--glass-lo));border:1px solid var(--glass-edge);
-  box-shadow:inset 0 1px 0 var(--glass-shine),var(--e2)}
-.signpost{border-radius:var(--r-lg);padding:10px 12px 10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;align-self:flex-start;max-width:100%;margin-top:4px;color:var(--ink)}
 .field{display:flex;align-items:center;gap:8px;font-size:var(--fs-label);color:var(--ink-soft)}
 .field input{font-family:var(--f-code);font-size:var(--fs-md);color:var(--ink);background:#fff;border:1px solid rgba(16,36,63,.18);
   border-radius:var(--r-full);padding:4px 10px;font-variant-numeric:tabular-nums;min-width:0}
 .field input:focus-visible{outline:var(--focus);outline-offset:2px}
-.field small{font-size:var(--fs-cap)}
-.route{display:inline-flex;align-items:center;gap:8px;border-radius:var(--r-full);padding:5px 14px 5px 10px;font-size:var(--fs-sm);color:#fff;font-family:var(--f-game);
-  background:var(--aqua-btn);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 10px var(--shadow);text-shadow:0 1px 1px rgba(0,0,0,.3)}
-.route[data-line="2"]{background:linear-gradient(180deg,#f4b84a,#b5700e)}
-.route[data-line="3"]{background:linear-gradient(180deg,#ff7a62,var(--c-danger))}
-.route svg{width:18px;height:18px}
-
 /*@NODES_CSS@*/
 /* ── 레벨 안내판 ── */
-.info{border-radius:var(--r-lg);padding:16px 18px 16px;display:flex;flex-direction:column;gap:8px;color:var(--ink);
-  margin:16px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.info::before{content:"";position:absolute;left:5%;right:5%;top:2px;height:42%;border-radius:22px 22px 60% 60%/22px 22px 24px 24px;
-  background:linear-gradient(180deg,rgba(255,255,255,.9),transparent);pointer-events:none}
 .i-top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:var(--fs-label);color:var(--ink-soft);position:relative;font-variant-numeric:tabular-nums}
 .i-top .chip{font-size:var(--fs-cap);border-radius:var(--r-full);padding:2px 9px;color:#fff;background:var(--leaf-btn);text-shadow:0 1px 1px rgba(0,0,0,.25)}
 .i-top .chip.off{background:none;color:var(--ink-soft);border:1px dashed var(--ink-soft);text-shadow:none}
 .i-name{font-family:var(--f-game);font-weight:400;font-size:var(--fs-title-lg);line-height:1.05;margin:0;position:relative}
 .i-todo{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;position:relative}
 .i-todo li{padding-left:16px;position:relative;font-size:var(--fs-md);line-height:1.45}
-.i-todo li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0 20%,var(--aqua) 60%,var(--c-primary))}
 .i-todo li.extra{color:var(--c-primary);font-weight:700}
-.go-in{align-self:flex-start;margin-top:4px;cursor:pointer;border:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--btn-h);font-family:var(--f-body);font-weight:600;font-size:var(--fs-md);color:#fff;border-radius:var(--r-full);padding:0 18px;
-  background:var(--aqua-btn);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 4px rgba(0,40,80,.3),0 4px 12px var(--shadow);text-shadow:0 1px 1px rgba(0,0,0,.3);
-  transition:transform .16s cubic-bezier(.23,1,.32,1)}
-@media (hover:hover) and (pointer:fine){.go-in:hover{filter:brightness(1.06)}}
-.go-in:active{transform:scale(.97);transition-duration:.06s}
-.go-in:focus-visible{outline:var(--focus);outline-offset:3px}
 .i-steps{position:relative;font-size:var(--fs-label);color:var(--ink)}
 .i-steps summary{cursor:pointer;font-family:var(--f-body);font-weight:600;font-size:var(--fs-sm);color:var(--c-primary);padding:4px 0;list-style:none}
 .i-steps summary::-webkit-details-marker{display:none}
@@ -121,16 +84,7 @@ h1{font-family:var(--f-game);font-weight:400;font-size:var(--fs-display);line-he
 .i-steps li.done span{color:var(--ink-soft);text-decoration:line-through}
 .i-steps li::marker{color:var(--c-primary);font-variant-numeric:tabular-nums}
 .i-hint{margin:0;font-size:var(--fs-cap);color:var(--ink-soft);position:relative}
-.foot{font-size:var(--fs-cap);color:#f2fbec;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px;max-width:62em}
-
-@media (min-width:900px){
-  /* 머리말 글자 뒤에만 옅은 남색 그늘: 지평선 쪽 밝은 하늘 위에서도 설명 글이 읽히게 */
-  .head::before{content:"";position:absolute;z-index:-1;left:0;top:0;right:-14%;bottom:-6%;pointer-events:none;
-    background:radial-gradient(ellipse 72% 68% at 28% 42%,rgba(9,32,120,.5),rgba(9,32,120,0) 72%)}
-  .head{position:absolute;z-index:5;top:0;left:0;max-width:min(46%,560px);padding-block:clamp(20px,4vh,40px) 0;padding-left:max(28px,env(safe-area-inset-left,0px))}
-  .info{position:absolute;z-index:5;top:clamp(20px,4vh,40px);right:max(24px,env(safe-area-inset-right,0px));width:310px;margin:0}
-  .i-name{font-size:var(--fs-title-lg)}
-}
 /*@SCROLL_CSS@*/
+/*@ATLAS_CSS@*/
 /*@MOTION_CSS@*/
 </style>

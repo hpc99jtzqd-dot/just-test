@@ -20,9 +20,9 @@ const WEEK = (() => {
   const mid = i => { const a = P[i], b = P[i+1]; return [(a[0]+b[0])/2, (a[1]+b[1])/2]; };
 
   const HAT_D = "M-9 -3 Q-11 -8 -6 -11 Q0 -15 6 -11 Q10 -9 8 -5 L6 -3 Q10 -3 11 0 Q5 2 -1 0 L-7 1 Z";
-  const hatSvg = (x, y, rot) => `<g class="wk-hat" transform="translate(${x} ${y}) rotate(${rot})"><path d="${HAT_D}" fill="#588fab" stroke="#315570" stroke-width="1"/></g>`;
+  const hatSvg = (x, y, rot) => `<g class="wk-hat" transform="translate(${x} ${y}) rotate(${rot})"><path d="${HAT_D}" fill="#7893a6" stroke="#405069" stroke-width="1"/></g>`;
   const trampBroken = (x, y) => `<g transform="translate(${x} ${y}) rotate(-18)"><ellipse rx="13" ry="6" fill="#121c3c" stroke="#2ec4ef" stroke-width="3"/><path d="M-3 -6 L1 -1 L-2 2 L3 6" stroke="#fff" stroke-width="1.8" fill="none"/></g>`;
-  const chipHat = `<svg viewBox="-10 -20 20 24" aria-hidden="true"><path d="${HAT_D}" fill="#d42e22" stroke="#7c120c" stroke-width="1"/></svg>`;
+  const chipHat = `<svg viewBox="-10 -20 20 24" aria-hidden="true"><path d="${HAT_D}" fill="#7893a6" stroke="#405069" stroke-width="1"/></svg>`;
   const chipTramp = `<svg viewBox="-16 -9 32 18" aria-hidden="true"><ellipse rx="13" ry="6" fill="#121c3c" stroke="#0b6d9c" stroke-width="3"/><path d="M-3 -6 L1 -1 L-2 2 L3 6" stroke="#ffd23a" stroke-width="2" fill="none"/></svg>`;
 
   function weekDays(w) {
@@ -68,31 +68,6 @@ const WEEK = (() => {
          `<line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy-34}" stroke="#10243f" stroke-width="2.5"/>` +
          `<path class="wk-flag" d="M${sx} ${sy-34} L${sx+22} ${sy-27} L${sx} ${sy-19} Z" fill="#ff5a4a" stroke="#a8231a" stroke-width="1.2"/>` +
          `<text x="${sx}" y="${sy+24}" text-anchor="middle" font-size="13" fill="#10243f" stroke="#fff" stroke-width="3" paint-order="stroke">${sun ? "일요일 · 눌러서 점프" : "일요일"}</text></g>`;
-    // 표지 내용: 두 줄 카드(폰) 또는 한 줄 알약(넓은 화면). 모자·트램펄린 그림은 오른쪽 끝.
-    const mapLabel=(b,title,word,d)=>`<rect width="${b.w}" height="${b.h}" rx="9" fill="#fffbee" fill-opacity=".96" stroke="#6c8064"/>`+
-      (b.h<40?`<text x="10" y="21" font-size="13" fill="#243e33">${title} <tspan fill="#41523a" font-size="11">${word}</tspan></text>`+(d.hatLost?hatSvg(b.w-14,b.h/2+4,20):'')+(d.trampolineBreaks?trampBroken(b.w-38,b.h/2+5):'')
-      :`<text x="10" y="20" fill="#243e33" font-size="14">${title}</text><text x="10" y="42" fill="#41523a" font-size="11">${word}</text>`+(d.hatLost?hatSvg(b.w-16,43,25):'')+(d.trampolineBreaks?trampBroken(b.w-43,43):''));
-    panel.classList.toggle("wk-3d",MAP_VIEW.is3D);
-    if(MAP_VIEW.is3D){
-      svg.setAttribute("viewBox",`0 0 ${VW.W} ${VW.H}`);svg.style.background="none";
-      const sections=MAP_VIEW.sections(), anchors=[MAP_VIEW.summit(),...sections.map(s=>s.screen)],boxes=MAP_SCENES.labels(anchors,VW.W,VW.H);g="";
-      sections.forEach((section,i)=>{
-        const d=days[i], [x,y]=section.screen, line=d.line, label=EMPTY_LABEL[displayState(d)]||(line+'선');
-        const path="M"+section.points.map(p=>p.slice(0,2).join(" ")).join(" L");
-        const b=boxes[i+1],cx=b.x+b.w/2,cy=b.y+b.h/2;
-        g+=`<path data-week-section="${d.key}" d="${path}" fill="none" stroke="${LINE_COLOR[line]||'#e5e7e4'}" stroke-width="${line===1?6:line===2?4:2.5}" ${d.future||!line||line===3?'stroke-dasharray="4 7"':''} opacity=".9"/>
-          <path d="M${x} ${y} L${cx} ${cy}" stroke="#53674e" stroke-width="1" fill="none"/><circle cx="${x}" cy="${y}" r="3" fill="#fff9db"/>
-          <g class="wk-map-label" data-state="${displayState(d)}" data-key="${d.key}" ${line?'data-line="'+line+'"':''} transform="translate(${b.x} ${b.y})">${mapLabel(b,NAMES[i+1]+(line?' · '+line+'선':''),EMPTY_LABEL[displayState(d)]||({1:'큰길',2:'들꽃',3:'오솔길'})[line]||'—',d)}</g>`;
-      });
-      const [x,y]=MAP_VIEW.summit(),b=boxes[0];g+=`<path d="M${x} ${y} L${b.x+b.w/2} ${b.y+b.h}" stroke="#977846" fill="none"/><g id="wkSummit" class="wk-summit wk-map-label${sun?' on':''}" role="${sun?'button':'img'}" ${sun?'tabindex="0"':''} aria-label="${label}" transform="translate(${b.x} ${b.y})"><rect width="${b.w}" height="${b.h}" rx="12" fill="#fff8d9" stroke="#977846"/>${b.h<40?`<text x="10" y="21" fill="#3c4935" font-size="13">⚑ 일요일 · ${sun?'눌러서 점프':'정상'}</text>`:`<text x="10" y="23" fill="#3c4935" font-size="14">⚑ 일요일 · 정상</text><text x="10" y="43" fill="#3c4935" font-size="11">${sun?'눌러서 점프':'한 주의 도착점'}</text>`}</g>`;
-      const current=Math.max(0,Math.min(5,(dowOf(JOURNEY.todayKey())+6)%7)), pos=sun?MAP_VIEW.summit():sections[current].screen;
-      let today=days[current];if(sun){let record=null;try{record=JSON.parse(store.get("oi.journey.days")||"{}")[JOURNEY.todayKey()];}catch(e){}today={line:record?.line,hatLost:record?.line===2};}
-      const mode=JOURNEY.trampolineFor(JOURNEY.todayKey()), tramp=mode==='gone'?'none':today?.line===3?'feet':'back';
-      g+=`<svg class="wk-dwarf" data-hat="${today?.hatLost?'0':'1'}" data-tramp="${tramp}" x="${pos[0]-15}" y="${pos[1]-6}" width="30" height="40" viewBox="0 0 40 54">${document.getElementById('dwarf').innerHTML}</svg>`;
-      g+=QUARRY.stoneSvg(sections[5].screen[0]+16,sections[5].screen[1]+14);   // 토요일 자리의 덩이 돌
-    }else{ svg.setAttribute("viewBox","0 0 400 310"); const [qx,qy]=mid(5); g+=QUARRY.stoneSvg(qx+20,qy+14); }
-    svg.innerHTML = g;
-
     daysEl.innerHTML = days.map((d, i) => {
       const nm = NAMES[(i+1)%7], gone = lostOn && d.key && d.key > lostOn && !d.future;
       const status=displayState(d), empty=EMPTY_LABEL;
@@ -101,6 +76,39 @@ const WEEK = (() => {
     }).join("");
 
     $("wkStatus").innerHTML = `잃은 모자 <b>${w.hatsLost}</b>개 · 트램펄린 <b>${w.trampolineAlive ? "멀쩡함" : "잃음"}</b> · 지금 <b>${pr.map}</b>번 맵 (5개 중) · ${theme.name} · <b>${pr.round}</b>회차`;
+    // 짧은 표지 한 줄, 장비와 긴 기록은 수첩에서 확인한다.
+    const mapLabel=(b,title,word,d)=>{
+      const now=d.key===JOURNEY.todayKey(), filled=now||d.line;
+      const ink=now?'white':'#18383b';
+      return `<rect width="${b.w}" height="${b.h}" rx="16" fill="${now?'#176662':'#fffdf4'}" stroke="${filled?'#176662':'#647c79'}" ${filled?'':'stroke-dasharray="4 3"'}/>
+        <text x="${b.w/2}" y="21" text-anchor="middle" fill="${ink}" font-size="13" font-weight="600">${title}<tspan font-size="12" font-weight="400"> · ${word}</tspan></text>`;
+    };
+    panel.classList.toggle("wk-3d",MAP_VIEW.is3D);
+    if(MAP_VIEW.is3D){
+      svg.setAttribute("viewBox",`0 0 ${VW.W} ${VW.H}`);svg.style.background="none";
+      const sections=MAP_VIEW.sections(), anchors=[MAP_VIEW.summit(),...sections.map(s=>s.screen)],boxes=MAP_SCENES.labels(anchors,VW.W,VW.H,panelBlocks([$("wkRecords"),$("wkTitle")]),sections.flatMap(s=>s.points));g="";
+      sections.forEach((section,i)=>{
+        const d=days[i], [x,y]=section.screen, line=d.line, label=EMPTY_LABEL[displayState(d)]||(line+'선');
+        const path="M"+section.points.map(p=>p.slice(0,2).join(" ")).join(" L");
+        const b=boxes[i+1],cx=b.x+b.w/2,cy=b.y+b.h/2;
+        g+=`<path data-week-section="${d.key}" d="${path}" fill="none" stroke="${LINE_COLOR[line]||'#e5e7e4'}" stroke-width="${line===1?6:line===2?4:2.5}" ${d.future||!line||line===3?'stroke-dasharray="4 7"':''} opacity=".9"/>
+          <g class="leader"><path d="M${x} ${y} L${cx} ${cy}" stroke="#20484b" stroke-width="1.5" fill="none"/><circle cx="${x}" cy="${y}" r="4" fill="#ffde8b" stroke="#21474a" stroke-width="1.5"/></g>
+          <g class="wk-map-label" data-state="${displayState(d)}" data-key="${d.key}" ${line?'data-line="'+line+'"':''} transform="translate(${b.x} ${b.y})">${mapLabel(b,NAMES[i+1],label,d)}</g>`;
+      });
+      const [x,y]=MAP_VIEW.summit(),b=boxes[0];
+      g+=`<path class="leader" d="M${x} ${y} L${b.x+b.w/2} ${b.y+b.h/2}" stroke="#74552e" fill="none"/>
+        <g id="wkSummit" class="wk-summit wk-map-label${sun?' on':''}" role="${sun?'button':'img'}" ${sun?'tabindex="0"':''} aria-label="${label}" transform="translate(${b.x} ${b.y})">
+          <rect width="${b.w}" height="${b.h}" rx="16" fill="#ffe497" stroke="#89551f"/>
+          <text x="${b.w/2}" text-anchor="middle" y="21" fill="#3d3518" font-size="13" font-weight="700">⚑ 일요일 · ${sun?'점프':'정상'}</text>
+        </g>`;
+      const current=Math.max(0,Math.min(5,(dowOf(JOURNEY.todayKey())+6)%7)), pos=sun?MAP_VIEW.summit():sections[current].screen;
+      let today=days[current];if(sun){let record=null;try{record=JSON.parse(store.get("oi.journey.days")||"{}")[JOURNEY.todayKey()];}catch(e){}today={line:record?.line,hatLost:record?.line===2};}
+      const mode=JOURNEY.trampolineFor(JOURNEY.todayKey()), tramp=mode==='gone'?'none':today?.line===3?'feet':'back';
+      g+=`<svg class="wk-dwarf" data-hat="${today?.hatLost?'0':'1'}" data-tramp="${tramp}" x="${pos[0]-15}" y="${pos[1]-6}" width="30" height="40" viewBox="0 -7 40 60">${$('dwarf').querySelector('svg').innerHTML}</svg>`;
+      g+=QUARRY.stoneSvg(sections[5].screen[0]+16,sections[5].screen[1]+14);   // 토요일 자리의 덩이 돌
+    }else{ svg.setAttribute("viewBox","0 0 400 310"); const [qx,qy]=mid(5); g+=QUARRY.stoneSvg(qx+20,qy+14); }
+    svg.innerHTML = g;
+
     stageEl.style.marginBottom=MAP_VIEW.is3D&&VW.W<900?($("wkRecords").offsetHeight+20)+"px":"";
     const s = $("wkSummit");
     if (s && sun) {
@@ -136,6 +144,10 @@ const WEEK = (() => {
     const ending = pj ? !!pj.ending : (alive && pr.map === 5);
     $("wkJumpText").textContent = !alive ? "이번 주는 같은 맵에서 다시" : ending ? "하얀 문 너머로 — 2회차 시작" : `다음 맵으로! · ${MAPS[Math.min(pr.map,4)].name}`;
     jumpEl.className = "wk-jump" + (alive ? "" : " stay") + (alive && ending ? " ending" : "");
+    const boy=$('dwarf').querySelector('.dw-boy').cloneNode(true);
+    boy.querySelector('.dw-strap')?.remove();
+    if(hatLost()) boy.querySelector('.dw-hat')?.remove();
+    jumpEl.querySelector('.wk-boy').replaceChildren(boy);
     jumpEl.hidden = false;
     void jumpEl.offsetWidth; jumpEl.classList.add("go");
     const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;

@@ -171,6 +171,31 @@ test('E20 WebGL 없음: 3선 첫날 발밑 트램펄린', () => session('2026-11
 }));
 test('E20 WebGL 없음: E9 구간 동일', () => session('2026-11-05T10:00', { noGL: true, fixture: 'lose2', documents: { [BASE + 'days/2026-11-05']: null } }, weekSegments));
 
+for (const noGL of [false, true]) {
+  test('산행 수첩 · 폰 풍경 모드와 일요일 점프 GL=' + !noGL, () =>
+    session('2026-11-08T10:00', {fixture:'keep', noGL, reduced:true, viewport:{width:390,height:844}}, async (p, db) => {
+      const before = await p.evaluate(() => [at,sel,DW.x,DW.z,VW.H]);
+      assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+      await p.click('#vista');
+      assert.equal(await p.locator('#info').isVisible(), false);
+      assert.equal(await p.evaluate(() => VW.H), 844);
+      await p.keyboard.press('Escape');
+      assert.deepEqual(await p.evaluate(() => [at,sel,DW.x,DW.z,VW.H]), before);
+      assert.equal(await p.locator('.node[aria-pressed=true]').count(), 1);
+      await p.click('#wkWeek');
+      await p.click('#vista');
+      assert.equal(await p.locator('#wkRecords').isVisible(), false);
+      await p.click('#vista');
+      assert.equal(await p.locator('#wkRecords').isVisible(), true);
+      await p.click('#wkSummit');
+      assert.equal(await p.locator('#wkJump .wk-boy .dw-boy').count(), 1);
+      await p.click('#wkJumpSkip');
+      await p.click('#wkDay');
+      assert.deepEqual(await p.evaluate(() => [at,sel,DW.x,DW.z,VW.H]), before);
+      assert.equal(db.writeCount(), 0);
+    }));
+}
+
 test('V2 주간 3D·표시 상태·왕복 위치·기록 불변', () => session('2026-11-05T10:00', { fixture:'lose2', documents:{[BASE+'days/2026-11-05']:null} }, async (p,db) => {
   const before=await p.evaluate(()=>({x:DW.x,z:DW.z})),writes=db.writeCount();
   await p.click('#wkWeek');

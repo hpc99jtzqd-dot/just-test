@@ -210,7 +210,7 @@ function setCamera(){
   else if(asp>=.85){ ro=[-34,49,116]; ta=[2,18,2]; fl=1.9; }
   else { ro=[-35,64,110]; ta=[4,18,2]; fl=1.35*Math.max(.9,Math.min(1.1,asp/.57)); }
   if(sceneMode==="day"){const c=MAP_SCENES.camera(at,NXZ,groundY,asp);({ro,ta,fl}=c);dayZone=c.zone;}
-  if(sceneMode==='day'&&!gl){ro=[-8,85,100];ta=[2,0,4];fl=asp<.85?1.05:1.8;}
+  if(sceneMode==='day'&&!gl){ro=[-8,85,100];ta=[2,0,4];fl=Math.min(1.9,asp*2.05);}
   const cw=v3.norm(v3.sub(ta,ro)), cu=v3.norm(v3.cross(cw,[0,1,0])), cv=v3.cross(cu,cw);
   CAM={ro,ta,fl,cw,cu,cv};
 }
@@ -301,7 +301,7 @@ laputa:`    vec2 q=door*1.85;
    소년은 main에서 따로 짧게 걷는다. 법선·색칠은 소년을 포함한 obj를 쓴다. */
 const objSrc=(M,name,dw)=>`vec2 ${name}(vec3 p,float foliage){
   float d=1e5,id=0.;
-  for(int i=0;i<10;i++){if(gNM[i]<.5)continue;vec3 q=p-uNodes[i].xyz;float b=length(q)-3.;float dd=b>.4?b:sdNode(q);if(uDay>.5&&b<.4)dd=min(sdBox(q-vec3(0.,.7,0.),vec3(.09,.9,.09)),sdBox(q-vec3(0.,1.7,0.),vec3(.8,.32,.12)));if(dd<d){d=dd;id=10.+float(i);}}
+  if(uDay>.5)for(int i=0;i<10;i++){if(gNM[i]<.5)continue;vec3 q=p-uNodes[i].xyz;float b=length(q)-3.;float dd=b;if(b<.4)dd=min(sdBox(q-vec3(0.,.7,0.),vec3(.09,.9,.09)),sdBox(q-vec3(0.,1.7,0.),vec3(.8,.32,.12)));if(dd<d){d=dd;id=10.+float(i);}}
   // 하루: 침엽수와 활엽수를 따로 돈다. 한 반복 안에서 '조건 ? 침엽수 : 활엽수'로 고르면 GPU가 두 모양을 다 계산하는 일이 많다.
   // 경계도 모양에 맞춘다: 침엽수는 좁고 긴 원기둥, 활엽수는 세운 캡슐.
   // 하루 나무는 main에서 따로 걷고 법선은 dayTreeN이 재므로 여기엔 없다(있으면 if 안이라도 매 걸음 실행된다).
@@ -317,7 +317,7 @@ const objSrc=(M,name,dw)=>`vec2 ${name}(vec3 p,float foliage){
   for(int i=0;i<${ROCKS.length};i++){if(gRM[i]<.5)continue;vec4 a=uRocks[i];vec3 q=rotY(p-a.xyz,.37+float(i)*.71);float bb=length(q)-2.;
     float dd=bb>.3?bb:uDay>.5?smin(sdEll(q-vec3(0.,-.1,0.),vec3(1.45,.85,1.1)),sdEll(q-vec3(.55,.25,.2),vec3(.8,.6,.7)),.3):sdBox(q,vec3(1.35,.85,1.05))-.16;if(dd<d){d=dd;id=1.;}}
   if(gOM[0]>.5){vec3 q=p-uTent;float b=length(q+vec3(0.,1.7,0.))-3.;float dd=b>.3?b:sdCone(q,vec2(.5,.866),3.4);if(dd<d){d=dd;id=4.;}}
-  if(gOM[1]>.5){vec3 q=p-uSign;float b=length(q-vec3(0.,3.,0.))-3.5;
+  if(uDay<.5&&gOM[1]>.5){vec3 q=p-uSign;float b=length(q-vec3(0.,3.,0.))-3.5;
     if(b>.3){if(b<d){d=b;id=5.;}}
     else{float pole=sdBox(q-vec3(0.,2.3,0.),vec3(.10,2.3,.10));vec3 r=rotY(q-vec3(0.,4.8,0.),uSignRot);float bd=sdBox(r,vec3(1.7,1.1,.09));
       if(pole<d){d=pole;id=5.;} if(bd<d){d=bd;id=6.;}}}
@@ -325,13 +325,13 @@ const objSrc=(M,name,dw)=>`vec2 ${name}(vec3 p,float foliage){
     if(b>.3){if(b<d){d=b;id=7.;}}
     else{float pole=sdBox(q-vec3(0.,1.9,0.),vec3(.06,1.9,.06));float fl=sdBox(q-vec3(.85,3.25,0.),vec3(.8,.48,.03));
       if(pole<d){d=pole;id=7.;} if(fl<d){d=fl;id=8.;}}}
-  if(gOM[3]>.5){vec3 q=p-uDoor;float b=length(q-vec3(0.,1.3,0.))-2.;
+  if(uDay<.5&&gOM[3]>.5){vec3 q=p-uDoor;float b=length(q-vec3(0.,1.3,0.))-2.;
     if(b>.3){if(b<d){d=b;id=9.;}}
     else{float fr=sdBox(q-vec3(0.,1.35,0.),vec3(.78,1.42,.1));float pn=sdBox(q-vec3(0.,1.3,.06),vec3(.64,1.28,.08));
       if(fr<d){d=fr;id=9.;} if(pn<d){d=pn;id=9.5;}}}
 ${dw?`  if(gOM[4]>.5){vec2 w=dwarf(p);if(w.x<d){d=w.x;id=w.y;}}`:''}
-  for(int i=0;i<6;i++){if(gHM[i]>.5){float h=lostHat(p,uHats[i]);if(h<d){d=h;id=21.;}}}
-  if(gOM[5]>.5){vec2 bt=brokenTramp(p);if(bt.x<d){d=bt.x;id=bt.y;}}
+  for(int i=0;i<6;i++){if(uDay>.5&&gHM[i]>.5){float h=lostHat(p,uHats[i]);if(h<d){d=h;id=21.;}}}
+  if(uDay>.5&&gOM[5]>.5){vec2 bt=brokenTramp(p);if(bt.x<d){d=bt.x;id=bt.y;}}
   return vec2(d,id);
 }
 `;
@@ -339,8 +339,8 @@ function makeFS(M){
   if(!Number.isInteger(M.treeCount)||M.treeCount<0||M.treeCount>8)throw new Error('Invalid tree count');
   M=sceneMode==='day'?{...MAPS[0],treeCount:MAP_SCENES.dayTrees.length}:M;
   return `precision highp float;
-const float uDay=${sceneMode==='day'?'1.':'0.'}; const float CONIF=${sceneMode==='day'?MAP_SCENES.dayConifers:0}.; uniform vec2 uRes; uniform vec3 uRo,uCu,uCv,uCw; uniform float uFl;
-uniform sampler2D uHm, uCl; uniform vec2 uHN; uniform vec4 uDom; uniform vec3 uL;
+const float uDay=${sceneMode==='day'?'1.':'0.'}; const float CONIF=${sceneMode==='day'?MAP_SCENES.dayConifers:0}.; uniform vec2 uRes; uniform vec3 uRo,uCu,uCv,uCw; uniform float uFl, uDusk, uNight;
+uniform sampler2D uHm, uCl, uSky; uniform vec2 uHN; uniform vec4 uDom; uniform vec3 uL;
 uniform vec4 uNodes[10]; uniform vec4 uTrees[48]; uniform vec4 uRocks[6];
 uniform vec3 uTent, uSign, uFlag, uDoor; uniform float uSignRot; uniform vec2 uDoorUV;
 uniform vec4 uHouse;  // 오른쪽 들판의 외딴집: 바닥 중심 xyz · 돌린 각도(하루만)
@@ -386,18 +386,13 @@ vec3 gSky;  // main에서 한 번 계산한 이 픽셀의 하늘(여러 곳에�
 vec3 sky(vec3 rd){
   float e=rd.y,az=atan(rd.x,-rd.z);
   if(uDay>.5){
-    vec3 c=mix(vec3(.72,.87,.98),vec3(.22,.50,.98),smoothstep(-.02,.62,e));  // 맑은 파스텔 하늘, 지평선만 연하게
-    c=mix(c,vec3(1.,.80,.86),.55*(1.-smoothstep(0.,.17,e)));  // 드림코어: 지평선은 복숭아·분홍빛
-    vec2 cp=vec2(mod(az+.65,1.3)-.65,(e-.35)*1.8);
-    float puff=min(length(cp)-.16,min(length(cp-vec2(.14,.04))-.12,length(cp+vec2(.13,.02))-.13));
-    float clouds=1.-smoothstep(-.012,.022,puff);
-    c=mix(c,mix(vec3(.84,.76,.92),vec3(1.,.98,.96),smoothstep(.20,.48,e)),clouds*.94);  // 구름 그늘은 라벤더
-    float moon=1.-smoothstep(.024,.029,length(vec2(az+.48,e-.43)));c=mix(c,vec3(.95,.98,1.),moon*.85);
-    c+=vec3(.15,.10,.04)*pow(max(0.,dot(rd,normalize(vec3(-.62,.66,.42)))),18.);
-    // Two distant woodland layers close the open horizon, without ray objects.
-    float ridge=.028+.025*vn(vec2(az*17.,4.))+.012*sin(az*51.);
-    c=mix(c,vec3(.24,.38,.27),1.-smoothstep(ridge,ridge+.008,e));
-    c=mix(c,vec3(.12,.26,.13),1.-smoothstep(ridge-.025,ridge-.018,e));
+    vec3 ink=texture2D(uSky,vec2(az/6.2831853,1.-(e+.025)*1.40)).rgb;
+    // 톤 매핑 이전의 광량으로 바꾸고, 낮은 해와 잔광은 장소별로 구분한다.
+    vec3 c=ink*ink*(.41+.91*ink*ink);
+    c=mix(c,c*vec3(1.28,.77,.66)+vec3(.10,.035,.055),uDusk);
+    c=mix(c,c*vec3(.085,.15,.31)+vec3(.008,.012,.05),uNight);
+    vec2 star=vec2(az,e)*98.;
+    c+=uNight*step(.98,h12(floor(star)))*(1.-smoothstep(.015,.13,length(fract(star)-.5)))*smoothstep(.19,.31,e);
     // 하늘의 꿈 장치(문 · 신전 · 떠 있는 섬). 자리는 JS doorSpot()이 나무·패널에 안 가리는 하늘에서 고른다.
     // 모두 화면 좌표의 식 몇 줄이라 하늘 픽셀에서만 계산되고 반복문도 없다.
     vec2 dream=vec2(dot(rd,uCu),dot(rd,uCv))/max(.01,dot(rd,uCw));
@@ -414,7 +409,7 @@ vec3 sky(vec3 rd){
 ${SKY_GLSL[SKY_MOTIF]}
     return c;
   }
-  vec3 c=mix(vec3(.600,.720,.800),vec3(.025,.150,.300),smoothstep(-.04,.30,e));
+  vec3 c=mix(vec3(.58,.78,.83),vec3(.025,.18,.34),smoothstep(-.04,.30,e));
   float cloudNoise=vn(vec2(az*9.,e*18.));
   vec2 cp=vec2(az*1.9,(e-.18)*4.5);
   float puff=min(length(cp)-.42,min(length(cp-vec2(.36,.12))-.32,length(cp+vec2(.34,-.03))-.34));
@@ -441,85 +436,26 @@ ${SKY_GLSL[SKY_MOTIF]}
     float fluting=abs(fract((az-e*.38)*43.+stoneNoise*.7)*2.-1.);
     float joint=1.-smoothstep(.035,.11,fluting);
     float facet=smoothstep(-.075,.028,tooth+e*.12);
-    vec3 limestone=mix(vec3(.045,.057,.068),vec3(.205,.220,.225),facet);
+    vec3 limestone=mix(vec3(.038,.083,.12),vec3(.23,.29,.29),facet);
     limestone*=.64+.48*stoneNoise;
     limestone*=1.-joint*.34;
     // 풀은 완만한 뒤 사면에만 남고, 수직면은 층리와 푸른 그늘을 드러낸다.
     float turf=(1.-smoothstep(-.065,-.018,tooth))
       *smoothstep(ridge*.30,ridge*.73,e);
     limestone=mix(limestone,vec3(.115,.205,.042)*(.72+.28*cloudNoise),turf*.92);
+    float cap=smoothstep(.107,.14,e+.038*(stoneNoise-.5)+.013*fluting);
+    limestone=mix(limestone,mix(vec3(.26,.44,.54),vec3(1.25,1.16,.93),facet),cap);
     c=mix(limestone,MTN_MID,.09+.12*(1.-smoothstep(.01,.15,e)));
   }
   c=mix(c,FOG,.38*(1.-smoothstep(-.12,.015,e)));
   float sun=max(dot(rd,uL),0.);c+=vec3(1.,.95,.85)*pow(sun,40.)*.25;
   return c;
 }
-float sdBox(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
-float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
-float sdNode(vec3 q){vec2 d=vec2(length(q.xz)-1.3,abs(q.y)-.1);return min(max(d.x,d.y),0.)+length(max(d,0.))-.16;}
-float sdCone(vec3 p,vec2 c,float h){vec2 q=h*vec2(c.x/c.y,-1.);vec2 w=vec2(length(p.xz),p.y);vec2 a=w-q*clamp(dot(w,q)/dot(q,q),0.,1.);vec2 b=w-q*vec2(clamp(w.x/q.x,0.,1.),1.);float k=sign(q.y);float d=min(dot(a,a),dot(b,b));float s=max(k*(w.x*q.y-w.y*q.x),k*(w.y-q.y));return sqrt(d)*sign(s);}
-vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
-float sdCapCone(vec3 p,float h,float r1,float r2){vec2 q=vec2(length(p.xz),p.y),k1=vec2(r2,h),k2=vec2(r2-r1,2.*h);vec2 ca=vec2(q.x-min(q.x,q.y<0.?r1:r2),abs(q.y)-h);vec2 cb=q-k1+k2*clamp(dot(k1-q,k2)/dot(k2,k2),0.,1.);float s=(cb.x<0.&&ca.y<0.)?-1.:1.;return s*sqrt(min(dot(ca,ca),dot(cb,cb)));}
-float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
-float sdCap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
-/* 난쟁이 좌표: 발이 원점, 앞이 +z, 트램펄린은 등(-z). 세계 → 몸 좌표로 옮겨 잰다 */
-vec3 dwLocal(vec3 p){vec3 q=rotY(p-uDw.xyz,-uDw.w)/uDw2.x;q.y/=1.-uDw2.y*.14;q.xz/=1.+uDw2.y*.12;return q;}
-vec3 trLocal(vec3 q){vec3 t=q-vec3(0.,1.35,-.74);float c=.995,s=-.105;  /* 등에 기대 위가 살짝 앞으로 */t=vec3(t.x,c*t.y-s*t.z,s*t.y+c*t.z);c=.961;s=-.276;return vec3(c*t.x-s*t.y,s*t.x+c*t.y,t.z);}
-vec2 dwarf(vec3 p){
-  if(uDw2.z<.5) return vec2(1e5,20.);
-  vec3 q=dwLocal(p);float k=uDw2.x*(1.-uDw2.y*.14);
-  float b=length(q-vec3(0.,2.1,-.2))-2.7; if(b>.3) return vec2(b*k,20.);
-  float fm=uDw3.y;vec3 qb=q-vec3(0.,fm*.42+uDw3.z,0.);  // 3선: 발밑 트램펄린 위로 몸을 올린다
-  vec3 m=vec3(abs(qb.x),qb.yz);
-  // 약 2.8등신 소년: 가는 두 바짓단과 둥근 어깨의 짧은 블레이저.
-  float d=sdBox(qb-vec3(0.,1.36,0.),vec3(.29,.39,.19))-.065,id=20.;
-  float arm=sdCap(m,vec3(.31,1.67,0.),vec3(.45,1.02,.08),.115);d=smin(d,arm,.06);
-  float t=sdCap(m,vec3(.18,.85,0.),vec3(.19,.23,.035),.12);if(t<d){d=t;id=27.;}
-  t=sdEll(m-vec3(.19,.12,.12),vec3(.16,.12,.27));if(t<d){d=t;id=27.;}
-  t=sdCap(m,vec3(.45,1.02,.08),vec3(.46,.94,.095),.119);if(t<d){d=t;id=23.;}
-  t=sdEll(m-vec3(.465,.84,.1),vec3(.125,.15,.115));if(t<d){d=t;id=22.;}
-  // 조끼의 V 절개 뒤로 흰 셔츠가 보이고, 깃 두 장이 목을 감싼다.
-  t=sdBox(qb-vec3(0.,1.38,.225),vec3(.22,.34,.04))-.025;
-  t=max(t,qb.y-1.43-abs(qb.x)*1.35);if(t<d){d=t;id=24.;}
-  t=sdEll(qb-vec3(0.,1.73,.24),vec3(.19,.23,.055));if(t<d){d=t;id=23.;}
-  t=sdCap(qb,vec3(0.,1.77,0.),vec3(0.,1.98,0.),.14);if(t<d){d=t;id=22.;}
-  t=sdCap(m,vec3(.09,1.86,.25),vec3(.16,1.7,.29),.06);if(t<d){d=t;id=23.;}
-  // 각진 라펠, 단추 두 개, 작은 붉은 나비넥타이.
-  t=sdCap(m,vec3(.27,1.77,.205),vec3(.18,1.43,.27),.065);if(t<d){d=t;id=20.;}
-  t=min(length(qb-vec3(.235,1.28,.267)),length(qb-vec3(.235,1.06,.267)))-.045;if(t<d){d=t;id=27.;}
-  t=sdEll(m-vec3(.09,1.755,.338),vec3(.095,.075,.045));
-  t=min(t,length(qb-vec3(0.,1.755,.35))-.05);if(t<d){d=t;id=23.;}
-  // 둥근 얼굴, 작은 귀와 코. 수염 없이 짧은 갈색 머리를 드러낸다.
-  t=sdEll(qb-vec3(0.,2.43,.025),vec3(.56,.585,.48));if(t<d){d=t;id=22.;}
-  t=sdEll(m-vec3(.55,2.37,.015),vec3(.105,.15,.1));if(t<d){d=t;id=22.;}
-  t=sdEll(qb-vec3(0.,2.34,.505),vec3(.075,.085,.085));if(t<d){d=t;id=22.;}
-  t=sdEll(m-vec3(.21,2.5,.477),vec3(.073,.112,.035));if(t<d){d=t;id=27.;}
-  t=sdEll(qb-vec3(0.,2.75,-.055),vec3(.575,.31,.475));
-  t=min(t,sdEll(qb-vec3(-.26,2.79,.36),vec3(.27,.19,.12)));
-  t=min(t,sdEll(qb-vec3(.13,2.84,.39),vec3(.24,.14,.1)));
-  t=min(t,sdEll(m-vec3(.49,2.58,-.025),vec3(.075,.22,.27)));if(t<d){d=t;id=24.;}
-  if(uDw3.x>.5){  // 둥글게 부푼 뉴스보이 캡과 앞으로만 나온 짧은 챙.
-    t=sdEll(qb-vec3(-.035,3.025,-.055),vec3(.64,.285,.54));
-    t=smin(t,sdEll(qb-vec3(0.,2.86,.015),vec3(.565,.065,.49)),.025);
-    t=min(t,sdEll(qb-vec3(0.,2.88,.455),vec3(.5,.055,.285)));if(t<d){d=t;id=21.;}}
-  if(uDw3.w>.5){}  // 그 주에 트램펄린을 잃었다: 등에도 발밑에도 없다
-  else if(fm<.5){vec3 r=trLocal(qb);  // 등에 멘 트램펄린
-    t=length(vec2(length(r.xy)-.95,r.z))-.1;if(t<d){d=t;id=26.;}
-    vec2 cy=vec2(length(r.xy)-.92,abs(r.z)-.04);t=min(max(cy.x,cy.y),0.)+length(max(cy,0.));if(t<d){d=t;id=25.;}
-    vec3 rl=vec3(abs(r.x),r.yz);t=sdCap(rl,vec3(.5,-.78,-.04),vec3(.66,-1.08,-.4),.05);if(t<d){d=t;id=27.;}}
-  else{vec3 r=q-vec3(0.,.32,0.);float rr=length(r.xz);  // 발밑에 깐 트램펄린. 착지하면 매트가 눌린다
-    float dip=(uDw2.y*.16+max(0.,.12-uDw3.z)*.6)*max(0.,1.-rr*rr/.85);
-    t=length(vec2(rr-.95,r.y))-.1;if(t<d){d=t;id=26.;}
-    vec2 cy=vec2(rr-.92,abs(r.y+dip)-.04);t=min(max(cy.x,cy.y),0.)+length(max(cy,0.));if(t<d){d=t;id=25.;}
-    vec3 l4=vec3(abs(q.x),q.y,abs(q.z));t=sdCap(l4,vec3(.63,.3,.63),vec3(.7,0.,.7),.05);if(t<d){d=t;id=27.;}}
-  return vec2(d*k,id);
-}
+${BOY_GLSL}
 /* 잃어버린 모자: 동일한 파란 캡을 풀밭에 살짝 기울여 놓는다. */
 float lostHat(vec3 p,vec4 hat){vec3 q=(p-hat.xyz)/uDw2.x;float b=length(q-vec3(.15,0.,.1))-.95;if(b>.3)return b*uDw2.x;
   vec3 h=rotY(q,hat.w);h=vec3(.94*h.x-.342*h.y,.342*h.x+.94*h.y,h.z);
-  float t=sdEll(h-vec3(-.035,.04,-.055),vec3(.64,.285,.54));
-  t=smin(t,sdEll(h-vec3(0.,-.125,.015),vec3(.565,.065,.49)),.025);
-  t=min(t,sdEll(h-vec3(0.,-.105,.455),vec3(.5,.055,.285)));return t*uDw2.x;}
+  return boyCap(h+vec3(0.,.448,0.))*uDw2.x;}
 /* 망가진 트램펄린: 한쪽이 땅에 닿게 기울어 누웠고, 테 한 군데가 끊기고 매트가 찢어졌으며 다리 둘이 꺾였다.
    28 테(끊김) / 29 매트(찢김) / 30 다리. 소년의 27(다리·신발)과 나누는 건 소년 몸 좌표로 색을 고르기 때문 */
 vec2 brokenTramp(vec3 p){vec3 q=rotY((p-uBroken.xyz)/uDw2.x,uBroken.w);float b=length(q-vec3(0.,.35,0.))-1.45;if(b>.3)return vec2(b*uDw2.x,28.);
@@ -560,17 +496,9 @@ vec2 leafyT(vec3 v,float fi){vec3 w=rotY(v,fi*2.39);
   c=smin(c,sdEll(w-vec3(.4,3.15,1.15),vec3(.8,.62,.75)),.18);
   c=smin(c,sdEll(w-vec3(-.35,3.9,-.85),vec3(.7,.55,.65)),.18);
   return vec2(min(c,wood),wood<c?0.:1.);}
-float conD(vec3 p,vec4 a){float s=a.w/1.45;return coniferT((p-a.xyz)/s+vec3(0.,2.35,0.)).x*s;}
-float leafD(vec3 p,vec4 a,float fi){float s=a.w/1.45;return leafyT((p-a.xyz)/s+vec3(0.,2.35,0.),fi).x*s;}
-// 색칠 단계에서만: 맞은 점에 가장 가까운 한 그루를 고르고(gTA·gTI) 그 나무 모양의 기울기로 법선을 잰다.
-// 경계 구가 먼 나무는 건너뛰고, 침엽수·활엽수를 따로 돌아 두 모양을 함께 계산하지 않게 한다.
+// 첫 교차에서 나무와 번호를 기억해 법선 계산 때 숲을 다시 뒤지지 않는다.
 vec4 gTA;float gTI;
-float treeBound(vec3 p,vec4 a){float s=a.w/1.45;return length(p-a.xyz-vec3(0.,.85*s,0.))-3.5*s;}
-void pickDayTree(vec3 p){float bd=1e5;
-  for(int i=0;i<${sceneMode==='day'?MAP_SCENES.dayConifers:0};i++){vec4 a=uTrees[i*3];if(treeBound(p,a)>.5)continue;float d=conD(p,a);if(d<bd){bd=d;gTA=a;gTI=float(i);}}
-  for(int i=${sceneMode==='day'?MAP_SCENES.dayConifers:0};i<${M.treeCount};i++){vec4 a=uTrees[i*3];if(treeBound(p,a)>.5)continue;float d=leafD(p,a,float(i));if(d<bd){bd=d;gTA=a;gTI=float(i);}}}
 // 법선은 사면체 네 점의 거리로 잰다. 반복문으로 써서 거리 함수가 셰이더에 한 번만 들어가게 한다(펼쳐 쓰면 네 벌로 복사돼 첫 컴파일이 길어진다).
-vec3 tet(int i){return i==0?vec3(1.,-1.,-1.):i==1?vec3(-1.,-1.,1.):i==2?vec3(-1.,1.,-1.):vec3(1.);}
 float gPartY;  // 법선을 재면서 함께 얻은 '잎(1)·줄기(0)' — 색칠에서 나무 모양을 또 계산하지 않게
 vec3 dayTreeN(vec3 p){vec3 n=vec3(0.);float s=gTA.w/1.45;
   for(int i=0;i<4;i++){vec3 k=tet(i),q=(p+k*.006-gTA.xyz)/s+vec3(0.,2.35,0.);vec2 r=gTI<CONIF?coniferT(q):leafyT(q,gTI);n+=k*r.x;if(i==0)gPartY=r.y;}
@@ -581,7 +509,7 @@ float gTM[${M.treeCount}],gNM[10],gRM[${ROCKS.length}],gOM[6],gHM[6];  // gOM: �
 float rayNear(vec3 ro,vec3 rd,vec3 c,float r){vec3 o=c-ro;float b=dot(o,rd);return step(-r,b)*step(dot(o,o)-b*b,r*r);}
 void objMaskAll(){for(int i=0;i<${M.treeCount};i++)gTM[i]=1.;for(int i=0;i<10;i++)gNM[i]=1.;for(int i=0;i<${ROCKS.length};i++)gRM[i]=1.;
   for(int i=0;i<4;i++)gOM[i]=1.;gOM[4]=1.;gOM[5]=uBroken.y>-100.?1.:0.;for(int i=0;i<6;i++)gHM[i]=uHats[i].y>-100.?1.:0.;}
-${objSrc(M,'objM',false)}float objNormalDistance(vec3 p){return min(dwarf(p).x,objM(p,${sceneMode==='day'?'0.':'1.'}).x);}
+${objSrc(M,'objM',false)}float objNormalDistance(vec3 p){return objM(p,${sceneMode==='day'?'0.':'1.'}).x;}
 vec3 objN(vec3 p){vec3 n=vec3(0.);for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*objNormalDistance(p+k*.004);}return normalize(n);}
 float shadow(vec3 p,float withDw){
   float res=1.,t=.25;
@@ -589,10 +517,10 @@ float shadow(vec3 p,float withDw){
   // Keep tree, sign and character shadows, but avoid 56 terrain probes on the meadow.
   if(uDay<.5){for(int i=0;i<56;i++){vec3 q=p+uL*t;if(q.y>42.)break;float h=q.y-hm(q.xz);res=min(res,9.*h/t);if(res<.01)break;t+=clamp(h*.45,.2,5.);}}
   for(int i=0;i<${M.treeCount*3};i++){vec4 tr=uTrees[i];vec3 oc=tr.xyz-p;float b=dot(oc,uL);if(b>0.){float dd=length(oc-uL*b)-tr.w;res=min(res,clamp(.5+dd*2./max(b,.5)*2.,0.,1.));}}
-  for(int i=0;i<10;i++){vec3 oc=uNodes[i].xyz-p;float b=dot(oc,uL);if(b>0.&&b<6.){float dd=length(oc-uL*b)-1.4;res=min(res,clamp(.4+dd*3.,0.,1.));}}
+  if(uDay>.5)for(int i=0;i<10;i++){vec3 oc=uNodes[i].xyz-p;float b=dot(oc,uL);if(b>0.&&b<6.){float dd=length(oc-uL*b)-1.4;res=min(res,clamp(.4+dd*3.,0.,1.));}}
   if(withDw>.5&&uDw2.z>.5){float s=uDw2.x;
     for(int i=0;i<4;i++){vec3 c;float r;
-      if(i==0){c=vec3(0.,.5,.04);r=.32;}else if(i==1){c=vec3(0.,1.39,.02);r=.4;}else if(i==2){c=vec3(0.,2.53,-.015);r=uDw3.x>.5?.62:.55;}else{c=mix(vec3(0.,1.35,-.74),vec3(0.,.32,0.),uDw3.y);r=.88;}
+      if(i==0){c=vec3(0.,.76,.04);r=.306;}else if(i==1){c=vec3(0.,1.72,.02);r=.42;}else if(i==2){c=vec3(0.,2.8,.02);r=uDw3.x>.5?.5:.43;}else{c=mix(vec3(0.,1.415,-.398),vec3(0.,.32,0.),uDw3.y);r=.825;}
       if(i<3)c.y+=uDw3.y*.42+uDw3.z;else if(uDw3.w>.5)break;
       vec3 oc=uDw.xyz+rotY(c*s,uDw.w)-p;float b=dot(oc,uL);if(b>0.){float dd=length(oc-uL*b)-r*s;res=min(res,clamp(.3+dd*2.2,0.,1.));}}}
   return clamp(res,0.,1.);
@@ -602,7 +530,7 @@ vec3 AMB=vec3(.30,.44,.78);
 vec3 fogit(vec3 c,float t,vec3 rd){
   vec3 hz=FOG;
   float f=min(.70,1.-exp(-max(t-FOG_START,0.)*FOG_DENSITY))*mix(1.,.45,smoothstep(-.04,.14,rd.y));  // 정상부는 덜 뿌옇게
-  if(uDay>.5)return mix(c,vec3(.60,.76,.92),smoothstep(45.,240.,t)*.32);  // 하루: 멀수록 푸르게 흐려지는 공기 원근
+  if(uDay>.5)return mix(c,vec3(.32,.59,.68),smoothstep(20.,195.,t)*.54);  // 하루: 멀수록 푸르게 흐려지는 공기 원근
   // 주간 정상 둘레는 안개를 걷어 바위·눈 경계가 읽히게(비평 2-5)
   if(uDay<.5)f*=mix(.25,1.,smoothstep(20.,55.,length((uRo+rd*t).xz-vec2(${glslFloat(NXZ.sunday[0])},${glslFloat(NXZ.sunday[1])}))));
   return mix(c,hz*1.02,f);
@@ -610,7 +538,9 @@ vec3 fogit(vec3 c,float t,vec3 rd){
 vec3 shadeGround(vec3 p,vec3 rd,float t){
   vec4 a=hmAll(p.xz);float h=a.x,q=a.y,s=a.z;
   float e=.22;
-  vec3 n=normalize(vec3(hm(p.xz-vec2(e,0.))-hm(p.xz+vec2(e,0.)),2.*e,hm(p.xz-vec2(0.,e))-hm(p.xz+vec2(0.,e))));
+  // Meadow normals come directly from the same height equation as the primary hit.
+  vec3 n=uDay>.5?normalize(vec3(-.036*cos(p.x*.045),1.,.033*sin(p.z*.06))):
+      normalize(vec3(hm(p.xz-vec2(e,0.))-hm(p.xz+vec2(e,0.)),2.*e,hm(p.xz-vec2(0.,e))-hm(p.xz+vec2(0.,e))));
   float n1=vn(p.xz*.045),n2=vn(p.xz*.6+7.);
   vec3 alb=mix(GRASS_DARK,GRASS,.7+.3*smoothstep(.15,.85,n1));
   alb=mix(alb,DRY,smoothstep(.58,.88,n2)*.10);
@@ -622,15 +552,26 @@ vec3 shadeGround(vec3 p,vec3 rd,float t){
   vec2 g=(p.xz-uDom.xy)/uDom.zw*(uHN-1.);
   vec4 path=texture2D(uPath,(g+.5)/uHN);
   vec2 pq=path.rg*3.;
-  float road=1.-smoothstep(.80,1.12,q);
+  float road=1.-smoothstep(.83,1.09,q+(n2-.5)*.24);
   float side=uDay*(1.-smoothstep(.72,1.1,pq.x))*mix(.07,1.,uPathOn.x);
   float spur=uDay*(1.-smoothstep(.7,1.08,pq.y))*mix(.12,1.,uPathOn.y);
   float trail=max(road,max(side,spur));
   // 밝은 석회암 자갈. 패임 없이 가는 등산로로 이어진다.
   vec3 gravel=mix(vec3(.20,.19,.16),vec3(.49,.48,.43),1.-smoothstep(.15,1.2,min(q,min(pq.x,pq.y))));
   gravel*=.94+.12*n2;
-  if(uDay>.5){float wind=vn(vec2(dot(p.xz,vec2(.8,.6))*.32,dot(p.xz,vec2(-.6,.8))*4.2));  // 바람에 쓸린 풀 결(한 방향으로 긴 잡음)
-    alb=mix(vec3(.05,.14,.02),vec3(.21,.38,.05),n1*.72+n2*.13+wind*.15);alb=mix(alb,vec3(.28,.42,.07),smoothstep(.65,.95,wind)*.18);gravel=mix(vec3(.31,.24,.13),vec3(.60,.50,.30),n2);gravel=mix(gravel,vec3(.11,.24,.035),side*.85);}
+  if(uDay>.5){
+    vec2 brush=vec2(dot(p.xz,vec2(.8,.6)),dot(p.xz,vec2(-.6,.8)));
+    float wind=vn(brush*vec2(.68,3.6));
+    float patch=n1*.58+n2*.24+wind*.18;
+    alb=mix(vec3(.017,.094,.038),vec3(.125,.285,.037),smoothstep(.18,.68,patch));
+    alb=mix(alb,vec3(.32,.39,.064),smoothstep(.56,.83,patch)*.7);
+    alb*=.87+.19*smoothstep(.34,.64,wind);
+    gravel=mix(vec3(.22,.135,.06),vec3(.54,.374,.17),n2);
+    gravel*=.84+.19*wind+.09*smoothstep(.22,.48,q);
+    gravel=mix(gravel,vec3(.11,.24,.035),side*.85);
+  }else{
+    alb*=vec3(.60,.80,.95)*(.75+.38*n1+.17*n2);
+  }
   alb=mix(alb,gravel,trail);
   if(uDay>.5){
     // 큰길 바로 옆은 키 큰 풀과 들꽃 띠: 풀 깎은 길과 대비된다(사진 5). 지오메트리 없이 재질만.
@@ -638,9 +579,9 @@ vec3 shadeGround(vec3 p,vec3 rd,float t){
     // 2선인 날은 들꽃 샛길 양옆에도 같은 들꽃 띠가 핀다(이름처럼 '들꽃' 샛길)
     verge=max(verge,uPathOn.x*smoothstep(.95,1.2,pq.x)*(1.-smoothstep(1.8,2.6,pq.x))*(1.-road)*(1.-spur));
     alb=mix(alb,vec3(.05,.15,.022),verge*.5);
-    vec2 vc=floor(p.xz*4.3),vo=fract(p.xz*4.3)-.5-(vec2(h12(vc+2.1),h12(vc+5.3))-.5)*.5;
-    float hue=h12(vc+.7),vf=step(.5,h12(vc+8.7))*(1.-smoothstep(.09,.19,length(vo)))*verge*(1.-smoothstep(55.,105.,t));
-    alb=mix(alb,hue<.45?vec3(.95,.76,.10):hue<.78?vec3(.93,.93,.86):vec3(.60,.40,.86),vf*.85);
+    vec2 vc=floor(p.xz*2.65),vo=fract(p.xz*2.65)-.5-(vec2(h12(vc+2.1),h12(vc+5.3))-.5)*.5;
+    float hue=h12(vc+.7),vf=step(.32,h12(vc+8.7))*(1.-smoothstep(.10,.23,length(vo)))*verge*(1.-smoothstep(55.,105.,t));
+    alb=mix(alb,hue<.45?vec3(1.2,.52,.015):hue<.78?vec3(1.5,1.42,1.05):vec3(.75,.15,.22),vf);
   }
   float snow=(1.-uDay)*smoothstep(SNOW_START,SNOW_END,h)*smoothstep(.35,.78,n.y);
   // 눈은 얼룩으로 남겨 정상 평지가 흰 덩어리 하나로 뭉개지지 않게 한다(비평 2-5).
@@ -649,18 +590,20 @@ vec3 shadeGround(vec3 p,vec3 rd,float t){
   float branchOn=max((1.-smoothstep(1.3,2.2,pq.x))*uPathOn.x,(1.-smoothstep(1.3,2.2,pq.y))*uPathOn.y);
   float compacted=max(trail*.22,max(path.b,path.a*branchOn));
   alb=mix(alb,PACKED_SNOW,snow*compacted*.85);
-  vec2 fc=floor(p.xz*2.2),fo=fract(p.xz*2.2)-.5-(vec2(h12(fc+3.1),h12(fc+7.7))-.5)*.6;
-  float fm=step(FLOWERS,h12(fc))*(1.-smoothstep(.08,.18,length(fo)))*(1.-smoothstep(9.,16.,h))*smoothstep(.82,.95,n.y)*(1.-trail)*(1.-rock)*(1.-snow)*(1.-smoothstep(120.,180.,t));
-  alb=mix(alb,h12(fc+1.3)<.7?vec3(.880,.860,.740):vec3(.950,.620,.060),fm*.5);
+  vec2 flowerCell=p.xz*mix(2.2,1.12,uDay);
+  vec2 fc=floor(flowerCell),fo=fract(flowerCell)-.5-(vec2(h12(fc+3.1),h12(fc+7.7))-.5)*.6;
+  float fm=step(FLOWERS,h12(fc))*(1.-smoothstep(.07,.18,length(fo)))*(1.-smoothstep(9.,16.,h))*smoothstep(.82,.95,n.y)*(1.-trail)*(1.-rock)*(1.-snow)*(1.-smoothstep(120.,180.,t));
+  float petal=h12(fc+1.3);
+  alb=mix(alb,petal<.5?vec3(1.3,1.21,.90):petal<.8?vec3(1.,.54,.02):vec3(.56,.22,.63),fm*(.37+.48*uDay));
   // 접지 그늘
   float ao=1.;
-  for(int i=0;i<10;i++){float d=length(p.xz-uNodes[i].xz);ao*=mix(.45,1.,smoothstep(1.2,2.6,d));}
+  if(uDay>.5)for(int i=0;i<10;i++){float d=length(p-uNodes[i].xyz);ao*=mix(.45,1.,smoothstep(1.2,2.6,d));}
   for(int i=0;i<${M.treeCount*3};i+=3){vec4 tr=uTrees[i];float d=length(p.xz-tr.xz);ao*=mix(.5,1.,smoothstep(tr.w*.4,tr.w*1.9,d));}
   ao*=mix(.55,1.,smoothstep(-6.,0.,s+2.));
-  for(int i=0;i<6;i++){if(uHats[i].y>-100.)ao*=mix(.6,1.,smoothstep(.3,1.5,length(p.xz-uHats[i].xz-vec2(.15*uDw2.x,.1*uDw2.x))));}
+  for(int i=0;i<6;i++){if(uDay>.5&&uHats[i].y>-100.)ao*=mix(.6,1.,smoothstep(.3,1.5,length(p.xz-uHats[i].xz-vec2(.15*uDw2.x,.1*uDw2.x))));}
   if(uDay>.5)ao*=mix(.55,1.,smoothstep(2.6,4.6,length(rotY(p-uHouse.xyz,uHouse.w).xz/vec2(1.,1.25))));  // 외딴집 접지 그늘
   if(uDay>.5)ao*=mix(.45,1.,smoothstep(13.,30.,length(p.xz-uGiant.xz)));  // 거대한 나무 밑동 그늘
-  if(uBroken.y>-100.)ao*=mix(.55,1.,smoothstep(.6,2.2,length(p.xz-uBroken.xz)/uDw2.x));
+  if(uDay>.5&&uBroken.y>-100.)ao*=mix(.55,1.,smoothstep(.6,2.2,length(p.xz-uBroken.xz)/uDw2.x));
   if(uDw2.z>.5){float dd=length(p.xz-uDw.xz)/uDw2.x;ao*=mix(mix(.42,.9,clamp(uDw2.w*.7,0.,1.)),1.,smoothstep(.35,1.3,dd));}
   float dif=max(dot(n,uL),0.)*shadow(p+n*.08,1.);
   if(uDay>.5){
@@ -668,12 +611,15 @@ vec3 shadeGround(vec3 p,vec3 rd,float t){
     float canopy=0.;
     for(int i=0;i<${M.treeCount*3};i+=3){vec4 tr=uTrees[i];canopy=max(canopy,1.-smoothstep(tr.w,tr.w*2.7,length(p.xz-tr.xz-vec2(1.8,-1.2))));}
     float leaves=smoothstep(.35,.65,vn(p.xz*1.3)+.22*vn(p.xz*3.8));
-    dif*=mix(1.,mix(.72,1.,leaves),canopy);ao=max(.62,ao);
+    dif*=mix(1.,mix(.40,1.,leaves),canopy);
+    dif*=.78+.22*smoothstep(.27,.54,n1);
+    ao=max(.62,ao);
   }
   vec3 col=alb*(SUN*dif+AMB*(.55+.45*n.y)*ao+lin(vec3(.5,.62,.4))*.12*max(-n.y,0.));
   col+=alb*AMB*.12*pow(1.-max(dot(n,-rd),0.),3.);
   // 눈 표면도 사면의 방향과 층리가 읽히도록 지면에서만 반사량을 조절한다.
   col*=mix(1.,.76+.10*n2,snow);
+  if(uDay>.5)col+=vec3(.007,.03,.045)*(1.-dif);
   return col;
 }
 vec3 shadeCloud(vec3 p,vec3 rd,float t){
@@ -689,52 +635,25 @@ vec3 shadeCloud(vec3 p,vec3 rd,float t){
   col+=vec3(.9,.95,1.)*.35*pow(1.-max(dot(n,-rd),0.),4.)*sh;
   return col;
 }
-vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
+vec3 shadeObj(vec3 p,vec3 rd,float id,float t,bool onBoy){
   // Canopy normals do not need four complete scene SDF evaluations. The boy,
   // his cap and trampoline retain their original precise tetrahedral normal.
   vec3 n;
-  if(uDay>.5&&id>1.5&&id<2.5){pickDayTree(p);n=dayTreeN(p);}else n=objN(p);
-  float leafGlow=0.,boy=0.,skin=0.,toon=0.;
+  if(uDay>.5&&id>1.5&&id<2.5){n=dayTreeN(p);}else if(uDay>.5&&onBoy){
+    n=vec3(0.);for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*dwarf(p+k*.004).x;}n=normalize(n);
+    return boyColor(p,n,rd,id,2.*t/(uFl*uRes.y*uDw2.x));
+  }else n=objN(p);
+  float leafGlow=0.,toon=0.;
   float sh=shadow(p+n*.06,0.);
   float dif=max(dot(n,uL),0.)*sh;
   vec3 alb=vec3(.5);float spec=0.,gloss=8.,emi=0.;
   vec3 ref=reflect(rd,n);float fre=pow(1.-max(dot(n,-rd),0.),5.);
   if(id>=19.5){
-    vec3 q0=dwLocal(p),q=q0-vec3(0.,uDw3.y*.42+uDw3.z,0.);
-    // 20 블레이저 / 21 캡 / 22 피부 / 23 셔츠·나비넥타이 / 24 머리·조끼.
-    boy=id<27.5?1.:0.;
-    if(id<20.5){alb=lin(vec3(.34,.63,.79));
-      if(q.z>.23&&q.y>1.4)alb=lin(vec3(.43,.71,.85));
-      alb*=.94+.06*smoothstep(.9,1.8,q.y);spec=.08;gloss=12.;
-      alb*=.9+.12*vn(vec2(q.x*11.+q.z*7.,q.y*5.));}  // 천 주름이 만드는 옅은 얼룩
-    else if(id<21.5){alb=lin(vec3(.29,.53,.68));vec3 h=q;
-      for(int i=0;i<6;i++){vec4 hat=uHats[i];if(hat.y>-100.&&length(p-hat.xyz)<1.2*uDw2.x){
-        h=rotY((p-hat.xyz)/uDw2.x,hat.w);h=vec3(.94*h.x-.342*h.y,.342*h.x+.94*h.y+2.985,h.z);}}
-      float band=smoothstep(.012,.025,abs(h.y-2.86));alb*=mix(.7,1.,band);
-      float seam=abs(h.x+.035+(h.y-3.025)*.12);alb*=mix(.86,1.,smoothstep(.008,.02,seam));
-      spec=.08;gloss=12.;}
-    else if(id<22.5){alb=lin(vec3(.99,.77,.59));skin=1.;
-      if(q.z>.34){float cheek=length((vec2(abs(q.x)-.34,q.y-2.29))/vec2(.15,.1));
-        alb=mix(alb,lin(vec3(.98,.58,.44)),(1.-smoothstep(.2,1.,cheek))*.28);
-        float brow=abs(q.y-(2.69-1.6*(abs(q.x)-.21)*(abs(q.x)-.21)));  // 눈썹: 눈 위 가는 갈색 호
-        if(brow<.02&&abs(abs(q.x)-.21)<.11)alb=lin(vec3(.36,.22,.11));
-        float smile=abs(q.y-(2.185+.48*q.x*q.x));
-        if(abs(q.x)<.13&&smile<.012)alb=lin(vec3(.40,.21,.14));}}
-    else if(id<23.5){alb=lin(vec3(.99,.97,.90));
-      if(q.y>1.67&&q.y<1.84&&q.z>.315){alb=lin(vec3(.77,.16,.12));spec=.12;}}
-    else if(id<24.5){alb=q.y>2.?lin(vec3(.40,.25,.12)):lin(vec3(.42,.26,.17));spec=.05;
-      if(q.y>2.){alb*=.72+.5*vn(vec2(atan(q.z,q.x)*8.,q.y*16.));spec=.25;gloss=30.;}}  // 머리카락 결과 윤기
+    if(id<21.5){alb=lin(vec3(.345,.452,.558));spec=.055;gloss=12.;}
     else if(id>27.5){vec3 t=rotY((p-uBroken.xyz)/uDw2.x,uBroken.w);float r=length(t.xz);
       if(id<28.5){alb=lin(vec3(.20,.78,.95))*.8;spec=.6;gloss=60.;}  // 끊긴 테: 원래 하늘색, 조금 바랬다
       else if(id<29.5){alb=mix(lin(vec3(.10,.17,.42)),lin(vec3(.23,.35,.66)),smoothstep(.9,.1,r)*.5)*.85;spec=.1;gloss=20.;}
       else{alb=lin(vec3(.13,.20,.32));spec=.2;gloss=25.;}}
-    else if(id<25.5){float rr=uDw3.y>.5?length(q0.xz):length(trLocal(q).xy);alb=mix(lin(vec3(.10,.17,.42)),lin(vec3(.23,.35,.66)),smoothstep(.9,.1,rr)*.6);
-      alb=mix(alb,lin(vec3(.85,.9,1.)),smoothstep(.03,0.,abs(rr-.6))*.25);spec=.22;gloss=60.;}
-    else if(id<26.5){alb=lin(vec3(.20,.78,.95));spec=1.;gloss=90.;}
-    else {alb=lin(vec3(.13,.20,.32));
-      if(q.y<.245&&q.z>-.18&&abs(q.x)<.37){alb=lin(vec3(.36,.21,.12));spec=.18;gloss=25.;}
-      if(q.y>2.){alb=lin(vec3(.055,.043,.035));
-        if(length(vec2(abs(q.x)-.195,q.y-2.535))<.023&&q.z>.49)alb=lin(vec3(1.,.98,.90));}}
   } else if(id>=10.){
     int k=int(id-10.+.5);vec4 nd=vec4(0.);
     for(int i=0;i<10;i++){if(i==k) nd=uNodes[i];}
@@ -745,14 +664,23 @@ vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
     if(kind>3.5){base=lin(vec3(.25,.80,.96));deep=lin(vec3(.03,.42,.62));}
     float r=length(q.xz);
     alb=mix(deep,base,smoothstep(-.1,.12,q.y));
-    if(n.y>.6){
+    if(uDay>.5){
+      // Wood grain on the posts; enamel arrows on each wayboard.
+      alb=mix(vec3(.095,.034,.01),vec3(.36,.18,.055),vn(q.xy*vec2(4.,25.)));
+      if(q.y>1.38&&abs(q.z)>.10){
+        vec2 d=q.xy-vec2(.12,1.7);
+        float mark=min(max(abs(d.y)-.035,abs(d.x)-.42),abs(abs(d.y)+d.x-.38)-.06);
+        if(mark<0.&&abs(d.y)<.20)alb=vec3(1.2,1.,.55);
+      }
+      spec=0.;
+    }else if(n.y>.6){
       alb=mix(alb,deep,smoothstep(.07,.0,abs(r-1.0))*.75);
       alb=mix(alb,base*1.12,smoothstep(.9,.2,r)*.5);
       if(kind>.5&&kind<1.5){vec2 u=q.xz;float x1=abs(u.x-u.y)/1.414,x2=abs(u.x+u.y)/1.414;float m=step(min(x1,x2),.13)*step(r,.72);alb=mix(alb,lin(vec3(.25,.27,.3)),m);}
       if(kind>3.5){float an=atan(q.z,q.x);float a5=mod(an+1.5708+.6283,1.2566)-.6283;float edge=mix(.75,.32,abs(a5)/.6283);alb=mix(alb,lin(vec3(1.,1.,.97)),smoothstep(.03,0.,r-edge));}
       if(kind>2.5&&kind<3.5){emi=.6;}
     }
-    spec=1.;gloss=90.;
+    spec=1.-uDay;gloss=90.;
     if(kind>1.5&&kind<2.5){alb*=.75;}
   } else if(id<1.5){
     alb=mix(ROCK_DARK,ROCK,vn(p.xz*.7+p.y*.8));
@@ -768,6 +696,9 @@ vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
       float s=gTA.w/1.45;vec3 tv=(p-gTA.xyz)/s+vec3(0.,2.35,0.);bool con=gTI<CONIF;
       vec2 part=vec2(0.,gPartY);
       float tone=smoothstep(.32,.72,(dot(n,uL)*.5+.5)*mix(.55,1.,sh));toon=1.;
+      // Leaf clusters: use the existing noise at the surface, not in the SDF loop.
+      float buds=smoothstep(.39,.64,v);
+      tone=smoothstep(.26,.77,tone+.56*(buds-.5));
       if(part.y<.5){  // 줄기·가지: 갈색 나무껍질, 위를 향한 면엔 이끼
         vec3 w=con?tv:rotY(tv,gTI*2.39);
         alb=mix(vec3(.045,.028,.016),vec3(.27,.17,.085),tone)*(.88+.24*vn(vec2(atan(w.z,w.x)*2.,w.y*3.)));
@@ -775,17 +706,18 @@ vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
       }else if(con){
         // 침엽수: 짙은 청록 2단 명암, 처진 가지 끝은 밝은 새순, 층 아랫면은 그늘
         float k=clamp(floor((tv.y-1.6)/.7+.5),0.,5.),tip=smoothstep(.55,1.,length(tv.xz)/(1.35-.19*k));
-        alb=mix(vec3(.008,.036,.03),vec3(.065,.17,.088),tone);
-        alb=mix(alb,vec3(.17,.31,.10),tip*tone*.6);
+        alb=mix(vec3(.006,.029,.038),vec3(.036,.15,.09),tone);
+        alb=mix(alb,vec3(.18,.31,.072),tip*tone*buds*.86);
         alb*=.72+.28*smoothstep(-.3,.5,n.y);
       }else{
         // 활엽수 잎: 그늘 청록 → 밝은 연두, 해를 향한 윗면은 노란 연두. 낮은 주파수 결만 살짝
         vec3 w=rotY(tv,gTI*2.39);
-        alb=mix(vec3(.026,.08,.048),vec3(.19,.40,.065),tone);
-        alb=mix(alb,vec3(.44,.60,.12),smoothstep(.5,.95,n.y)*tone*.55);
+        alb=mix(vec3(.01,.063,.06),vec3(.095,.29,.046),tone);
+        alb=mix(alb,vec3(.40,.57,.056),smoothstep(.27,.92,n.y+.46*(buds-.5))*tone*.8);
         alb*=(.9+.2*vn(w.xz*3.2+vec2(w.y*2.3,-w.y*1.7)))*(.72+.28*smoothstep(-.7,.3,n.y));
         leafGlow=1.;
       }}
+    alb*=.70+.44*smoothstep(.3,.7,v);
     n=normalize(n+vec3(v-.5)*.16);dif=max(dot(n,uL),0.)*sh;spec=.015;gloss=6.;
   } else if(id<3.5){alb=lin(vec3(.48,.34,.22));
   } else if(id<4.5){vec3 q=p-uTent;float an=atan(q.z,q.x);alb=mix(lin(vec3(.93,.25,.18)),lin(vec3(.98,.95,.88)),step(.5,fract(an/6.2832*8.)));if(q.y<-3.25)alb*=.6;
@@ -795,7 +727,6 @@ vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
   } else if(id<7.5){alb=lin(vec3(.95,.95,.95));spec=.4;gloss=30.;
   } else if(id<8.5){vec3 q=p-uFlag;alb=vec3(.880,.190,.045);spec=.3;
   } else {alb=lin(vec3(.98,.98,.97));emi=id>9.25?.9:.3;}
-  if(skin>.5)dif=max((dot(n,uL)+.45)/1.45,0.)*mix(.55,1.,sh);  // 피부는 빛이 부드럽게 감싼다
   vec3 col=alb*(SUN*dif+AMB*(.6+.4*n.y));
   if(toon>.5){col=alb*(SUN*.36+AMB*.55);spec=0.;}  // 명암은 이미 색에 들어 있다
   col+=SUN*spec*pow(max(dot(normalize(uL-rd),n),0.),gloss)*sh*(gloss>50.?1.2:.3);
@@ -804,9 +735,6 @@ vec3 shadeObj(vec3 p,vec3 rd,float id,float t){
   if(uDay>.5){
     // 해를 등진 잎은 햇빛이 비쳐 연둣빛으로 빛난다(수관 바깥쪽만)
     col+=vec3(.20,.32,.04)*leafGlow*pow(max(dot(rd,uL),0.),2.)*(.4+.6*sh);
-    // 소년: 그늘진 피부의 따뜻한 혈색, 그리고 몸 가장자리 윤곽 빛으로 배경에서 또렷이 뜬다
-    col+=alb*vec3(.30,.09,.05)*skin*(1.-dif);
-    col+=vec3(.95,.93,1.)*.45*boy*pow(1.-max(dot(n,-rd),0.),3.)*(.35+.65*clamp(dot(n,uL)+.4,0.,1.));
   }
   return col;
 }
@@ -847,7 +775,7 @@ vec3 shadeGiant(vec3 p,vec3 rd){
   vec3 n=vec3(0.);for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*giantD(p+k*.04).x;}n=normalize(n);
   vec3 q=p-uGiant;vec2 d2=q.xz-giantAxis(q.y);float an=atan(d2.y,d2.x),id=gGiantId;
   float tone=smoothstep(.3,.75,dot(n,uL)*.5+.5);vec3 alb;
-  if(id>1.5){alb=mix(vec3(.026,.08,.048),vec3(.19,.40,.065),tone);alb=mix(alb,vec3(.44,.60,.12),smoothstep(.5,.95,n.y)*tone*.55);}
+  if(id>1.5){alb=mix(vec3(.01,.063,.06),vec3(.095,.29,.046),tone);alb=mix(alb,vec3(.40,.57,.056),smoothstep(.27,.92,n.y)*tone*.8);}
   else if(id>.5)alb=mix(vec3(.16,.12,.06),vec3(.62,.52,.30),tone);                       // 새끼줄
   else{float furrow=vn(vec2(an*7.,q.y*.35))*.6+vn(vec2(an*19.,q.y*1.1))*.4;               // 세로 골이 깊은 나무껍질
     alb=mix(vec3(.03,.02,.014),vec3(.26,.165,.095),tone)*(.35+.9*furrow);
@@ -889,16 +817,22 @@ void main(){
     for(int i=0;i<${MAP_SCENES.dayConifers};i++){vec4 a=uTrees[i*3];float s=a.w/1.45;vec3 c=a.xyz+vec3(0.,.5*s,0.)-ro;float b=dot(c,rd),h=b*b-dot(c,c)+16.*s*s;
       if(h>0.){float t=max(b-sqrt(h),.5),te=min(b+sqrt(h),tl);
         for(int j=0;j<48;j++){if(t>te)break;vec3 q=ro+rd*t-a.xyz+vec3(0.,2.35*s,0.);float d=max(length(q.xz)-1.6*s,abs(q.y-3.15*s)-3.25*s);if(d<.4)d=coniferT(q/s).x*s;   // 세부 식은 감싼 원기둥 안에서만(밖에선 거리를 부풀려 층 가장자리를 뚫는다)
-       if(d<.0015*t){trT=t;tl=t;break;}t+=d*.9;}}}
+       if(d<.0015*t){trT=t;tl=t;gTA=a;gTI=float(i);break;}t+=d*.9;}}}
     for(int i=${MAP_SCENES.dayConifers};i<${M.treeCount};i++){vec4 a=uTrees[i*3];float s=a.w/1.45;vec3 c=a.xyz+vec3(0.,.5*s,0.)-ro;float b=dot(c,rd),h=b*b-dot(c,c)+16.*s*s;
       if(h>0.){float t=max(b-sqrt(h),.5),te=min(b+sqrt(h),tl);
         for(int j=0;j<48;j++){if(t>te)break;vec3 q=ro+rd*t-a.xyz+vec3(0.,2.35*s,0.);float d=length(q-vec3(0.,clamp(q.y,s,3.4*s),0.))-2.65*s;if(d<.4)d=leafyT(q/s,float(i)).x*s;
-       if(d<.0015*t){trT=t;tl=t;break;}t+=d*.9;}}}}`:''}
-  // 소년: 둘레 구에 들어간 광선만 소년 모양 하나로 촘촘히 걷는다(적중 기준 .0004*t, 얇은 테가 뭉개지지 않게)
+       if(d<.0015*t){trT=t;tl=t;gTA=a;gTI=float(i);break;}t+=d*.9;}}}}`:''}
+  // 소년은 세로로 긴 경계 상자를 통과하는 광선만 계산한다.
   float dwT=-1.,dwId=20.;
-  if(uDw2.z>.5){vec3 c=uDw.xyz+vec3(0.,2.1*uDw2.x,0.)-ro;float b=dot(c,rd),R=4.5*uDw2.x+1.,h=b*b-dot(c,c)+R*R;
-    if(h>0.){float t=max(b-sqrt(h),.5),te=b+sqrt(h);if(hit>0.)te=min(te,hit);if(trT>0.)te=min(te,trT);
-      for(int j=0;j<96;j++){if(t>te)break;vec2 w=dwarf(ro+rd*t);if(w.x<.0004*t){dwT=t;dwId=w.y;break;}t+=w.x*.9;}}}
+  if(uDay>.5&&uDw2.z>.5){
+    vec3 boxCenter=uDw.xyz+vec3(0.,1.72+uDw3.y*(.42+uDw3.z)*.5,0.)*uDw2.x;
+    vec3 ext=vec3(uDw3.w>.5?.92:1.32,1.80+uDw3.y*(.42+uDw3.z)*.5,uDw3.w>.5?.92:1.32)*uDw2.x;
+    vec3 lo=(boxCenter-ro-ext)/rd,hi=(boxCenter-ro+ext)/rd;
+    vec3 nearT=min(lo,hi),farT=max(lo,hi);
+    float t=max(max(nearT.x,nearT.y),max(.5,nearT.z)),te=min(min(farT.x,farT.y),farT.z);
+    if(hit>0.)te=min(te,hit);if(trT>0.)te=min(te,trT);
+    if(t<te){
+      for(int j=0;j<96;j++){if(t>te)break;vec2 w=dwarf(ro+rd*t);if(w.x<.000235*t){dwT=t;dwId=w.y;break;}t+=w.x*.82;}}}
   // 물건
   vec3 bmin=vec3(-72.,-18.,-48.),bmax=vec3(56.,${sceneMode==='day'?22:46}.,48.);  // 하루 물체는 가장 높은 나무도 18 안팎이라 천장을 낮춰 하늘 광선이 빨리 빠져나가게
   vec3 iv=1./rd,t0=(bmin-ro)*iv,t1=(bmax-ro)*iv,tmn=min(t0,t1),tmx=max(t0,t1);
@@ -906,7 +840,7 @@ void main(){
   float oid=0.,ot=-1.;
   if(tf>max(tn,0.)){float tt=max(tn,.5);float lim=hit>0.?min(tf,hit):tf;
     ${sceneMode==='day'?'':`for(int i=0;i<${M.treeCount};i++){vec4 a=uTrees[i*3];float s=a.w/1.45;vec3 c=a.xyz+vec3(0.,.35*s,0.)-ro;float b=dot(c,rd),r=4.2*s+.3;gTM[i]=step(-r,b)*step(dot(c,c)-b*b,r*r);}`}
-    for(int i=0;i<10;i++)gNM[i]=rayNear(ro,rd,uNodes[i].xyz,3.3);
+    if(uDay>.5)for(int i=0;i<10;i++)gNM[i]=rayNear(ro,rd,uNodes[i].xyz,3.3);
     for(int i=0;i<${ROCKS.length};i++)gRM[i]=rayNear(ro,rd,uRocks[i].xyz,2.4);
     gOM[0]=rayNear(ro,rd,uTent-vec3(0.,1.7,0.),3.4);gOM[1]=rayNear(ro,rd,uSign+vec3(0.,3.,0.),3.9);gOM[2]=rayNear(ro,rd,uFlag+vec3(.7,2.,0.),2.8);
     gOM[3]=rayNear(ro,rd,uDoor+vec3(0.,1.3,0.),2.4);gOM[4]=uDw2.z>.5?rayNear(ro,rd,uDw.xyz+vec3(0.,2.1*uDw2.x,0.),4.5*uDw2.x+1.):0.;
@@ -933,12 +867,18 @@ void main(){
   vec3 col;
   if(gt>0.){col=shadeGiant(ro+rd*gt,rd);}
   else if(ht>0.){col=fogit(shadeHouse(ro+rd*ht,rd),ht,rd);}
-  else if(ot>0.){col=shadeObj(ro+rd*ot,rd,oid,ot);col=fogit(col,ot,rd);}
+  else if(ot>0.){col=shadeObj(ro+rd*ot,rd,oid,ot,ot==dwT);col=fogit(col,ot,rd);}
   ${sceneMode==='day'?`else if(hit>0.){vec3 p=ro+rd*hit;col=fogit(shadeGround(p,rd,hit),hit,rd);}`:`else if(hit>0.){vec3 p=ro+rd*hit;col=kind<1.5?fogit(shadeGround(p,rd,hit),hit,rd):mix(fogit(shadeCloud(p,rd,hit),hit,rd),gSky,smoothstep(260.,650.,hit));}
   else if(rd.y<0.){float tt=(CY+2.-ro.y)/rd.y;col=mix(fogit(shadeCloud(ro+rd*tt,rd,tt),tt,rd),gSky,smoothstep(260.,650.,tt));}`}  // 하루에는 구름 바다가 없다
   else col=gSky;
   // 문 빛
   {vec3 dc=uDoor+vec3(0.,1.3,0.)-ro;float b=dot(dc,rd);if(b>0.){float g=length(dc-rd*b);col+=lin(vec3(1.,.95,.8))*.7*exp(-g*g*.12)*(hit<0.||hit>b-2.?1.:.0);}}
+  if(uDay>.5&&(ot>0.||gt>0.||ht>0.||hit>0.)){
+    float light=oid>=19.5?.52:1.;
+    col*=mix(vec3(1.),vec3(1.2,.73,.54),uDusk*light);
+    col*=mix(vec3(1.),vec3(.13,.25,.49),uNight*light);
+    col+=vec3(.012,.018,.058)*uNight;
+  }
   col=1.-exp(-col*1.85);
   col=pow(col,vec3(1./2.2));
   col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.05);
@@ -978,6 +918,11 @@ function initGL(){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,DOM.nx,DOM.nz,0,gl.RGBA,gl.UNSIGNED_BYTE,pd);
   [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));
   [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
+  const panorama=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,panorama);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,horizonAtlas());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   ensureWeekCloud();bindScenery();
   dw.hidden=true;  // WebGL이 되면 난쟁이는 셰이더가 그린다. 안 되면 SVG가 남는다
   return true;
@@ -994,7 +939,7 @@ function useMapProgram(n){
       if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(next,sh);
     }
     gl.linkProgram(next);if(!gl.getProgramParameter(next,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(next));
-    const uniforms={};for(const name of ['uDay','uRes','uRo','uCu','uCv','uCw','uFl','uHm','uCl','uHN','uDom','uL','uNodes','uTrees','uRocks','uTent','uSign','uFlag','uDoor','uSignRot','uDoorUV','uHouse','uGiant','uDw','uDw2','uDw3','uHats','uBroken','uPath','uPathOn'])uniforms[name]=gl.getUniformLocation(next,name);
+    const uniforms={};for(const name of ['uDay','uDusk','uNight','uRes','uRo','uCu','uCv','uCw','uFl','uHm','uCl','uSky','uHN','uDom','uL','uNodes','uTrees','uRocks','uTent','uSign','uFlag','uDoor','uSignRot','uDoorUV','uHouse','uGiant','uDw','uDw2','uDw3','uHats','uBroken','uPath','uPathOn'])uniforms[name]=gl.getUniformLocation(next,name);
     const loc=gl.getAttribLocation(next,'a'),old=prog;
     gl.useProgram(next);gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
     prog=next;U=uniforms;compiledMap=n;compiledScene=sceneMode;bindScenery();
@@ -1005,7 +950,7 @@ function useMapProgram(n){
 const DAY_TREES_ON=[];let DOOR_UV=[9,9];  // 하늘 문 자리(doorSpot)
 function bindScenery(){
   if(!CAM)return;  // 첫 로딩에서 카메라보다 셰이더를 먼저 만든다. 그릴 때 다시 불린다
-  gl.uniform1i(U.uHm,0); gl.uniform1i(U.uCl,1); gl.uniform1i(U.uPath,2);
+  gl.uniform1i(U.uHm,0); gl.uniform1i(U.uCl,1); gl.uniform1i(U.uPath,2);gl.uniform1i(U.uSky,3);
   gl.uniform2f(U.uHN,DOM.nx,DOM.nz); gl.uniform4f(U.uDom,DOM.x0,DOM.z0,DOM.x1-DOM.x0,DOM.z1-DOM.z0);
   const L=v3.norm([-.62,.66,.42]); gl.uniform3f(U.uL,L[0],L[1],L[2]);
   gl.uniform1f(U.uDay,sceneMode==="day"?1:0);
@@ -1031,14 +976,14 @@ function nodeUniforms(){
   if(!gl) return;
   const a=[]; NODE_ORDER.forEach(id=>{ const b=byId(id); let k=0;
     if(id==="sunday") k=4; else if(id==="minimum") k=state.line===3?3:2; else if(isOff(b)) k=1;
-    a.push(NXZ[id][0]+1.5,sceneMode==="week"?-1000:nodeY(id),NXZ[id][1]+1,k); });
+    a.push(NXZ[id][0]+1.5,sceneMode==="week"||id===at?-1000:nodeY(id),NXZ[id][1]+1,k); });
   gl.useProgram(prog); gl.uniform4fv(U.uNodes,new Float32Array(a));
 }
 // 하늘의 하얀 문: 화면 좌표(dream = uv/fl) 후보 중에서 떠 있는 패널에 안 가리고 가리는 나무가 가장 적은 자리를 고른다.
 // 가리는 나무가 카메라에서 먼(25 넘게) 두 그루 이하면 그 장면에서만 비켜 준다(사진 6처럼 길 앞 하늘이 트인다).
 function panelBlocks(extra=[]){
   const sr=stageEl.getBoundingClientRect();
-  return [document.querySelector('.head'),document.getElementById('info'),VW.W>=900?nodesEl:null,...extra].filter(Boolean).map(e=>e.getBoundingClientRect())
+  return [document.querySelector('.head'),document.querySelector('.signpost'),document.getElementById('info'),VW.W>=900?nodesEl:null,...extra].filter(Boolean).map(e=>e.getBoundingClientRect())
     .filter(r=>r.width&&r.bottom>sr.top&&r.top<sr.bottom).map(r=>({l:r.left-sr.left-6,r:r.right-sr.left+6,t:r.top-sr.top-6,b:r.bottom-sr.top+6}));
 }
 // 광선이 거대한 나무(셰이더 giantD와 같은 줄기 축·가지·잎 뭉치, 조금 넉넉하게)에 닿는지. 감싼 원기둥 구간을 1단위씩 훑는다.
@@ -1104,8 +1049,11 @@ function render(){
   cv.width=w; cv.height=h; gl.viewport(0,0,w,h);
   gl.uniform2f(U.uRes,w,h); gl.uniform3fv(U.uRo,CAM.ro); gl.uniform3fv(U.uCu,CAM.cu); gl.uniform3fv(U.uCv,CAM.cv); gl.uniform3fv(U.uCw,CAM.cw); gl.uniform1f(U.uFl,CAM.fl);
   gl.uniform1f(U.uSignRot,Math.atan2(CAM.ro[0]-SIGN[0],CAM.ro[2]-SIGN[1]));
-  if(sceneMode==='day'){window.__doorUV=DOOR_UV;gl.uniform2f(U.uDoorUV,DOOR_UV[0],DOOR_UV[1]);}
-  nodeUniforms(); worldUniforms(); dwarfUniforms(); DW.drawn=dwarfRect();
+  if(sceneMode==='day'){
+    gl.uniform1f(U.uDusk,at==='evening'?1:at==='dawn'?.55:0);
+    gl.uniform1f(U.uNight,at==='camp'?1:at==='closing'?.75:at==='hobby'?.35:0);
+    window.__doorUV=DOOR_UV;gl.uniform2f(U.uDoorUV,DOOR_UV[0],DOOR_UV[1]);}
+  nodeUniforms(); worldUniforms(); dwarfUniforms(); DW.drawn=dwarfRect(); DW.dirty=false;
   gl.enable(gl.SCISSOR_TEST);
   const band=Math.max(6,Math.floor(140000/w)); let y=h; raster.done=false; stageEl.classList.add("painting");
   const step=()=>{ const y0=Math.max(0,y-band); gl.scissor(0,y0,w,y-y0); gl.drawArrays(gl.TRIANGLES,0,3); y=y0;
@@ -1119,26 +1067,27 @@ let at="dawn", sel="dawn", walking=null;
 const P3=(x,z,dy)=>[x,groundY(x,z)+(dy||0),z];
 function buildOverlay(){
   svg.setAttribute("viewBox","0 0 "+VW.W+" "+VW.H);
-  if(gl)document.getElementById("dayFallbackPaths")?.remove();
+  if(gl)document.getElementById("valley")?.remove();
   if(!gl){
-    let fallback=document.getElementById("dayFallbackPaths");
-    if(!fallback){fallback=document.createElementNS("http://www.w3.org/2000/svg","g");fallback.id="dayFallbackPaths";svg.prepend(fallback);}
+    let fallback=document.getElementById("valley");
+    if(!fallback){fallback=document.createElementNS("http://www.w3.org/2000/svg","g");fallback.id="valley";svg.prepend(fallback);}
     // 길 종류마다 path 하나: 1선 큰길 / 2선 들꽃 샛길(지름길 + 구간 샛길을 여러 줄기로) / 3선 오솔길
     const sub=path=>{const points=path.map(p=>project(P3(...p,.08))).filter(p=>p[2]>2);return points.length?'M'+points.map(p=>p.slice(0,2).join(' ')).join(' L'):'';};
-    fallback.innerHTML=[[ROAD],[SIDE,...MEADOW.map(m=>m.pts)],[SPUR]].map((paths,i)=>
-      `<path d="${paths.map(sub).filter(Boolean).join(' ')}" fill="none" stroke="${['#eee0b7','#a8bd65','#b28c55'][i]}" stroke-width="${[14,9,5][i]}" stroke-linecap="round"/>`).join('');
+    fallback.innerHTML=valleyDrawing(VW.W,VW.H)+'<g id="dayFallbackPaths">'+[[ROAD],[SIDE,...MEADOW.map(m=>m.pts)],[SPUR]].map((paths,i)=>
+      `<path d="${paths.map(sub).filter(Boolean).join(' ')}" fill="none" stroke="${['#eee0b7','#a8bd65','#b28c55'][i]}" stroke-width="${[14,9,5][i]}" stroke-linecap="round"/>`).join('')+'</g>';
   }
   const sp=SPUR.map(([x,z])=>project(P3(x,z,.08)));
   document.getElementById("spur").setAttribute("d","M"+sp.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L"));
-  nodesEl.innerHTML=NODE_ORDER.map(id=>{ const b=byId(id), [x,z]=NXZ[id], c=project([x,nodeY(id),z]);
-    const below=project([x,nodeY(id),z+1.5]), right=project([x+1.5,nodeY(id),z]);
-    const rx=Math.abs(right[0]-c[0]), ry=Math.max(3,Math.abs(below[1]-c[1]));
-    const up=c[1]+rx*.6+46>VW.H||(!VW.land&&id==="evening"); const side=c[0]>VW.W-70?" r":c[0]<70?" l":"";
-    const t=b.when?blockTime(b).split(" – ")[0]:"주 1회";
-    return '<button class="node'+(up?" up":"")+side+'" data-id="'+id+'" style="left:'+c[0].toFixed(1)+'px;top:'+c[1].toFixed(1)+'px;--rx:'+rx.toFixed(1)+'px;--ry:'+ry.toFixed(1)+'px" aria-label="'+b.name+', '+blockTime(b)+'">'+
-      '<span class="ring"></span><span class="tag"><em>'+t+'</em>'+(b.short||SHORT[id])+'<i class="nw">지금</i></span></button>';
-  }).join("");
+  // Preserve focus and horizontal position when remeasuring the scene.
+  const active=nodesEl.contains(document.activeElement)?document.activeElement.dataset.id:null;
+  if(sceneMode==="week")delete nodesEl.dataset.shown;
   nodesEl.classList.toggle("day-places",sceneMode==="day");
+  nodesEl.innerHTML=sceneMode==="week"?"":NODE_ORDER.map(id=>{
+    const b=byId(id), time=b.when?blockTime(b).split(" – ")[0]:"주 1회";
+    return '<button class="node" type="button" data-id="'+id+'" aria-label="'+b.name+', '+blockTime(b)+'">'+
+      atlasIcon(id)+'<span class="tag"><strong>'+SHORT[id]+'</strong><span class="stop-meta">'+(b.short||time)+'</span><em>'+time+'</em></span></button>';
+  }).join("");
+  if(active)nodesEl.querySelector('[data-id="'+active+'"]')?.focus({preventScroll:true});
   const markers=[],used=[];
   if(sceneMode==='day'){
     const candidates=[{id:at,label:SHORT[at]},...NODE_ORDER.filter(id=>id!==at).map(id=>({id,label:SHORT[id]}))];
@@ -1149,22 +1098,35 @@ function buildOverlay(){
     }
     // 무대 위에 떠 있는 패널(머리말·안내판·데스크톱 일정 카드)은 표지가 피해 간다.
     const blocks=panelBlocks();
+    // The projected cap, feet and trampoline stay clear even on narrow screens.
+    if(gl){
+      const [hx,hz]=NXZ[at],top=project(P3(hx,hz,5.2)),foot=project(P3(hx,hz,0));
+      const radius=Math.abs(top[1]-foot[1])*.38+8;
+      blocks.push({l:top[0]-radius,r:top[0]+radius,t:top[1]-12,b:foot[1]+6});
+    }
+    if(!gl){
+      const [x,y]=project(P3(...NXZ[at]));
+      blocks.push({l:x-21,r:x+21,t:y-49,b:y+5});
+    }
     const covered=(x,y,w)=>blocks.some(k=>x+w/2>k.l&&x-w/2<k.r&&y>k.t&&y-34<k.b);
     // 외딴집(출발·오전 장면에서 보이게 둔 집)도 표지가 덮지 않게 위로 비켜 간다
     const hb=(()=>{const [hx,hz]=MAP_SCENES.house,c=[0,3.8].map(h=>project(P3(hx,hz,h)));if(c[0][2]<4)return null;const hw=Math.abs(project(P3(hx+2.8,hz,1.8))[0]-c[0][0])+Math.abs(project(P3(hx,hz+2.8,1.8))[0]-c[0][0]);
       return {l:c[0][0]-hw-4,r:c[0][0]+hw+4,t:c[1][1]-4,b:c[0][1]+4};})();
     const onHouse=(x,y,w)=>hb&&x+w/2>hb.l&&x-w/2<hb.r&&y>hb.t&&y-34<hb.b;
-    for(const c of candidates){const [x,z]=c.point||NXZ[c.id],p=project(P3(x+1.5,z+1,2.5)),w=c.route?138:66;
+    for(const c of candidates){const [x,z]=c.point||NXZ[c.id],p=project(P3(x+1.5,z+1,2.5)),w=c.route?144:94;
       if(p[2]<4||p[2]>150||p[0]<w/2+8||p[0]>VW.W-w/2-8||p[1]<VW.H*.32||p[1]>VW.H-75)continue;
       if(onHouse(p[0],p[1],w)){const sx=p[0]<(hb.l+hb.r)/2?hb.l-w/2-2:hb.r+w/2+2;if(sx>w/2+8&&sx<VW.W-w/2-8)p[0]=sx;}   // 집에 닿으면 먼저 옆으로(화면 안일 때만), 아니면 위로
-      let y=p[1];while(used.some(b=>Math.abs(b.x-p[0])<(b.w+w)/2+6&&Math.abs(b.y-y)<38)||onHouse(p[0],y,w))y-=40;
-      if(y<VW.H*.28||covered(p[0],y,w))continue;used.push({x:p[0],y,w});
+      let y=p[1];
+      if(c.id===at&&!c.route)continue; // 현재 지점은 이미 수첩에 표시됨
+      if(used.some(b=>b.id===c.id))continue;
+      while(y>VW.H*.23&&(used.some(b=>Math.abs(b.x-p[0])<(b.w+w)/2+6&&Math.abs(b.y-y)<46)||onHouse(p[0],y,w)||covered(p[0],y,w)))y-=46;
+      if(y<=VW.H*.23)continue;
+      used.push({x:p[0],y,w,id:c.id});
       markers.push(`<button type="button" data-place="${c.id}" ${c.route?'data-route="'+c.route+'"':''} aria-label="${c.label} 장소로 걷기" style="left:${p[0]}px;top:${y}px">${c.label}</button>`);
     }
   }
   document.getElementById('dayMarkers').innerHTML=markers.join('');
-  if(sceneMode==="day")nodesEl.querySelectorAll(".node").forEach(n=>{const id=n.dataset.id;n.style.cssText="";n.classList.remove("up","l","r");n.querySelector(".tag").insertAdjacentHTML("afterbegin","<strong>"+SHORT[id]+"</strong>");});
-  if(sceneMode==='day')stageEl.style.marginBottom=VW.W<900?(nodesEl.offsetHeight+24)+'px':'';
+  if(sceneMode==='day')stageEl.style.marginBottom=VW.W<900?(nodesEl.offsetHeight+12)+'px':'';
   const s=SIGN, base=project(P3(s[0],s[1],4.8)), e=project(P3(s[0]+1,s[1],4.8));
   const st=document.getElementById("signText"); const k=Math.hypot(e[0]-base[0],e[1]-base[1]);
   st.style.transform="translate("+base[0]+"px,"+base[1]+"px) scale("+(2.6*k/84).toFixed(3)+") translate(-50%,-50%)";
@@ -1172,8 +1134,14 @@ function buildOverlay(){
 function decorate(){
   const now=nowId();
   nodesEl.querySelectorAll(".node").forEach(n=>{ const id=n.dataset.id, b=byId(id);
+    n.setAttribute('aria-pressed',String(id===sel));
     n.classList.toggle("off",isOff(b)); n.classList.toggle("now",id===now); n.classList.toggle("sel",id===sel); n.classList.toggle("secret",id==="minimum"); n.classList.toggle("done",allDone(id)||DESK.allDone(id)); });
   stageEl.dataset.line=state.line;
+  if(nodesEl.dataset.selected!==sel||!nodesEl.dataset.shown){
+    nodesEl.dataset.selected=sel;
+    nodesEl.dataset.shown='1';
+    revealStop();
+  }
 }
 /* ───── 난쟁이 ─────
    셰이더 안에서 그린다. 풍경은 한 번만 그리므로, 난쟁이가 움직이면
@@ -1185,7 +1153,7 @@ motionPreference.addEventListener("change",e=>{
   reduce=e.matches;
   if(reduce&&walking){const target=walking.to;cancelAnimationFrame(walking.raf);walking=null;at=target;placeDwarf(...NXZ[target]);arrived(target);}
 });
-const DW_S=1.25, DW={x:0,y:0,z:0,yaw:0,goal:null,hop:0,sq:0,bounce:0,on:false,dirty:false,drawn:null};
+const DW_S=1.42, DW={x:0,y:0,z:0,yaw:0,goal:null,hop:0,sq:0,bounce:0,on:false,dirty:false,drawn:null};
 let maxHop=0;
 window.__dw=Object.freeze({get hat(){return !hatLost()},get tramp(){return trampMode()},get feet(){return feetMode()},get walking(){return !!walking},get hop(){return DW.hop},get maxHop(){return maxHop}});
 /* 갈림길과 한 주 기록에 따라 난쟁이가 달라진다(명세 규칙 4·5).
@@ -1252,7 +1220,7 @@ const DW_L=v3.norm([-.62,.66,.42]);
 function dwarfRect(){
   if(!DW.on||!CAM) return null;
   const c=Math.cos(DW.yaw), s=Math.sin(DW.yaw), k=DW_S*1.18, pts=[], y0=DW.y+DW.hop;
-  const top=feetMode()?3.85+DW.bounce:3.4;
+  const top=feetMode()?3.92+DW.bounce:3.5;
   for(const lx of [-1.2,1.2]) for(const lz of [-1.8,1.1]) for(const ly of [-.1,top]){
     const P=[DW.x+(c*lx-s*lz)*k, y0+ly*k, DW.z+(s*lx+c*lz)*k]; pts.push(P);
     if(ly>0){ const gy=DW.y-.2, t=(P[1]-gy)/DW_L[1]; pts.push([P[0]-DW_L[0]*t,gy,P[2]-DW_L[2]*t]); } }
@@ -1266,7 +1234,7 @@ function drawRect(r){ if(!r) return;
   const x0=Math.max(0,r[0]), y0=Math.max(0,r[1]), x1=Math.min(cv.width,r[2]), y1=Math.min(cv.height,r[3]);
   if(x1<=x0||y1<=y0) return; gl.scissor(x0,y0,x1-x0,y1-y0); gl.drawArrays(gl.TRIANGLES,0,3); }
 function drawDwarf(){
-  if(!gl) return;
+  if(!gl||sceneMode!=="day") return;
   if(!raster.done){ DW.dirty=true; return; }  // 풍경을 그리는 중이면 다 그린 뒤에
   DW.dirty=false; const a=DW.drawn, b=dwarfRect(); dwarfUniforms();
   if(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]) drawRect([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
@@ -1275,33 +1243,39 @@ function drawDwarf(){
 }
 const angTo=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
 /* 가만히 있을 땐 카메라 쪽을 보되, 등의 트램펄린이 보이게 비스듬히 선다 */
-const idleYaw=(x,z)=>sceneMode==="day"?-1.8:Math.atan2(-(CAM.ro[0]-x),CAM.ro[2]-z)+.6;
+const idleYaw=(x,z)=>Math.atan2(x-CAM.ro[0],CAM.ro[2]-z)-.44;
 function placeDwarf(x,z,hop,squash,yaw){
   DW.x=x; DW.z=z; DW.y=feetY(x,z); DW.hop=hop||0; DW.sq=squash||0; DW.on=true;
   maxHop=Math.max(maxHop,DW.hop);
   if(!gl){ placeDwarfSVG(x,z,hop,squash); return; }
-  if(yaw===undefined){ DW.goal=angTo(DW.yaw,idleYaw(x,z)); if(reduce||!DW.drawn) DW.yaw=DW.goal; DW.idleAt=performance.now(); DW.settled=false; } else { DW.goal=null; DW.yaw=yaw; }
+  if(yaw===undefined){ DW.goal=angTo(DW.yaw,idleYaw(x,z)); if(reduce||!DW.drawn) DW.yaw=DW.goal; DW.idleAt=performance.now(); DW.settled=false; startBreathing(); } else { DW.goal=null; DW.yaw=yaw; }
   drawDwarf();
 }
 /* 숨쉬기: 도착한 뒤 잠깐만 살짝 눌렸다 펴진다(3선은 통통 튄다). 1초에 열두 번쯤 다시 그린다.
    소년 둘레도 풍경과 같은 무거운 셰이더로 그리므로, 계속 숨쉬면 노트북 GPU가 쉬지 못한다.
    그래서 숨 두 번(튀기 네 번) 뒤에는 쉬는 자세로 한 번 그리고 멈춘다. 다시 걷거나 도착하면 또 숨쉰다. */
 const BREATHE_MS=3600, BOUNCE_MS=3040;
-let breathT=0;
-(function breathe(now){
-  requestAnimationFrame(breathe);
-  if(sceneMode==="week")return;
-  if(!gl||reduce||walking||!DW.on||!ov.hidden||DW.settled||now-breathT<(feetMode()?50:83)) return; breathT=now;  // 두루마리가 덮고 있으면 쉰다
+let breathT=0, breathFrame=0;
+function startBreathing(){
+  if(!breathFrame&&gl&&!reduce&&sceneMode==="day") breathFrame=requestAnimationFrame(breathe);
+}
+function breathe(now){
+  breathFrame=0;
+  if(sceneMode!=="day"||walking||!DW.on||DW.settled)return;
+  if(!raster.done){startBreathing();return;}
+
+  if(!reduce&&now-breathT<(feetMode()?50:83)){startBreathing();return;}
+  breathT=now;
   const age=performance.now()-(DW.idleAt||0);
-  if(age>(feetMode()?BOUNCE_MS:BREATHE_MS)){ DW.bounce=0; DW.sq=0; if(DW.goal!==null) DW.yaw=DW.goal; DW.settled=true; drawDwarf(); return; }
+  if(reduce||!ov.hidden||age>(feetMode()?BOUNCE_MS:BREATHE_MS)){ DW.bounce=0; DW.sq=0; if(DW.goal!==null) DW.yaw=DW.goal; DW.settled=true; drawDwarf(); return; }
   if(feetMode()){ const ph=(age/760)%1; DW.bounce=.55*Math.sin(ph*Math.PI); DW.sq=ph<.12||ph>.88?.7:0; }  // 3선: 발밑 트램펄린에서 통통 튄다
   else { DW.bounce=0; DW.sq=.16*(.5-.5*Math.cos(age/1800*Math.PI*2)); }
   if(DW.goal!==null) DW.yaw+=(DW.goal-DW.yaw)*.3;  // 걷기를 마치면 천천히 돌아선다
-  drawDwarf();
-})(0);
+  drawDwarf(); startBreathing();
+}
 function placeDwarfSVG(x,z,hop,squash){
   const y=groundY(x,z), feet=project([x,y,z]), head=project([x,y+3.4,z]);
-  const hpx=Math.max(14,feet[1]-head[1]), w=hpx*.9, lift=hop?(project([x,y+hop,z])[1]-feet[1]):0;
+  const hpx=Math.max(38,feet[1]-head[1]), w=hpx*.9, lift=hop?(project([x,y+hop,z])[1]-feet[1]):0;
   dw.style.setProperty("--w",w+"px");
   dw.style.transform="translate("+(feet[0]-w/2)+"px,"+(feet[1]-w*1.2)+"px)";
   dw.querySelector(".body").style.transform="translateY("+lift+"px) scale("+(1+(squash||0)*.12)+","+(1-(squash||0)*.14)+")";
@@ -1365,7 +1339,8 @@ function walkTo(id){
 }
 function showInfo(){
   const b=byId(sel), off=isOff(b), now=nowId()===b.id;
-  document.getElementById("iTop").innerHTML='<span>'+(b.id==="sunday"?"":DAY_NAMES[dayIdx]+"요일 · ")+blockTime(b)+'</span><span>'+routeOf(state.line)[0]+' · '+routeOf(state.line)[1]+'</span>'+
+  document.getElementById("info").dataset.place=sel;
+  document.getElementById("iTop").innerHTML='<span>'+SHORT[sel]+'</span><span>'+blockTime(b)+'</span>'+
     (off?'<span class="chip off">'+(state.line===3?"오솔길: 쉼":state.line===2?"샛길: 지움":"쉼")+'</span>':now?'<span class="chip">지금</span>':"");
   document.getElementById("iName").textContent=b.name;
   let todo=((b.todoBy&&b.todoBy[state.line])||b.todo).map(t=>'<li>'+t+'</li>').join("");
@@ -1422,12 +1397,15 @@ function refresh(rerender){
   const W=toMin(wakeEl.value)??450, woke=toMin(wokeEl.value)??W, line=computeLine(W,woke), changed=line!==state.line;
   state={W,line};
   dw.dataset.hat=hatLost()?"0":"1"; dw.dataset.tramp=trampMode();
+  const [,month,date]=dateOfDow(dayIdx).split("-");
+  document.getElementById("dayDate").textContent=+month+"월 "+(+date)+"일 "+DAY_NAMES[dayIdx]+"요일";
+  document.getElementById("wakeLabel").textContent=isToday()?"오늘 기상":"기상 기록";
   const r=document.getElementById("route"); r.dataset.line=line; r.innerHTML=signSVG+"<span>"+routeOf(line)[0]+" · "+routeOf(line)[1]+(wokeEl.value?"":" · 아직 안 적음")+"</span>";
   // 오늘 기록이 없으면 한 번 눌러 적게 한다(기록이 빠진 날은 3선으로 남아 트램펄린이 깨진다)
   const nudge=document.getElementById("wakeNudge"), need=isToday()&&!wokeEl.value&&document.activeElement!==wokeEl;
   if(need) nudge.querySelector('[data-w="goal"]').textContent=hhmm(W)+"에 일어났다";
   if(nudge.hidden===need){ nudge.hidden=!need; }
-  buildOverlay(); decorate(); showInfo();
+  showInfo(); buildOverlay(); decorate();
   if(rerender||changed) render();
 }
 document.getElementById("wakeNudge").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(!b||!isToday()) return;
@@ -1457,11 +1435,14 @@ function applyJourney(){
   refresh(mapChanged); if(!mapChanged) drawDwarf();
 }
 window.__setMap=n=>{ mapNo=Math.max(1,Math.min(MAPS.length,Math.trunc(+n)||1)); render(); };
+function sizeStage(){
+  const W=stageEl.clientWidth||window.innerWidth, land=W>=900;
+  const H=land?Math.max(window.innerHeight,620):document.body.classList.contains("vista")?window.innerHeight:Math.round(Math.min(W*1.25,Math.max(window.innerHeight*.55,445)));
+  stageEl.style.height=H+"px"; VW={W,H,land};
+}
 function layoutAll(){
   if(walking){ cancelAnimationFrame(walking.raf); at=walking.to; walking=null; dw.classList.add("idle"); }
-  const W=stageEl.clientWidth||window.innerWidth, land=W>=900;
-  const H=land?Math.round(Math.min(Math.max(window.innerHeight,620),W*.72)):Math.round(Math.min(W*1.75,Math.max(window.innerHeight*.92,620)));
-  stageEl.style.height=H+"px"; VW={W,H,land}; setCamera();
+  sizeStage(); setCamera();
   placeDwarf(NXZ[at][0],NXZ[at][1]); refresh(true);
 }
 (function init(){
@@ -1478,7 +1459,7 @@ function layoutAll(){
   if(initGL()){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
   window.__boot.glMs=performance.now();
   layoutAll();
-  let to,lastW=VW.W; window.addEventListener("resize",()=>{ clearTimeout(to); to=setTimeout(()=>{ if(Math.abs(stageEl.clientWidth-lastW)>2){ lastW=stageEl.clientWidth; layoutAll(); } },180); });
+  let to,lastW=VW.W,lastH=window.innerHeight; window.addEventListener("resize",()=>{ clearTimeout(to); to=setTimeout(()=>{ if(Math.abs(stageEl.clientWidth-lastW)>2||((VW.land||document.body.classList.contains("vista"))&&Math.abs(window.innerHeight-lastH)>2)){ lastW=stageEl.clientWidth; lastH=window.innerHeight; layoutAll(); } },180); });
   let calendarDate=JOURNEY.todayKey();
   const updateCalendar=()=>{
     if(calendarDate===JOURNEY.todayKey()) return;
@@ -1489,15 +1470,6 @@ function layoutAll(){
   JOURNEY.ready.then(()=>{ window.__boot.dbMs=performance.now(); bootHold=false; applyJourney(); if(state.line===3&&!location.hash)at=sel='minimum'; layoutAll(); DESK.restore(); JOURNEY.onChange(applyJourney);
     const ready=()=>{ if(gl&&!raster.done){ requestAnimationFrame(ready); return; } window.__journeyReady=true; }; ready();
   }).catch(e=>console.error(e));  // db 처리와 첫 렌더가 끝나면 시험용 준비 신호
-})();
-
-/* ───── 비눗방울 ───── */
-(function(){
-  const box=document.getElementById("bubbles"); let h="";
-  const rnd=(a,b)=>a+Math.random()*(b-a);
-  for(let i=0;i<9;i++){ const s=rnd(12,54).toFixed(0);
-    h+='<span class="bubble" style="left:'+rnd(2,96).toFixed(1)+'%;width:'+s+'px;height:'+s+'px;--d:'+rnd(28,50).toFixed(1)+'s;--delay:-'+rnd(0,40).toFixed(1)+'s"></span>'; }
-  box.innerHTML=h;
 })();
 
 let savedDayPosition=null,pausedDayPosition=false;

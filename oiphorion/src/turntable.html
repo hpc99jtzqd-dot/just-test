@@ -1,0 +1,114 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오이포리온 · 소년</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf8ec;color:#163e41;font:15px system-ui,sans-serif}
+main{max-width:640px;margin:auto;text-align:center;padding:20px}
+h1{font:700 32px Georgia,serif;letter-spacing:-.05em;margin:10px 0}
+[hidden]{display:none!important}
+canvas,#paper{display:block;margin:auto;max-width:100%;width:min(470px,70svh);aspect-ratio:640/760}
+#paper svg{display:block;width:100%;height:100%}
+#paper.bare .dw-hat,#paper.light :is(.dw-tramp,.dw-strap){display:none}
+canvas{cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+input{display:block;width:min(100%,320px);margin:8px auto 16px;accent-color:#176662}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:600;color:inherit;border:1px solid #b4c2b6;border-radius:18px;background:transparent;padding:7px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#176662;color:#fff;border-color:#176662}
+</style>
+<main><h1>Euphorion</h1>
+<div id="paper"><!--@PORTRAIT@--></div>
+<canvas hidden width="640" height="760" aria-label="소년을 끌어 돌려 보기"></canvas>
+<input type="range" min="-180" max="180" value="-24" aria-label="소년을 돌려 보기">
+<nav><button aria-pressed="true">모자</button><button aria-pressed="true">트램펄린</button><button>처음 자세</button><button id="switch" aria-pressed="false">그림 보기</button></nav>
+<p hidden>3D 회전은 WebGL을 지원하는 브라우저에서 사용할 수 있어요.</p></main>
+<script>
+/*@MODEL@*/
+const cv=document.querySelector('canvas'),slider=document.querySelector('input'),buttons=document.querySelectorAll('button');
+const gl=cv.getContext("webgl",{alpha:true,antialias:false,preserveDrawingBuffer:true});
+const paper=document.getElementById('paper'),mode=buttons[3];
+const on=i=>buttons[i].getAttribute('aria-pressed')==='true';
+function init(){
+  const program=gl.createProgram();
+  function shader(type,src){
+    const sh=gl.createShader(type);
+    gl.shaderSource(sh,src);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(program,sh);gl.deleteShader(sh);
+  }
+  shader(gl.VERTEX_SHADER,'attribute vec2 pt;void main(){gl_Position=vec4(pt,0.,1.);}');
+  shader(gl.FRAGMENT_SHADER,`precision highp float;
+  uniform vec4 uDw,uDw3;
+  const vec4 uDw2=vec4(1.,0.,1.,0.);
+  const vec3 uL=vec3(-.62,.66,.42);
+  uniform vec2 res;
+  ${BOY_GLSL}
+  void main(){
+    vec2 uv=(gl_FragCoord.xy-.5*res)*(3.91/res.y);
+    vec3 rd=normalize(vec3(0.,-.044,-1.));
+    vec3 ro=vec3(uv.x,1.712-uv.y*rd.z,uv.y*rd.y)-rd*2.34;
+    float t=0.;vec3 p;float id=-1.;
+    for(int i=0;i<110;i++){
+      p=ro+rd*t;
+      vec2 h=dwarf(p);
+      if(h.x<.00045){id=h.y;break;}
+      t+=h.x*.8;
+      if(t>4.7)break;
+    }
+    if(id<0.){
+      float s=length((uv+vec2(-.055,1.699))/vec2(.92,.132));
+      gl_FragColor=vec4(.016,.036,.04,.19)*(1.-smoothstep(.23,1.,s));return;
+    }
+    vec3 n=vec3(0.);
+    for(int i=0;i<4;i++){vec3 k=tet(i);n+=k*dwarf(p+k*.0018).x;}
+    vec3 col=boyColor(p,normalize(n),rd,id,3.91/res.y);
+    gl_FragColor=vec4(pow(1.-exp(-col*1.85),vec3(1./2.2)),1.);
+  }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(program,'pt');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  const pose=gl.getUniformLocation(program,'uDw'),gear=gl.getUniformLocation(program,'uDw3'),res=gl.getUniformLocation(program,'res');
+
+  let timer,frame;
+  function render(small=false){
+    const w=small?240:640;
+    if(cv.width!==w){cv.width=w;cv.height=Math.round(w*760/640);}
+    gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(res,cv.width,cv.height);
+    gl.uniform4f(pose,0,0,0,slider.valueAsNumber*Math.PI/180);
+    gl.uniform4f(gear,Number(on(0)),0,0,Number(!on(1)));
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function turn(){
+    clearTimeout(timer);cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>render(true));
+    timer=setTimeout(()=>render(),175);
+  }
+  let x,angle;
+  cv.onpointerdown=e=>{x=e.clientX;angle=slider.valueAsNumber;cv.setPointerCapture(e.pointerId);};
+  cv.onpointermove=e=>{
+    if(!cv.hasPointerCapture(e.pointerId))return;
+    slider.value=((angle-(e.clientX-x)*360/cv.clientWidth+540)%360+360)%360-180;turn();
+  };
+  slider.oninput=turn;
+  return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);render();};
+}
+let draw;
+try { if(gl)draw=init(); } catch(error){ console.warn(error); }
+function update(){
+  const ink=on(3)||!draw;
+  paper.hidden=!ink;
+  cv.hidden=slider.hidden=ink;
+  paper.classList.toggle('bare',!on(0));
+  paper.classList.toggle('light',!on(1));
+  mode.textContent=ink?'3D 보기':'그림 보기';
+  if(!ink)draw();
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+    if(i===2){slider.value=-24;for(let j=0;j<2;j++)buttons[j].setAttribute('aria-pressed','true');}
+    else b.setAttribute('aria-pressed',String(!on(i)));
+    update();
+});
+if(!draw){document.querySelector('p').hidden=false;mode.hidden=true;}
+update();
+</script></html>
