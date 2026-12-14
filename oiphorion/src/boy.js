@@ -140,7 +140,7 @@ vec3 boyColor(vec3 p,vec3 n,vec3 rd,float id,float px){
   vec3 q=dwLocal(p),v=q-vec3(0.,uDw3.y*.42+uDw3.z,0.),a=headSpace(v);
   float aa=clamp(px*.56,.001,.016);
   vec3 ink=vec3(.174,.159,.196), milk=vec3(1.,.975,.917);
-  vec3 vest=vec3(.776,.553,.255), blue=vec3(.235,.474,.638),color=blue;
+  vec3 vest=vec3(.208,.318,.255), blue=vec3(.235,.474,.638),color=blue;
   float face=0.,unlit=0.;
   if(id==20.){
     vec3 b=coatSpace(v);
