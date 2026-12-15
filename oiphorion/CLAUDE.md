@@ -181,7 +181,7 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
 
 수정하는 동안에는 관련 시험 하나와 캡처 한 장만 본다. 라운드가 끝날 때 전체 e2e와 `shots/v2-*.png` 5장을 만든다. 브라우저 시험을 동시에 두 개 돌리면 시간 초과가 나니 하나씩 돌린다.
 
-`dist/index.html`은 브라우저로 바로 열린다. `dist/artifact.html`은 claude.ai 아티팩트용 본문이다. 아티팩트 게시본은 head/body 태그 없이 래핑된다.
+`dist/index.html`은 브라우저로 바로 열리고, claude.ai에도 이 파일을 게시한다(「아직 열린 것」의 게시 링크). `dist/artifact.html`은 예전 claude.ai `Artifact` 도구용 본문(head/body 태그 없이)이다.
 
 ## 공부 운영체제 규칙 (페이지와 C++가 같은 규칙을 따른다)
 
@@ -373,5 +373,9 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
 - **화·목 출발 10:00 vs 시소프 10:00 시작.** 통학 1시간이면 11시에 도착한다. 민에게 다시 물었지만 답이 없어 10:00 그대로 뒀다. 이제 바꿀 곳은 `cpp/study_os.cpp`의 `LEAVE_AT` **한 줄**뿐이다(예: 09:00 → `{570, 540, 570, 540}`).
 - **고정 기상 시각 미정.** 페이지는 입력값을 localStorage에 기억한다.
 - **Claude Docs 문서.** 「트램펄린을 멘 난쟁이 · 공부 운영체제 v0.3」 문서의 C++ 탭이 아직 v0.2다.
-- **게시 링크.** https://claude.ai/artifact/5KaMhczA1p4Ro6eNUCojbY 는 민 계정 소유라 클라우드 세션에서도 `Artifact` 도구로 `url`을 주고 `dist/artifact.html`을 게시하면 갱신된다(v0.4 = 버전 9). 게시 전에 지금 게시본을 끝까지 읽어야 통과한다.
+- **게시 링크.** https://claude.ai/artifact/5KaMhczA1p4Ro6eNUCojbY (민 계정 소유. 지금은 민만 열 수 있고, 공유는 민이 claude.ai 페이지에서 한다).
+  - 2026-12-15부터 `claude-artifacts` MCP로 올린다: `get_artifact`로 버전 확인 → `list_files` → `publish_files`(slug `22fc7fda-1809-4f56-8ea2-f79518e09b3b`, `dist/index.html`을 `index.html`로).
+  - 이 서버는 `<!DOCTYPE html>`로 시작하는 온전한 문서만 받아서 `artifact.html`이 아니라 `index.html`을 올린다. `src/head.html`의 `claude:search` 메타는 이 서버가 요구하는 검색용 설명이다.
+  - 올리기 전에 올릴 파일을 끝까지 읽는다(손글씨 글꼴 data: URI는 풀어서 글꼴인지 확인).
+  - 예전에는 `Artifact` 도구로 `dist/artifact.html`을 올렸다(v0.4 = 버전 9).
 - **수도코드 줄 번호.** C++처럼 이름표로 바꾸면 `SCHOOL` 문구를 고칠 때도 안전해진다.
