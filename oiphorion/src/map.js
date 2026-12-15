@@ -1596,14 +1596,14 @@ function showInfo(){
   DESK.sync();   // 이 칸의 조각(블록 쪼개기)
   QUARRY.sync(); // 머리말의 덩이 띠
   const tm=trampMode(), breaks=isToday()&&JOURNEY.trampolineFor()==="breaks-today";
-  const again=(b.id==="sunday"&&isToday()&&dayIdx===0)?" 산 정상 칸을 한 번 더 누르면 이번 주 점프를 본다.":" 같은 칸을 한 번 더 누르면 두루마리가 펼쳐진다.";
-  const gone=" 트램펄린은 이번 주에 이미 잃어서 빈 등으로 걷는다.";
+  const again=(b.id==="sunday"&&isToday()&&dayIdx===0)?" 정상을 한 번 더 누르면 점프.":" 한 번 더 누르면 두루마리.";
+  const gone=" 트램펄린은 이번 주에 잃었다.";
   document.getElementById("iHint").textContent=
-    state.line===3?(tm==="none"?"크게 늦은 날. 트램펄린은 이번 주에 이미 잃어서, 오솔길을 걸어서 간다. 최소 기준선까지만 해내자."
-      :"크게 늦은 날. 걸어서는 못 가서 트램펄린을 발밑에 깔고 억지로 튀어 간다. 오늘이 지나면 트램펄린은 망가진다.")+again
-    :state.line===2?"서두르다 모자를 잃어버렸다("+(PLAN.leave?"집에 두고 나왔다":"꺼진 오전 칸 옆 풀밭")+"). 오늘은 하루 종일 맨머리로 다니고, 내일 아침엔 새 모자를 쓴다."
-      +(breaks?" 이번 주 두 번째 2선이라 트램펄린도 오늘로 잃는다.":tm==="none"?gone:"")+(sideOpen()?" 오전이 꺼진 날엔 들꽃 샛길로 질러간다.":" 오늘은 큰길 옆 들꽃 샛길로 다닌다.")+again
-    :"다른 칸을 누르면 소년이 큰길로 걸어간다."+(tm==="none"?gone:"")+again;
+    state.line===3?(tm==="none"?"크게 늦은 날. 오솔길을 걸어서 간다. 최소 기준선까지만."
+      :"크게 늦은 날. 트램펄린을 밟고 튀어 간다. 오늘이 지나면 망가진다.")+again
+    :state.line===2?"모자를 잃었다("+(PLAN.leave?"집에 두고 나옴":"오전 칸 옆 풀밭")+"). 내일 새 모자를 쓴다."
+      +(breaks?" 두 번째 2선이라 트램펄린도 잃는다.":tm==="none"?gone:"")+(sideOpen()?" 샛길로 질러간다.":" 오늘은 샛길로 다닌다.")+again
+    :"칸을 누르면 소년이 걸어간다."+(tm==="none"?gone:"")+again;
 }
 /* 일요일(오늘)에 산 정상 칸을 누르면: 정상까지 걸어가서 점프 연출을 본다. 이미 정상에 있으면 바로 */
 let jumpOnArrive=false;

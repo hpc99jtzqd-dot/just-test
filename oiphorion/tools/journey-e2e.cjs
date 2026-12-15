@@ -345,7 +345,7 @@ test('V4 오늘 기록이 없으면 단추 한 번으로 적는다', () => sessi
 const QDOCS = { [BASE + 'meta/quarries']: { list: [{ id: 'q0', name: '소설', note: '', rest: 0 }], savedAt: 5 } };
 test('V5 채석장: 덩이를 떼고, 책상 조각으로 진행을 세고, 넘기면 돌담에 돌 · 판정 기록은 그대로', () => session('2026-11-17T19:10', { fixture: 'keep', documents: { ...QDOCS, [BASE + 'days/2026-11-16']: { woke: '07:30', line: 1, savedAt: 1 }, [BASE + 'days/2026-11-17']: { woke: '07:30', line: 1, savedAt: 1 } } }, async (p, db) => {
   const tramp = await p.evaluate(() => JOURNEY.trampolineFor());
-  assert.match(await p.locator('#cutStrip').innerText(), /이번 주 덩이가 아직 없다/);
+  assert.match(await p.locator('#cutStrip').innerText(), /이번 주 덩이 없음/);
   await p.locator('#cutStrip button').click();
   assert.equal(await p.locator('#quarryOv').isVisible(), true);
   await p.locator('#qrBody [data-qa="new"]').click();
