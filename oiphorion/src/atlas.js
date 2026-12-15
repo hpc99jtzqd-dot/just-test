@@ -1,17 +1,3 @@
-/* 장소별 표식. 흑백 선과 채움 두 단계로 선택·완료 상태에서도 모양을 유지한다. */
-const atlasMarks = {
-  dawn:'<path d="M2 17h20M6 21h12M12 3v3M2 8l3 2m17-2-3 2M7 17a5 5 0 0 1 10 0"/>',
-  morning:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
-  lunch:'<path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h2a3 3 0 0 1 0 6h-2M7 6q-2-2 0-4m5 4q-2-2 0-4M2 21h18"/>',
-  afternoon:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m6 0 4-1"/>',
-  evening:'<path d="M2 15h20M2 19h6m3 0h8M6 15a6 6 0 1 1 12 0M12 2v3M3 6l2 2m16-2-2 2"/>',
-  hobby:'<path d="m12 1 2.5 7.5L22 11l-7.5 2.5L12 21l-2.5-7.5L2 11l7.5-2.5ZM20 16v6m-3-3h6"/>',
-  closing:'<path d="M20 15A9 9 0 0 1 9 3a9.3 9.3 0 1 0 11 12ZM17 2v7m-3.5-3.5h7"/>',
-  camp:'<path d="M10 3 22 21H2L14 3M7 21l5-8 5 8M3 7h4M5 5v4"/>',
-  sunday:'<path d="m1 21 10-13 6 8 2-3 4 8ZM11 8V1l7 2-7 2M7 14l3 1 2-2 3 2"/>',
-  minimum:'<path d="M3 20q14-4 15-13M8 17Q1 6 21 3q2 18-13 14Z"/>'
-};
-const atlasIcon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+atlasMarks[id]+'</svg>';
 const vistaButton=document.getElementById('vista');
 function vistaMode(on){
   document.body.classList.toggle('vista',on);
@@ -112,6 +98,7 @@ function valleyDrawing(w,h){
     <use href="#fir" x="19" y="-36" fill="#618952"/>
   </g>`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 640 480" preserveAspectRatio="none">
+    <defs><path id="fir" d="M0 0-5 15-2 14-9 26-4 24-12 38-1 35V43H1V35L11 38 5 25 9 26 3 14 5 16Z"/></defs>
     <path fill="#a3d2d9" d="M0 0H640V140H0Z"/>
     <circle cx="390" cy="85" r="30" fill="#fff5c3"/>
     <path fill="#86aeab" d="M0 125 89 60 178 130 235 92 270 105 347 46 448 126 523 83 640 125V200H0Z"/>

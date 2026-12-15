@@ -3,56 +3,55 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Song+Myung&family=Gowun+Dodum&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
 <style>
-/* 글꼴(민 지정, 2026-11-11): 자주 읽는 글은 Pretendard, 제목·소제목·큰 글씨는 서울알림체.
-   둘 다 민의 컴퓨터에 설치된 것을 쓴다(아티팩트는 Google Fonts 말고는 글꼴을 내려받지 못한다).
-   설치되지 않은 기기(폰 등)에서는 예전 글꼴(Gowun Dodum · Jua)로 보인다.
-   서울알림체는 설치 이름이 판마다 달라 굵기별 이름을 여럿 적어 둔다. */
-@font-face{font-family:"Oi Alrim";font-weight:500;src:local("SeoulAlrimTTF-Medium"),local("SeoulAlrimOTF-Medium"),local("SeoulAlrim-Medium"),local("서울알림체 TTF Medium"),local("서울알림체 OTF Medium"),local("서울알림체 Medium"),local("서울알림체 M"),local("Seoul Alrim TTF Medium"),local("Seoul Alrim OTF Medium"),local("Seoul Alrim Medium"),local("SeoulAlrimTTF Medium"),local("SeoulAlrim TTF Medium"),local("SeoulAlrim Medium"),local("SeoulAlrim M")}
-@font-face{font-family:"Oi Alrim";font-weight:700;src:local("SeoulAlrimTTF-Bold"),local("SeoulAlrimOTF-Bold"),local("SeoulAlrim-Bold"),local("서울알림체 TTF Bold"),local("서울알림체 OTF Bold"),local("서울알림체 Bold"),local("서울알림체 B"),local("Seoul Alrim TTF Bold"),local("Seoul Alrim OTF Bold"),local("Seoul Alrim Bold"),local("SeoulAlrimTTF Bold"),local("SeoulAlrim TTF Bold"),local("SeoulAlrim Bold"),local("SeoulAlrim B")}
-/* 초원에서 석회암 능선과 설산까지 오르는 지도. 노드는 시간 블록, 다섯 풍경은 같은 지형과 길을 공유한다. */
+/* 글꼴(민 지정, 2026-12-15): 모든 글은 Pretendard. 두루마리의 손글씨(을지로체)와 코드(Nanum Gothic Coding)만 예외다.
+   Pretendard는 Google Fonts에 없어 아티팩트가 내려받지 못하므로, 추린 가변 글꼴 'Oi Sans'를 페이지 안에 넣었다(src/font-sans.css). */
+/* 점·선·면(DESIGN.md): 그림은 3D 들판 하나. 그 위의 판은 점(지금)·선(구조)·면(판과 행동)으로만 만든다. */
 :root{
   color-scheme:light;
   --sky-top:#547889; --sky-mid:#1f56d6; --sky-low:#4d8ff0; --sky-rim:#c4e2ff;
   --grass:#6cbf42; --grass-deep:#486039; --road:#ddd9c9;
-  --ink:#18383b; --ink-soft:#405754; --on-sky:#ffffff; --on-sky-soft:#eef5ff;
-  /* 흰 글자를 얹는 버튼·칩: 글자가 놓이는 가운데 띠가 4.5:1 이상 되게 깊게 깐다 */
+  --ink:#1d2422; --ink-soft:#47504c; --on-sky:#ffffff; --on-sky-soft:#eef5ff;
   --aqua-btn:var(--c-primary); --leaf-btn:var(--c-go);
-  --atlas:#fffdf4; --gold:#e6ae51; --gutter:clamp(16px,2vw,32px); --bar:68px; --stop:96px;
-  --atlas-shadow:0 2px 4px #102f3921,0 10px 28px #102f3926,inset 0 0 0 1px #ffffffa8;
-  --glass-hi:rgba(255,255,255,.90); --glass-lo:rgba(228,243,255,.76); --glass-edge:rgba(255,255,255,.95);
-  --glass-shine:rgba(255,255,255,.95); --shadow:rgba(10,40,110,.28);
-  --aqua:#48b4a8; --aqua-deep:#176662; --leaf:#62a65e; --leaf-hi:#a6ee6e;
+  --atlas:var(--c-glass); --gold:var(--c-sun); --gutter:clamp(16px,2vw,32px); --bar:68px; --stop:96px;
+  --atlas-shadow:none;
+  --glass-hi:var(--c-glass); --glass-lo:var(--c-glass); --glass-edge:var(--c-line);
+  --glass-shine:transparent; --shadow:transparent;
+  --aqua:var(--ink-soft); --aqua-deep:var(--ink); --leaf:var(--ink); --leaf-hi:var(--ink-soft);
   --node:#ffd23a; --node-deep:#c98a06; --node-rim:#5a3b06; --secret:#ff5a4a; --secret-deep:#a8231a;
-  --overlay:rgba(14,42,46,.64);
-  --paper:#f4eedc; --paper-hi:#fffbee; --paper-lo:#d2c6a9; --paper-edge:rgba(70,66,58,.28);
-  --paper-ink:#342d22; --paper-ink-soft:#635840; --paper-red:#963f28; --paper-blue:#215950;
-  --paper-teal:#2d5a55; --paper-ochre:#7a5a1c; --paper-mark:rgba(58,55,49,.10); --paper-rule:rgba(58,55,49,.07);
-  --paper-hl:rgba(196,110,60,.16); --rod:#7a736a; --rod-hi:#c9c2b6; --rod-lo:#4a453e;
-  --f-game:"Oi Alrim","서울알림체 TTF","서울알림체","서울알림체 OTF","Seoul Alrim TTF","Seoul Alrim","Seoul Alrim OTF","SeoulAlrimTTF","SeoulAlrim TTF","SeoulAlrim","SeoulAlrimOTF","Jua","Gowun Dodum","Apple SD Gothic Neo",sans-serif;
-  --f-display:"Oi Alrim","서울알림체 TTF","서울알림체","서울알림체 OTF","Seoul Alrim TTF","Seoul Alrim","Seoul Alrim OTF","SeoulAlrimTTF","SeoulAlrim TTF","SeoulAlrim","SeoulAlrimOTF","Song Myung","Nanum Myeongjo",serif;
-  --f-body:"Pretendard Variable","Pretendard","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --overlay:rgba(22,27,26,.72);
+  --paper:#f1ece0; --paper-hi:#f1ece0; --paper-lo:#f1ece0; --paper-edge:transparent;
+  --paper-ink:#2e2a22; --paper-ink-soft:#5b5344; --paper-red:#b8391a; --paper-blue:#24504b;
+  --paper-teal:#2d5a55; --paper-ochre:#7a5a1c; --paper-mark:rgba(46,42,34,.12); --paper-rule:rgba(46,42,34,.07);
+  --paper-hl:rgba(224,80,44,.13); --rod:var(--ink); --rod-hi:var(--ink); --rod-lo:var(--ink);
+  --f-sans:"Oi Sans","Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-game:var(--f-sans); --f-display:var(--f-sans); --f-body:var(--f-sans);
   --f-code:"Nanum Gothic Coding","D2Coding",ui-monospace,monospace;
-  --f-hand:"Oi Hand","Nanum Pen Script","Gowun Dodum",cursive;
+  --f-hand:"Oi Hand","Oi Sans",cursive;
   /* ── DESIGN.md 토큰: 값을 바꿀 때는 DESIGN.md의 YAML부터 고친다 ── */
-  --c-primary:#176662; --c-primary-bright:#48b4a8; --c-go:#367042;
-  --c-ink-mute:#536962; --c-surface:#ffffff; --c-sheet:#f5f6ef; --c-selected:#e0f0e9;
-  --c-line:rgba(16,36,63,.12); --c-line-strong:rgba(16,36,63,.22);
-  --c-focus-bg:#133e46; --c-focus-top:#20525a; --c-on-focus-soft:#e1f1ed; --c-on-focus-accent:#afe2d5; --c-on-focus-warn:#ffd9a0;
-  --c-stone:#74602c; --c-stone-tint:#dfe7d6; --c-stone-line:#6f8068;
-  --c-danger:#b8301f; --c-danger-tint:#fff1ee; --c-warn:#7a2a12; --c-warn-tint:#fff3e2; --c-warn-line:#f0b678;
-  --c-scrim:rgba(12,35,40,.78); --c-meadow:#fffce8; --c-on-meadow:#29422c;
-  --fs-display:clamp(30px,3.7vw,54px); --fs-title-lg:28px; --fs-title-md:24px; --fs-title-sm:18px;
+  --c-sun:#e0502c; --c-sun-deep:#b8391a;
+  --c-primary:#1d2422; --c-primary-bright:#e0502c; --c-go:#1d2422; --c-on-primary:#f7f5ef;
+  --c-ink-mute:#5c6561; --c-surface:#ffffff; --c-sheet:#f2f0e9; --c-selected:#e6e3d9; --c-glass:#f7f5ef;
+  --c-line:rgba(29,36,34,.14); --c-line-strong:rgba(29,36,34,.34);
+  --c-focus-bg:#1d2422; --c-focus-top:#1d2422; --c-on-focus-soft:#d6d9d3; --c-on-focus-accent:#f2a48c; --c-on-focus-warn:#ffd59a;
+  --c-stone:#6b5724; --c-stone-tint:#e7e3d4; --c-stone-line:#8a8366;
+  --c-danger:#b3261e; --c-danger-tint:#f8e6e1; --c-warn:#7a3410; --c-warn-tint:#f5e9d6; --c-warn-line:#d9a45f;
+  --c-scrim:rgba(22,27,26,.84);
+  --fs-display:26px; --fs-title-lg:28px; --fs-title-md:24px; --fs-title-sm:18px;
   --fs-lg:16px; --fs-md:15px; --fs-sm:14px; --fs-label:13px; --fs-cap:12px;
-  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:26px; --r-full:999px;
+  /* 모서리: 직각(none)과 점(point)뿐. --r-xs…--r-full은 예전 이름을 남겨 둔 것이라 모두 0이다 */
+  --r-xs:0; --r-sm:0; --r-md:0; --r-lg:0; --r-xl:0; --r-full:0; --r-point:50%;
   --s-xs:4px; --s-sm:8px; --s-md:12px; --s-lg:16px; --s-xl:24px; --s-xxl:32px;
-  --e1:0 3px 10px rgba(10,40,110,.28); --e2:0 12px 30px rgba(10,40,110,.28); --e3:0 24px 60px rgba(4,14,48,.5);
-  --focus:3px solid var(--c-primary); --focus-on-dark:3px solid #fff;
+  --e1:none; --e2:none; --e3:none;
+  --focus:2px solid var(--c-primary); --focus-on-dark:2px solid var(--c-on-primary);
   --btn-h:40px; --btn-h-sm:34px;
+  /* 1·2·3선 길 색: 길을 가리키는 선으로만 쓴다 */
+  --line1:#c6a574; --line2:#729c46; --line3:#ac814a;
 }
 *{box-sizing:border-box}
-h1,.i-name,.p-title,.wk-title,.dk-head h2,.dk-cur,.dk-clock{font-weight:700!important;font-synthesis-weight:none}
+.i-name,.p-title,.wk-title,.dk-head h2,.dk-cur{font-weight:600!important}
+.dk-clock{font-weight:200!important}
 [hidden]{display:none!important}
 body{margin:0;background:linear-gradient(180deg,var(--sky-top) 0 45%,var(--grass-deep) 45% 100%);color:var(--ink);font-family:var(--f-body);font-size:var(--fs-md);line-height:1.55}
 .world{position:relative}

@@ -1,20 +1,14 @@
 <div class="world">
   <header class="head">
-    <h1><svg class="crest" viewBox="0 0 50 44" aria-hidden="true">
-      <circle cx="30" cy="14" r="10" fill="var(--gold)"/>
-      <path d="M2 35 19 7l9 15 6-8 14 21Q27 45 2 35" fill="currentColor"/>
-      <path d="M11 24 19 11l6 11-6-4-3 5-1-3zm17 4 6-10 7 11-7-6-2 4-1-2zM22 39q-8-6 1-9t-1-6q16 4 5 8-8 3 4 7" fill="var(--atlas)"/>
-    </svg>Euphorion</h1>
+    <h1 aria-label="Euphorion"><span aria-hidden="true">Euphor<span class="leap">ı</span>on</span></h1>
     <div class="wk-toggle" id="wkToggle" role="group" aria-label="보기 방식">
-      <button type="button" id="wkDay" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>하루<span> 보기</span></button>
-      <button type="button" id="wkWeek" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20 9 5l9 15zm13-7 3-6 6 13h-5M6 11l3 2 3-2"/></svg>한 주<span> 보기</span></button>
+      <button type="button" id="wkDay" aria-pressed="true">하루<span> 보기</span></button>
+      <button type="button" id="wkWeek" aria-pressed="false">한 주<span> 보기</span></button>
     </div>
     <div class="days" id="days" role="group" aria-label="요일">
         <button type="button" data-d="1" aria-pressed="false">월</button><button type="button" data-d="2" aria-pressed="false">화</button><button type="button" data-d="3" aria-pressed="false">수</button><button type="button" data-d="4" aria-pressed="false">목</button><span class="sep" aria-hidden="true"></span><button type="button" data-d="5" aria-pressed="false">금</button><button type="button" data-d="6" aria-pressed="false">토</button><button type="button" data-d="0" aria-pressed="false">일</button>
       </div>
-    <button id="vista" type="button" aria-label="풍경만 보기" title="풍경만 보기" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/></svg>
-    </button>
+    <button id="vista" type="button" aria-label="풍경만 보기" title="풍경만 보기" aria-pressed="false"></button>
   </header>
   <section class="signpost glass" aria-label="기상과 기록">
     <div class="now-strip" id="nowStrip" hidden></div>
@@ -68,32 +62,12 @@
   </div>
 
   <aside class="info glass" id="info" aria-live="polite">
-    <div class="postcard" aria-hidden="true">
-      <svg viewBox="0 0 320 92" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="air" x2="0" y2="1"><stop stop-color="var(--zenith)"/><stop offset="1" stop-color="var(--haze)"/></linearGradient>
-          <path id="fir" d="M0 0-5 15-2 14-9 26-4 24-12 38-1 35V43H1V35L11 38 5 25 9 26 3 14 5 16Z"/>
-        </defs>
-        <path fill="url(#air)" d="M0 0h320v92H0z"/>
-        <circle cx="237" cy="31" r="18" fill="#fff6ce"/>
-        <path fill="#fffdf4" opacity=".65" d="M115 27q15-2 19-5 9-3 18 1 19 0 24 4zm116 12q28-2 34-6t22 1l33 5z"/>
-        <path fill="#779f9a" d="M0 62 83 39l39 10 24-11 16 6 38-26 31 27 20-5 35 23 34-7v36H0Z"/>
-        <path fill="#fffae3" d="m164 43 36-25 24 21-19-10-2 6-6-7-17 12 9-10z"/>
-        <path fill="#427774" d="m0 35 53 2 40 11 28-3 69 18 48-12 32 4 50-23v60H0Z"/>
-        <path fill="#99b66a" d="M0 50Q65 39 166 67Q242 81 320 51V92H0Z"/>
-        <path fill="#f6dc87" d="M133 92Q98 77 177 73Q216 71 175 66Q240 71 185 75Q127 80 181 92Z"/>
-        <g fill="#224f49"><path d="M0 66Q85 71 133 92H0ZM214 92Q260 71 320 68V92Z"/>
-          <use href="#fir" transform="translate(23 18) scale(1.5)"/><use href="#fir" x="48" y="38"/><use href="#fir" x="275" y="42"/><use href="#fir" transform="translate(300 12) scale(1.7)"/>
-        </g>
-        <g stroke="#23444a" fill="none" stroke-width="1.5"><path d="M77 26q6-1 9 4 2-6 8-7m1-6q4 0 6 3 1-4 5-4m-44 4q3-1 5 2 1-3 5-3"/></g>
-      </svg>
-    </div>
     <div class="i-top" id="iTop"></div>
     <h2 class="i-name" id="iName"></h2>
     <ul class="i-todo" id="iTodo"></ul>
     <details class="i-steps" id="iSteps"><summary></summary><ol></ol></details>
     <section class="i-desk" id="iDesk" aria-label="이 칸의 조각" hidden></section>
-    <button class="go-in" id="enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>두루마리 펼치기</button>
+    <button class="go-in" id="enter">두루마리 펼치기</button>
     <details class="guide"><summary>걷는 법과 길 안내</summary><p class="i-hint" id="iHint">다른 칸을 누르면 소년이 그리로 걸어간다. 같은 칸을 한 번 더 누르면 두루마리가 펼쳐진다.</p></details>
   </aside>
 </div>
@@ -106,7 +80,7 @@
     <div class="paper" id="paper">
       <div class="p-top">
         <nav class="crumbs" id="crumbs" aria-label="깊이"></nav>
-        <button class="seal" id="close" aria-label="두루마리 닫기">✕</button>
+        <button class="seal" id="close" aria-label="두루마리 닫기">×</button>
       </div>
       <h2 class="p-title" id="pTitle"></h2>
       <div class="p-meta" id="pMeta"></div>
@@ -121,7 +95,7 @@
   <article class="desk" role="dialog" aria-modal="true" aria-labelledby="dkTitle">
     <header class="dk-head">
       <div><h2 id="dkTitle"></h2><p class="dk-meta" id="dkMeta"></p></div>
-      <button type="button" class="dk-x" id="dkClose" aria-label="책상 닫기">✕</button>
+      <button type="button" class="dk-x" id="dkClose" aria-label="책상 닫기">×</button>
     </header>
     <section class="dk-focus" aria-label="지금 조각">
       <p class="dk-cap" id="dkCap"></p>
@@ -196,7 +170,7 @@
   <article class="desk qr" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
     <header class="dk-head">
       <div><h2 id="qrTitle">채석장</h2><p class="dk-meta">긴 것은 붙들어 두고, 한 주에 덩이 하나만 떼어 사람에게 넘긴다</p></div>
-      <button type="button" class="dk-x" id="qrClose" data-qa="close" aria-label="채석장 닫기">✕</button>
+      <button type="button" class="dk-x" id="qrClose" data-qa="close" aria-label="채석장 닫기">×</button>
     </header>
     <div class="qr-body" id="qrBody"></div>
   </article>
@@ -206,7 +180,7 @@
   <article class="desk qr ex" role="dialog" aria-modal="true" aria-labelledby="exTitle">
     <header class="dk-head">
       <div><h2 id="exTitle">2주 실험</h2><p class="dk-meta">구간과 완료 조건을 먼저 정하는 방식이 나에게 맞는지, 여덟 번 앉아서 확인한다</p></div>
-      <button type="button" class="dk-x" id="exClose" data-xa="close" aria-label="실험 닫기">✕</button>
+      <button type="button" class="dk-x" id="exClose" data-xa="close" aria-label="실험 닫기">×</button>
     </header>
     <div class="qr-body" id="exBody"></div>
   </article>

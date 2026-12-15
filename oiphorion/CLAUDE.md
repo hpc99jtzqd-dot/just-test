@@ -132,6 +132,8 @@ claude.ai 대화(2026-10-22)에서 만들었고, 이 파일은 그 대화를 압
 build.py          src/ 조각 + cpp/study_os.cpp → dist/artifact.html, dist/index.html
                   (C++ 앵커 줄을 지우고 ANCHORS 범위 계산, LEAVE_AT 값을 JS로 주입, 앵커 점검)
 src/head.html     <title>, 폰트, 토큰(:root), 머리말·안내판·말풍선 CSS (자리표시자 3개)
+src/font-sans.css (자동 생성) 본문 글꼴 Pretendard 추린 것('Oi Sans', data: URI). tools/subset-sans-font.py가 만든다
+src/atlas.css/.js  화면의 겉모습 층(맨 마지막 CSS, DESIGN.md 「점·선·면」)과 풍경만 보기, WebGL이 없을 때의 그림
 src/nodes.css     노드 라벨, 링, 오솔길 점선, 표지판 글씨, 난쟁이, 요일 버튼
 src/scroll.css    회색 두루마리(종이·막대·코드 줄·하이라이트)
 src/motion.css    prefers-reduced-motion
@@ -154,6 +156,7 @@ src/experiment.js  (v3) 2주 A/B 실험: 준비 · 여덟 회차 · 기록 · �
 src/desk.js/.css  (v3) 책상: 블록 쪼개기(조각)·지금 조각 시계·주차장·맨 위 '지금' 띠·오늘 기록 재촉. map.js보다 먼저 이어 붙는다
 cpp/study_os.cpp  공부 운영체제 C++17 (앵커 주석 29쌍 포함 430줄, 페이지에는 앵커를 지운 372줄이 들어간다)
 tools/shot.js     Playwright + SwiftShader 렌더 스크린샷 (--at=, --fixture=lose2|lose3|keep, --view=week)
+tools/subset-sans-font.py, subset-hand-font.py   페이지에 넣는 글꼴(Pretendard, 을지로체)을 쓰는 글자만 추린다
 tools/fake-claude.js, journey-e2e.cjs, journey.test.cjs, map-terrain.test.cjs   (v2) 가짜 db와 시험
 shots/            v2-*.png 최종 캡처 5장과 v2-validation.md
 refs/             민이 준 레퍼런스 사진(ref5~7: 들꽃 풀길, 침엽수 흙길, 햇살 숲길), 화면 캡처
@@ -167,6 +170,7 @@ refs/             민이 준 레퍼런스 사진(ref5~7: 들꽃 풀길, 침엽�
 
 ```bash
 python3 build.py                                # dist/ 생성, 앵커 점검
+PYTHONPATH=<brotli 폴더> python3 tools/subset-sans-font.py   # 본문 글꼴(Pretendard) 다시 추리기
 node tools/shot.js 1280 800 out.png             # 데스크톱 렌더 확인 (playwright 필요)
 node tools/shot.js 400 820 phone.png 11:00      # 휴대폰 + '일어난 시각' 넣기
 g++ -std=c++17 -O2 -Wall -Wextra -o study_os cpp/study_os.cpp
@@ -315,15 +319,16 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
    - 재질 id: 노드 10~19, 난쟁이 20~27. `shadeObj`는 난쟁이(≥19.5)를 노드(≥10)보다 **먼저** 검사해야 한다.
    - 물체 레이마칭 적중 기준은 난쟁이만 `.0004*t`(다른 물체 `.0015*t`)로 촘촘하다. 얇은 테두리가 뭉개지지 않게 하려는 것.
    - 난쟁이 위치가 바뀌면 다른 물체 가장자리 픽셀이 몇 개씩 달라질 수 있다(거리 보폭이 바뀌어서). 눈에 안 띄는 수준이라 그대로 둔다.
-12. **글꼴(민 지정, 2026-11-11).** 자주 읽는 글(`--f-body`)은 Pretendard, 제목·소제목·큰 글씨·단추(`--f-game`, `--f-display`)는 서울알림체.
-   - 둘 다 Google Fonts에 없어서 내려받게 할 수 없다. **민의 컴퓨터에 설치된 글꼴**을 이름으로 부른다. 없는 기기(폰)는 예전 글꼴(Gowun Dodum · Jua)로 보인다.
-   - 서울알림체의 설치 이름을 확인하지 못해(seoul.go.kr이 이 세션에서 막힘) `@font-face "Oi Alrim"`에 `local()` 후보를 굵기별로 여럿 적었다. 민의 화면에서 제목이 안 바뀌면 설치된 이름을 받아 한 줄 더하면 된다.
-   - 큰 제목 일곱 곳만 Bold(700)이고 `font-synthesis-weight:none`으로 Jua를 억지로 굵게 만들지 않는다. 나머지는 Medium.
-   - 두루마리의 손글씨(`--f-hand`: 이야기 한 줄 · 계획표)는 **배달의민족 을지로체**(민 지정). 이것은 npm `@kfonts/bm-euljiro`(OFL)에서 받아, 쓰는 글자만 추려 `src/font-hand.css`에 data: URI로 넣었다(약 100KB). 그래서 설치하지 않은 폰에서도 보인다.
-     - `python3 tools/subset-hand-font.py`가 만든다(fonttools · brotli 필요). data.js · school.js · routines.js의 글을 고쳐 새 글자가 생기면 `build.py`가 "손글씨 글꼴에 없는 글자"를 알려 준다. 그때 다시 돌린다.
-     - 아티팩트 CSP: Google Fonts 밖의 글꼴은 이렇게 페이지 안에 넣어야만 보인다. Pretendard · 서울알림체도 같은 방법으로 넣을 수 있다(서울알림체는 받을 곳이 이 세션에서 막혀 있다).
-   - 시각·코드(`--f-code`)는 그대로다.
-5. **아티팩트 CSP.** 외부 스크립트는 cdnjs / jsdelivr / unpkg만 허용된다. 폰트는 Google Fonts만 된다(Jua, Song Myung, Gowun Dodum, Nanum Gothic Coding, Nanum Pen Script). 지금은 외부 스크립트가 없다.
+12. **글꼴(민 지정, 2026-12-15: "글자는 Pretendard, 손글씨 있는 곳은 지금 글꼴 유지").** 모든 글(제목·본문·단추·시각)은 Pretendard 하나다. `--f-sans`이고, `--f-body`·`--f-game`·`--f-display`는 모두 이것을 가리킨다.
+   - Pretendard는 Google Fonts에 없어 아티팩트가 내려받지 못한다. 그래서 `tools/subset-sans-font.py`가 npm `pretendard`(OFL)의 가변 글꼴에서 KS X 1001 한글 2,350자 + 페이지에 나오는 글자 + 영문·숫자·부호만 추려 `src/font-sans.css`에 data: URI로 넣는다(woff2 약 435KB, 굵기 축 그대로). 모든 기기에서 같은 글꼴로 보인다. 페이지는 약 1.1MB가 된다.
+     - 예약 이름 조항(RFN) 때문에 추린 글꼴 이름은 `"Oi Sans"`다. 2,350자 밖의 글자는 시스템 글꼴로 보인다.
+     - 원본 글을 고쳐 새 글자가 생기면 `build.py`가 "본문 글꼴에 없는 글자"를 알려 준다. 그때 다시 돌린다(fonttools · brotli 필요. 이 VM은 PEP 668로 pip 설치가 막혀 있어 `pip install --target <폴더> brotli` 후 `PYTHONPATH=<폴더>`로 돌렸다).
+   - 예전 서울알림체(`Oi Alrim`, local() 이름 후보)와 Google Fonts의 Jua · Song Myung · Gowun Dodum · Nanum Pen Script는 뺐다.
+   - 두루마리의 손글씨(`--f-hand`: 이야기 한 줄 · 계획표)는 그대로 **배달의민족 을지로체**(민 지정). 이것은 npm `@kfonts/bm-euljiro`(OFL)에서 받아, 쓰는 글자만 추려 `src/font-hand.css`에 data: URI로 넣었다(약 100KB).
+     - `python3 tools/subset-hand-font.py`가 만든다. data.js · school.js · routines.js의 글을 고쳐 새 글자가 생기면 `build.py`가 "손글씨 글꼴에 없는 글자"를 알려 준다. 그때 다시 돌린다.
+   - 두루마리의 코드(`--f-code`)만 고정폭 Nanum Gothic Coding(Google Fonts)이다. 줄 맞춤 때문이다.
+   - Pretendard에 없는 기호(▸ ✕ 같은 것)는 다른 글꼴로 보인다. 닫기 단추는 Pretendard에 있는 ×를 쓴다.
+5. **아티팩트 CSP.** 외부 스크립트는 cdnjs / jsdelivr / unpkg만 허용된다. 원격 폰트는 Google Fonts만 된다(지금 쓰는 것은 Nanum Gothic Coding 하나). 나머지 글꼴은 data: URI로 페이지 안에 넣는다(함정 12). 지금은 외부 스크립트가 없다.
 6. **노드 버튼 크기.** 버튼에 실제 크기가 있어야 한다. 0×0 버튼은 클릭 테스트에 실패했다.
 9. **셰이더 안의 `조건 ? 함수A() : 함수B()`는 둘 다 계산될 수 있다 (2026-10-24 벤치).**
    - 나무 반복문에서 `i<CONIF ? coniferT : leafyT`로 고르던 것을 침엽수 반복·활엽수 반복 둘로 나누자 풍경 전체 그리기가 5.3초 → 4.2초가 됐다(SwiftShader). 함수 안의 이른 return으로 세부를 건너뛰게 해도 빨라지지 않았다(오히려 느려짐).
@@ -367,6 +372,12 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
   - `ui-ux-pro-max` 기준(대비 4.5:1, 터치 24px·간격 8px): 흰 글자 버튼·칩은 `--aqua-btn`/`--leaf-btn`으로 깊게, `--ink-soft` #31475f, 데스크톱 머리말 뒤 옅은 남색 그늘. 밝은 에어로 느낌이 줄었다고 느끼면 버튼을 다시 밝게 하고 글자를 진한 남색으로 바꾸는 쪽이 대안이다.
 
 - **DESIGN.md 도입(11/16):** awesome-design-md(브랜드별 DESIGN.md 모음)와 Google DESIGN.md 규격을 참고해 규칙을 한 파일로 모았다. 재질 셋(하늘 유리판 · 책상 종이 · 두루마리), 채운 색 둘(물빛=행동, 잎빛=시작·완료), 글자 크기 아홉 단계(사이값 13.5/14.5 금지), 모서리 여섯 단계. 단추 글씨는 Pretendard 600(서울알림체는 이름에만). 안내판에서 채운 단추는 '두루마리 펼치기' 하나만 남기고 '블록 쪼개기'는 흰 알약으로, 기록 재촉 단추는 주황 광택 대신 흰 알약+주의 글자로 바꿨다. 흐린 글 #6b7c90(4.3:1)은 #566679로 올렸고, 초점 고리는 흰 바탕과 대비가 모자란 밝은 물빛 대신 진한 물빛(#0b6d9c)이다.
+
+- **점·선·면(2026-12-15, 민: "UI가 너무 AI 같다. 조금 더 추상적인 미학으로. 글자는 Pretendard, 손글씨는 유지").** 아스트라의 「산행 수첩」(선 아이콘, 판 머리 풍경 엽서, 알약 단추, 청록·잎빛 두 강조색, 푸른 그림자)을 걷어 냈다. 칸딘스키의 『점·선·면』처럼 형태를 셋으로 줄였다.
+  - 점 = '지금'(해 색 #e0502c, 글자색으로는 안 씀). 선 = 구조와 길(1px 선, 탭 밑 2px, 진행 막대, 표지 끌선, 1·2·3선 길 색). 면 = 판과 행동(종이색 직각 판, 먹색 #1d2422 채운 단추와 '지금' 판). 둥근 것은 점뿐, 그림자·광택·그라데이션 없음.
+  - 하루 띠: 아이콘 대신 점. 점의 높이는 그 장소 시각의 해 높이(`sunAlt()`: 06:00·21:00 지평선, 13:30 최고, 밤은 지평선 아래, 일요일은 정상이라 맨 위)라서 띠 전체가 하루의 해 길이 된다.
+  - 로고는 그림 없이 "Euphorıon". 점 없는 ı 위로 해 점이 튀어 올라 있다(트램펄린 점프). 요일은 고른 날 먹색 정사각, 오늘은 해 점.
+  - 판의 자리·크기(68px 막대, 양쪽 판, 96/110px 띠, 지도 표지 34px)는 지도 구도와 표지 배치 계산이 기대는 값이라 그대로 뒀다. 그래서 바뀐 것은 겉모습뿐이다.
 
 ## 아직 열린 것
 

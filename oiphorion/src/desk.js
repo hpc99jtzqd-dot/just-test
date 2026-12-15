@@ -99,7 +99,7 @@ const DESK=(()=>{
     el.hidden=false; el.dataset.id=id;
     el.innerHTML=a>=0
       ?'<span class="ns-cap">지금 조각</span><span class="ns-what">'+esc(nameOf(L.p[a]))+'</span><span class="ns-left">'+Math.ceil((L.rows[a].t1*60-n)/60)+'분 남음</span><button type="button">책상 펴기</button>'
-      :'<span class="ns-cap">지금 칸</span><span class="ns-what">'+esc(b.name)+'</span><span class="ns-left">끝까지 '+dur(Math.max(1,Math.ceil((w[1]*60-n)/60)))+'</span><button type="button">'+(L.p.length?"책상 펴기":"✂ 쪼개기")+'</button>';
+      :'<span class="ns-cap">지금 칸</span><span class="ns-what">'+esc(b.name)+'</span><span class="ns-left">끝까지 '+dur(Math.max(1,Math.ceil((w[1]*60-n)/60)))+'</span><button type="button">'+(L.p.length?"책상 펴기":"쪼개기")+'</button>';
   }
   $("nowStrip").addEventListener("click",e=>{ if(e.target.closest("button")) openDesk($("nowStrip").dataset.id); });
   function sync(){
@@ -122,7 +122,7 @@ const DESK=(()=>{
     }
     const bits=[]; if(n) bits.push("조각 "+work.filter(x=>x.d).length+"/"+work.length+(n>3?" · 전체 "+n+"개":"")); if(park) bits.push("주차장 "+park);
     const jn=toJudge().length; if(jn&&isToday()) bits.unshift("어제 조각 판정 "+jn+"개");
-    h+='<div class="dk-mini-foot"><button type="button" class="dk-open">'+(n?"책상 펴기 · 집중":"✂ 블록 쪼개기")+'</button><span>'+(bits.join(" · ")||"이 칸을 내 단위로 나눠 적는다")+'</span></div>';
+    h+='<div class="dk-mini-foot"><button type="button" class="dk-open">'+(n?"책상 펴기 · 집중":"블록 쪼개기")+'</button><span>'+(bits.join(" · ")||"이 칸을 내 단위로 나눠 적는다")+'</span></div>';
     sec.innerHTML=h;
   }
   $("iDesk").addEventListener("click",e=>{ if(e.target.closest(".dk-open")) openDesk(sel); });

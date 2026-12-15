@@ -38,7 +38,7 @@ leave = [int(x) for x in lm.group(1).split(",")] if lm else []
 if len(leave) != 4: errs.append("LEAVE_AT에서 월~목 출발 시각 4개를 읽지 못함")
 
 head = (read("head.html")
-        .replace("/*@NODES_CSS@*/", read("font-hand.css") + "\n" + read("nodes.css") + "\n" + read("week.css") + "\n" + read("desk.css") + "\n" + read("quarry.css"))
+        .replace("/*@NODES_CSS@*/", read("font-sans.css") + "\n" + read("font-hand.css") + "\n" + read("nodes.css") + "\n" + read("week.css") + "\n" + read("desk.css") + "\n" + read("quarry.css"))
         .replace("/*@SCROLL_CSS@*/", read("scroll.css"))
         .replace("/*@ATLAS_CSS@*/", read("atlas.css"))
         .replace("/*@MOTION_CSS@*/", read("motion.css")))
@@ -64,6 +64,12 @@ hand = re.search(r"/\*@chars (.*?) @\*/", read("font-hand.css"), re.S)
 hand_text = read("data.js") + read("school.js") + read("routines.js")
 missing = sorted({c for c in hand_text if "가" <= c <= "힣"} - set(hand.group(1) if hand else ""))
 if missing: print("참고: 손글씨 글꼴에 없는 글자", "".join(missing), "→ python3 tools/subset-hand-font.py")
+# 본문 글꼴(Pretendard → Oi Sans)도 KS X 1001 한글 2,350자 + 페이지 글자만 넣었다. 새 글자가 생겼으면 알려 준다
+sans = re.search(r"/\*@chars (.*?) @\*/", read("font-sans.css"), re.S)
+ks = {bytes([a, b]).decode("euc-kr") for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)}
+sans_text = "".join(p.read_text(encoding="utf-8") for p in sorted(S.iterdir()) if p.suffix in (".html", ".js", ".css", ".svg") and not p.name.startswith("font-"))
+missing = sorted({c for c in sans_text if ord(c) > 0x7E} - ks - set(sans.group(1) if sans else ""))
+if missing: print("참고: 본문 글꼴에 없는 글자", "".join(missing), "→ python3 tools/subset-sans-font.py")
 unused = sorted(anchors.keys() - used)
 if unused: print("참고: 아무 블록도 부르지 않는 앵커", unused)
 

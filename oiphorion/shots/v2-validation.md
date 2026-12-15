@@ -88,3 +88,16 @@
 별도로 캡처 도구의 페이지 내부 `__firstRenderMs`는 같은 하루 데스크톱 5회에서 4.901 / 4.871 / 5.723 / 5.413 / 5.414초(중앙값 5.413, 최대 5.723)였다. 이 값은 위의 엄격한 페이지 진입~GPU 읽기 완료 측정과 다르므로 목표 달성 근거로 대신 쓰지 않는다. 3선 최종 캡처의 내부 표시값은 6.021초였다.
 
 중간 캡처·실행 로그·측정 원본: 저장소 밖 `scratchpad/v2/work/verification.json`, `scene-performance.json`, `measure-scenes.cjs`. 동시 브라우저 실행에서 발생했던 DB/클릭 시간 초과는 병렬 작업을 종료한 뒤 단독 전체 검증으로 다시 확인했다. SVG 빈 경로 오류는 소스를 수정한 뒤 E20 통과를 확인했다.
+
+---
+
+## 2026-12-15 점·선·면 라운드 (화면의 겉모습만)
+
+민: "UI가 너무 AI 같다. 조금 더 추상적인 미학으로. 글자는 Pretendard, 손글씨 있는 곳은 지금 글꼴 유지." 지도(풍경·소년)는 손대지 않았다. 규칙은 `DESIGN.md`, 내력은 CLAUDE.md 「디자인 결정 내력」.
+
+- 캡처 5장을 위와 같은 조건으로 다시 찍었다.
+- `python3 build.py` 성공(글꼴 경고 없음). `npx -y @google/design.md lint DESIGN.md`: 오류 0 · 경고 0.
+- `node --test tools/journey.test.cjs tools/map-terrain.test.cjs`: **23/23 통과**.
+- `node tools/journey-e2e.cjs`: **35/35 통과**(라운드 끝 전체 실행). 그 뒤 한 주 기록의 모자·트램펄린 표시를 바꾸고 E8 · E9 · E20을 다시 돌려 통과.
+- 페이지 크기: 565KB → 1.15MB(Pretendard 추린 글꼴 약 580KB를 data: URI로 넣었다).
+- 첫 렌더(`v2-day-desktop` 조건, 같은 VM, 두 번씩): 예전 판 3.41~3.55초, 새 판 3.49~3.54초. 글꼴을 넣고도 늘지 않았다.

@@ -12,7 +12,7 @@ const ROUTE_SCHOOL = {1:["큰길","여유 아침"],2:["샛길","빠듯한 아침
 const routeOf = l=>((typeof PLAN!=="undefined"&&PLAN.leave)?ROUTE_SCHOOL:ROUTE)[l];
 /* 수업 날: 집을 나서기까지 1시간 넘게 남으면 여유, 남아 있으면 빠듯, 지났으면 늦음 */
 function computeLine(W,woke){ if(PLAN.leave){ const m=PLAN.leave-woke; return m>60?1:m>0?2:3; } return decideLine(woke,W); }
-const signSVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v16H9z" fill="currentColor"/><path d="M3 4h11l3 2.5L14 9H3z" fill="currentColor" opacity=".9"/><path d="M17 10H6l-3 2.5L6 15h11z" fill="currentColor" opacity=".7"/></svg>';
+const signSVG = '<i class="ln" aria-hidden="true"></i>';  // 길 색의 짧은 선(DESIGN.md 점·선·면)
 const SHORT = {dawn:"출발",morning:"오전",lunch:"점심 뒤",afternoon:"오후",evening:"저녁",minimum:"최소 기준선",hobby:"취미",closing:"마감",camp:"야영",sunday:"일요일"};
 const MAIN = ["dawn","morning","lunch","afternoon","evening","hobby","closing","camp","sunday"];
 const NODE_ORDER = ["dawn","morning","lunch","afternoon","evening","hobby","closing","camp","sunday","minimum"];
@@ -22,7 +22,7 @@ let dayIdx=todayDow(), PLAN=BLOCKS;
 /* 이번 주에서 요일 d의 날짜. 그 날짜에 시험 계획(EXAM_DAYS)이 있으면 그것을 쓴다 */
 const dateOfDow=d=>{ const t=JOURNEY.todayKey(), date=new Date(t+"T00:00:00Z"); date.setUTCDate(date.getUTCDate()+(d+6)%7-(date.getUTCDay()+6)%7); return date.toISOString().slice(0,10); };
 const planOf=d=>EXAM_DAYS[dateOfDow(d)]||PLANS[d]||PLANS.free;
-function setDay(d){ dayIdx=d; PLAN=planOf(d); ALL=[...PLAN,...WEEKLY]; document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===d))); }
+function setDay(d){ dayIdx=d; PLAN=planOf(d); ALL=[...PLAN,...WEEKLY]; const today=todayDow(); document.querySelectorAll('#days button').forEach(b=>{ b.setAttribute('aria-pressed',String(+b.dataset.d===d)); b.toggleAttribute('data-today',+b.dataset.d===today); }); }
 function blockTime(b){ if(!b.when) return b.whenLabel; const [s,e]=b.when(state.W); if(b.id==="morning"&&s>=e) return "오전 없음"; return hhmm(s)+" – "+hhmm(e); }
 function isOff(b){ if(b.id==="morning"&&!b.fixed){ const [s,e]=b.when(state.W); if(s>=e) return true; } return !!(b.lines&&!b.lines.includes(state.line)); }
 function nowId(){ const d=new Date(Date.now()+9*36e5), n0=d.getUTCHours()*60+d.getUTCMinutes();
@@ -1207,6 +1207,8 @@ function boyCamera(w,h){
 const nodesEl=document.getElementById("nodes"), dw=document.getElementById("dwarf"), svg=document.getElementById("trail");
 let at="dawn", sel="dawn", walking=null;
 const P3=(x,z,dy)=>[x,groundY(x,z)+(dy||0),z];
+/* 하루 띠의 점 높이: 06:00·21:00은 지평선(0), 13:30이 가장 높고(1), 밤은 지평선 아래(-.5까지). 일요일(주 1회)은 정상이라 맨 위 */
+function sunAlt(b){ if(!b.when) return 1; let m=b.when(state.W)[0]; if(m<240) m+=1440; return Math.max(-.5,Math.sin(Math.PI*(m-360)/900)); }
 function buildOverlay(){
   svg.setAttribute("viewBox","0 0 "+VW.W+" "+VW.H);
   if(gl)document.getElementById("valley")?.remove();
@@ -1225,9 +1227,9 @@ function buildOverlay(){
   if(sceneMode==="week")delete nodesEl.dataset.shown;
   nodesEl.classList.toggle("day-places",sceneMode==="day");
   nodesEl.innerHTML=sceneMode==="week"?"":NODE_ORDER.map(id=>{
-    const b=byId(id), time=b.when?blockTime(b).split(" – ")[0]:"주 1회";
-    return '<button class="node" type="button" data-id="'+id+'" aria-label="'+b.name+', '+blockTime(b)+'">'+
-      atlasIcon(id)+'<span class="tag"><strong>'+SHORT[id]+'</strong><span class="stop-meta">'+(b.short||time)+'</span><em>'+time+'</em></span></button>';
+    const b=byId(id), time=b.when?blockTime(b).split(" – ")[0]:"주 1회", alt=sunAlt(b);
+    return '<button class="node" type="button" data-id="'+id+'" aria-label="'+b.name+', '+blockTime(b)+'" style="--alt:'+alt.toFixed(2)+'">'+
+      '<i class="pt" aria-hidden="true"></i><span class="tag"><strong>'+SHORT[id]+'</strong><span class="stop-meta">'+(b.short||time)+'</span><em>'+time+'</em></span></button>';
   }).join("");
   if(active)nodesEl.querySelector('[data-id="'+active+'"]')?.focus({preventScroll:true});
   const markers=[],used=[];

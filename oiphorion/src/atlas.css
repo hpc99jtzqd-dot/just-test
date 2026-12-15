@@ -1,100 +1,127 @@
-/* 산행 수첩. 정적인 판과 그림만 합성하고 지도 위에서 필터를 돌리지 않는다. */
-body{background:var(--c-sheet);word-break:keep-all}
-button,input{font-family:inherit}
+/* 점·선·면(DESIGN.md, 2026-12-15). 그림은 3D 들판 하나뿐이고, 그 위의 판은 직각 면 · 1px 선 · 해 점으로만 그린다.
+   아이콘·삽화·알약·그림자·유리 흐림을 쓰지 않는다. 판의 자리와 크기는 지도 구도(표지 배치·하얀 문 자리)가 기대는 값이라 예전 그대로다. */
+body{background:var(--c-sheet);word-break:keep-all;font-family:var(--f-sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
 button:focus-visible,summary:focus-visible{outline:var(--focus);outline-offset:2px}
 .head,.glass,.day-places,.wk-3d .wk-records{
-  color:var(--ink);background:rgba(255,253,244,.96);box-shadow:var(--atlas-shadow);
-  border-radius:var(--r-lg);border:1px solid var(--c-line);font-variant-numeric:tabular-nums
+  color:var(--ink);background:rgba(247,245,239,.96);box-shadow:none;
+  border-radius:0;border:1px solid var(--c-line);font-variant-numeric:tabular-nums
 }
 .head{position:absolute;z-index:8;top:0;left:0;right:0;height:var(--bar);display:flex;align-items:center;
-  padding:0 var(--gutter);gap:var(--s-xl);background:var(--atlas);border:0;border-radius:0;box-shadow:0 2px 12px #102f3917}
-h1{display:flex;align-items:center;gap:10px;margin:0;font:700 32px/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
-.crest{width:46px;height:44px}
-.head button,.wk-pending,.go-in,.node,#dayMarkers button{border:0;cursor:pointer;font:600 var(--fs-sm)/1.3 var(--f-body);color:var(--ink);padding:0;background:transparent}
+  padding:0 var(--gutter);gap:var(--s-xl);background:var(--c-glass);border:0;border-bottom:1px solid var(--c-line)}
+/* 로고: 'ı' 위의 점이 해처럼 튀어 올라 있다(트램펄린 소년의 점프) */
+h1{display:flex;align-items:center;margin:0;font:650 var(--fs-display)/1 var(--f-sans);letter-spacing:-.02em;color:var(--ink)}
+h1 .leap{position:relative;display:inline-block}
+h1 .leap::after{content:"";position:absolute;left:50%;top:-.2em;width:.21em;height:.21em;margin-left:-.105em;border-radius:var(--r-point);background:var(--c-sun)}
+.head button,.wk-pending,.go-in,.node,#dayMarkers button{border:0;cursor:pointer;font:600 var(--fs-sm)/1.3 var(--f-sans);color:var(--ink);padding:0;background:transparent;border-radius:0}
 .head button,.wk-toggle,.days,.go-in,.route,.route-line,.wk-pending{display:flex;align-items:center;justify-content:center}
-.head button,.wk-pending,.go-in{min-height:var(--btn-h);border-radius:var(--r-full)}
-.head button svg,.node svg,.go-in svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
-.wk-toggle{background:#e9ede2;padding:var(--s-xs);border-radius:var(--r-full);margin:auto}
-.wk-toggle button{padding:0 var(--s-lg);min-height:36px;white-space:pre}
-.wk-toggle button svg{margin-right:var(--s-sm)}
+.head button,.wk-pending,.go-in{min-height:var(--btn-h)}
+/* 하루/한 주: 글자 탭. 고른 쪽 밑에 2px 먹 선 */
+.wk-toggle{gap:var(--s-xl);margin:auto}
+/* 밑줄은 따로 그린 선(::after). 안쪽 그림자로 그리면 반 픽셀 자리에서 옆으로 번진다 */
+.wk-toggle button{position:relative;padding:0 2px;white-space:pre;color:var(--ink-soft);font-weight:500}
+.wk-toggle button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px}
+.wk-toggle button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.wk-toggle button[aria-pressed=true]::after{background:var(--ink)}
 .wk-toggle button span{white-space:pre}
-.days{gap:var(--s-xs)}
-.days button{width:36px;min-height:36px;font:600 var(--fs-sm) var(--f-body);color:var(--ink-soft)}
-.days .sep{height:18px;width:1px;background:var(--c-line);margin-inline:var(--s-xs)}
-.head button[aria-pressed=true],.go-in{background:var(--c-primary);color:white}
-#vista{width:var(--btn-h);flex:none;border:1px solid var(--c-line-strong)}
-#vista[aria-pressed=true]{position:absolute;top:12px;right:var(--gutter);border-color:var(--atlas);box-shadow:var(--atlas-shadow)}
+/* 요일: 고른 날은 먹색 정사각 면, 오늘은 해 점 */
+.days{gap:2px}
+.days button{position:relative;width:34px;min-height:34px;font:600 var(--fs-sm) var(--f-sans);color:var(--ink-soft)}
+.days button[aria-pressed=true]{background:var(--c-primary);color:var(--c-on-primary)}
+.days button[data-today]::after{content:"";position:absolute;top:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:var(--r-point);background:var(--c-sun)}
+.days .sep{height:16px;width:1px;background:var(--c-line-strong);margin-inline:var(--s-sm)}
+/* 풍경만 보기: 정사각 테 안의 작은 정사각(면) */
+#vista{position:relative;width:var(--btn-h);flex:none;border:1px solid var(--c-line-strong);color:var(--ink)}
+#vista::before{content:"";position:absolute;inset:13px;border:1.5px solid currentColor}
+#vista[aria-pressed=true]{position:absolute;top:12px;right:var(--gutter);background:var(--c-glass)}
+#vista[aria-pressed=true]::before{inset:15px;background:currentColor}
 .vista .head{height:0;border:0}
 .vista .head>*:not(#vista),.vista .glass,.vista .day-places,.vista #dayMarkers,.vista .wk-3d .wk-records,.vista .wk-3d .wk-title,.vista .wk-3d .wk-map-label,.vista .wk-3d .leader,.vista .foot{display:none}
 .vista .stage{margin:0!important}
-#vista[aria-pressed=true] path:first-child,#vista[aria-pressed=false] path:last-child{display:none}
 .vista #wkPending,.vista .wk-records,.vista [data-week-section]{display:none}
-/* 왼쪽 장소 안내 */
-.glass,.wk-3d .wk-records{padding:var(--s-lg);display:flex;flex-direction:column;gap:10px}
-.info{--zenith:#77bfcd;--haze:#ffedba;padding:0 20px 14px;gap:10px}
-.info:is([data-place=evening],[data-place=dawn]){--zenith:#d49378;--haze:#ffe1a0}
-.info:is([data-place=hobby],[data-place=camp],[data-place=closing]){--zenith:#28465a;--haze:#758a9f}
-.postcard{margin:0 -20px 4px;border-radius:var(--r-lg) var(--r-lg) 0 0;overflow:hidden;flex:none}
-.postcard svg{display:block;width:100%;height:clamp(64px,10vh,110px)}
-.i-top{gap:var(--s-sm);font-weight:600}
-.i-top span:first-child{color:var(--c-primary);border-right:1px solid var(--c-line-strong);padding-right:var(--s-sm)}
-.i-top .chip{margin-left:auto;text-shadow:none}
-.i-name{font:700 var(--fs-title-md)/1.25 var(--f-game);margin:0;letter-spacing:-.04em}
+/* 왼쪽: 고른 장소. 머리에 그림을 두지 않고 글자의 크기로만 위계를 만든다 */
+.glass,.wk-3d .wk-records{padding:var(--s-lg) 18px;display:flex;flex-direction:column;gap:10px}
+.info{padding:18px 20px 14px;gap:10px}
+.i-top{gap:var(--s-sm);font-weight:500;color:var(--ink-soft)}
+.i-top span:first-child{color:var(--ink);font-weight:600;border-right:1px solid var(--c-line-strong);padding-right:var(--s-sm)}
+.i-top .chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;text-shadow:none}
+.i-top .chip::before{content:"";width:9px;height:9px;border-radius:var(--r-point);background:var(--c-sun)}
+.i-top .chip.off{color:var(--ink-soft);border:0}
+.i-top .chip.off::before{width:8px;height:8px;background:none;border:1px dashed var(--ink-soft)}
+.i-name{font:600 var(--fs-title-lg)/1.2 var(--f-sans);margin:0;letter-spacing:-.03em}
 .i-todo{gap:var(--s-xs);color:var(--ink-soft)}
-.i-todo li{font-size:var(--fs-sm)}
-.i-todo li::before{content:"";position:absolute;top:.55em;left:2px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.i-todo li{font-size:var(--fs-sm);padding-left:14px}
+.i-todo li::before{content:"";position:absolute;top:.62em;left:1px;width:5px;height:5px;background:var(--ink-soft)}
+.i-todo li.extra{color:var(--ink)}
 .i-steps{border-top:1px solid var(--c-line);padding-top:6px}
-.i-steps summary{font-size:var(--fs-label)}
+.i-steps summary{font-size:var(--fs-label);color:var(--ink)}
+.i-steps li::marker{color:var(--ink-soft)}
+.i-steps input,.dk-mini input,.dk-park-list input,.dk-chime input{accent-color:var(--ink)}
 .dk-mini-foot span{font-size:var(--fs-cap);color:var(--c-ink-mute)}
-.dk-mini-foot .dk-open,.cut-strip button,.wk-cut button,.wake-nudge button{font-weight:600;color:var(--c-primary);background:var(--c-selected);border:0;border-radius:var(--r-sm);padding:0 10px}
-.go-in{gap:var(--s-sm);border-radius:var(--r-md);width:100%;min-height:44px}
+.dk-open,.dk-mini-foot .dk-open,.cut-strip button,.wk-cut button,.wake-nudge button{font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--c-line-strong);border-radius:0;padding:0 12px;min-height:var(--btn-h-sm);box-shadow:none}
+.go-in{gap:var(--s-sm);width:100%;min-height:44px;background:var(--c-primary);color:var(--c-on-primary)}
 .guide{font-size:var(--fs-cap);color:var(--ink-soft)}
 .guide summary,.foot summary{cursor:pointer;text-align:center}
 .i-hint{margin-top:var(--s-sm);line-height:1.6}
-/* 오른쪽 시각과 기록 */
+/* 오른쪽: 지금(먹색 면)과 기상 기록 */
 .signpost{gap:0;padding:0}
 .signpost>*{margin:0 16px}
-.signpost .now-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:-1px;
-  background:var(--c-focus-bg);padding:16px 18px;border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:none}
-.now-strip .ns-what{grid-area:2/1;font-weight:700;font-size:var(--fs-title-sm)}
+.signpost .now-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:-1px -1px 0;
+  background:var(--c-focus-bg);padding:14px 16px 16px;border-radius:0;box-shadow:none}
+.now-strip .ns-cap{display:flex;align-items:center;gap:6px;letter-spacing:0;font-weight:500}
+.now-strip .ns-cap::before{content:"";width:7px;height:7px;border-radius:var(--r-point);background:var(--c-sun)}
+.now-strip .ns-what{grid-area:2/1;font-weight:600;font-size:var(--fs-title-sm);font-family:var(--f-sans);letter-spacing:-.015em}
 .now-strip .ns-left{justify-self:end;font-size:var(--fs-cap)}
-.now-strip button{border-radius:var(--r-sm);background:#ffffff21;color:white;border:1px solid #ffffff44;padding:0 10px}
+.now-strip button{border-radius:0;background:transparent;color:var(--c-on-primary);border:1px solid rgba(247,245,239,.4);padding:0 10px}
 .wake-panel{padding:var(--s-lg) 0;display:grid;gap:var(--s-md)}
 .route-line{justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:var(--fs-sm)}
-.route{font:600 var(--fs-cap)/1.5 var(--f-body);color:var(--c-primary);gap:4px}
-.route svg{width:15px;height:15px}
+.route-line b{font-weight:600}
+.route{font:500 var(--fs-cap)/1.5 var(--f-sans);color:var(--ink-soft);gap:6px}
+.route .ln{display:inline-block;width:16px;border-top:3px solid var(--line1)}
+.route[data-line="2"] .ln{border-top-color:var(--line2)}
+.route[data-line="3"] .ln{border-top-style:dotted;border-top-color:var(--line3)}
 .route[data-line="3"]{color:var(--c-warn)}
-.wake-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.field{display:grid;grid-template-columns:minmax(0,1fr);color:var(--ink-soft);gap:4px;font-size:var(--fs-cap)}
-.field input{width:100%;font:500 var(--fs-lg)/1.3 var(--f-body);font-variant-numeric:tabular-nums;padding:4px;min-height:38px;border-radius:var(--r-sm);border:1px solid var(--c-line)}
-.field input:disabled{color:var(--c-ink-mute);background:var(--c-sheet);opacity:1}
-.wake-nudge{background:var(--c-warn-tint);border:none;padding:10px;font-size:var(--fs-cap);gap:8px 4px}
-.wake-nudge button{font-size:var(--fs-cap);flex:auto;color:var(--c-warn);background:white;padding:0 5px}
-.cut-strip{padding:12px 0;gap:6px;border-top:1px solid var(--c-line);font-size:var(--fs-cap)}
+.wake-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:grid;grid-template-columns:minmax(0,1fr);color:var(--ink-soft);gap:2px;font-size:var(--fs-cap);font-weight:500}
+.field input{width:100%;font:400 var(--fs-title-sm)/1.3 var(--f-sans);font-variant-numeric:tabular-nums;color:var(--ink);padding:4px 0;min-height:38px;
+  border:0;border-bottom:1px solid var(--c-line-strong);border-radius:0;background:transparent}
+.field input::-webkit-calendar-picker-indicator{opacity:.35}
+.field input:disabled{color:var(--c-ink-mute);background:transparent;opacity:1;border-bottom-style:dashed}
+.wake-nudge{background:var(--c-warn-tint);border:0;border-left:2px solid var(--c-warn);border-radius:0;padding:10px 12px;font-size:var(--fs-cap);gap:8px 6px}
+.wake-nudge button{font-size:var(--fs-cap);flex:auto;color:var(--c-warn);border-color:var(--c-warn-line);padding:0 8px}
+.cut-strip{padding:12px 0;gap:8px;border-top:1px solid var(--c-line);font-size:var(--fs-cap)}
 .cut-strip .cs-text{flex:1 1 9em}
-.wk-pending{margin:0 16px 14px;background:var(--c-go);color:white;text-shadow:none;border-radius:var(--r-sm);font-size:var(--fs-label)}
-/* 장소 띠 */
-.day-places{position:absolute;z-index:5;display:flex;align-items:stretch;min-height:var(--stop);padding:8px;gap:4px;
+.cs-mark{color:var(--c-stone)}
+.wk-pending{margin:0 16px 14px;background:var(--c-primary);color:var(--c-on-primary);border:0;text-shadow:none;font-size:var(--fs-label)}
+/* 하루 띠: 장소마다 점 하나. 점은 그 시각의 해 높이에 놓이고(--alt, map.js sunAlt), 밑에 1px 지평선이 지나간다 */
+.day-places{position:absolute;z-index:5;display:flex;align-items:stretch;min-height:var(--stop);padding:0;gap:0;
   overflow:auto hidden;scrollbar-width:thin;bottom:var(--gutter);left:var(--gutter);right:var(--gutter)}
-.node{position:relative;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;flex:1 0 78px;
-  font-size:var(--fs-label);border-radius:var(--r-md);line-height:1.25}
-.node svg{width:22px;height:22px;stroke-width:1.6;color:var(--c-primary)}
-.node .tag{display:flex;flex-direction:column;gap:4px;align-items:center}
+.node{position:relative;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start;flex:1 0 78px;padding:38px 4px 10px;
+  font-size:var(--fs-label);line-height:1.25;
+  background:linear-gradient(var(--c-line-strong),var(--c-line-strong)) 0 24px/100% 1px no-repeat}
+.node .pt{position:absolute;left:50%;top:24px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:var(--r-point);
+  border:1.5px solid var(--ink);background:var(--c-glass);transform:translateY(calc(var(--alt,0) * -15px))}
+.node .tag{display:flex;flex-direction:column;gap:2px;align-items:center}
+.node strong{font-weight:600}
 .node .stop-meta,.node em{font-size:var(--fs-cap);font-weight:400;font-style:normal;color:var(--ink-soft)}
 .node .stop-meta{display:none}
-.node.sel{background:var(--c-primary);color:white}
-.node.sel :is(svg,em,.stop-meta){color:white}
-.node.done::after,.node.now::before{content:"";position:absolute;top:10px;right:12%;border-radius:50%;width:7px;height:7px;background:var(--gold)}
-.node.done::after{content:"✓";top:6px;right:auto;left:8%;width:auto;background:none;color:var(--c-go)}
-.node.sel.done::after{color:white}
-.node.off:not(.sel){color:var(--c-ink-mute);border:1px dashed var(--c-line-strong)}
-.node.off svg{opacity:.65}
+.node.done .pt{background:var(--ink)}
+.node.now .pt{background:var(--c-sun);border-color:var(--c-sun)}
+.node.off:not(.sel){color:var(--c-ink-mute)}
+.node.off .pt{border-style:dashed;border-color:var(--ink-soft)}
+.node.sel{background:linear-gradient(rgba(247,245,239,.4),rgba(247,245,239,.4)) 0 24px/100% 1px no-repeat,var(--c-primary);color:var(--c-on-primary)}
+.node.sel :is(em,.stop-meta){color:var(--c-on-focus-soft)}
+.node.sel .pt{border-color:var(--c-on-primary);background:var(--c-primary)}
+.node.sel.done .pt{background:var(--c-on-primary)}
+.node.sel.now .pt{background:var(--c-sun);border-color:var(--c-sun)}
+/* 지도 위 표지: 종이색 직각 면. 아래로 1px 끌선과 점. 2·3선의 길은 왼쪽 3px 띠에 그 길 색 */
 #dayMarkers{position:absolute;inset:0;pointer-events:none;z-index:3}
-#dayMarkers button{position:absolute;transform:translate(-50%,-100%);min-height:34px;pointer-events:auto;padding:6px 14px;
-  background:var(--atlas);font-size:var(--fs-label);border-radius:var(--r-full);box-shadow:var(--atlas-shadow);white-space:nowrap}
-#dayMarkers button::after{content:"";position:absolute;width:10px;height:10px;left:calc(50% - 5px);bottom:-4px;background:inherit;transform:rotate(45deg)}
-#dayMarkers button[data-route="2"]{background:#e2f1ca}
-#dayMarkers button[data-route="3"]{background:#ffe8bd}
+#dayMarkers button{position:absolute;transform:translate(-50%,-100%);min-height:34px;pointer-events:auto;padding:6px 13px;
+  background:var(--c-glass);border:1px solid var(--ink);font-size:var(--fs-label);white-space:nowrap}
+#dayMarkers button::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;margin-left:-.5px;background:var(--ink)}
+#dayMarkers button::after{content:"";position:absolute;left:50%;top:calc(100% + 10px);width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:var(--r-point);background:var(--ink)}
+#dayMarkers button[data-route="2"]{border-left:4px solid var(--line2)}
+#dayMarkers button[data-route="3"]{border-left:4px solid var(--line3)}
 .wk-on #dayMarkers{display:none}
 .foot{padding:14px var(--gutter);font-size:var(--fs-label);color:var(--ink-soft)}
 .foot p{max-width:55em;margin:10px auto;line-height:1.8}
@@ -115,84 +142,125 @@ h1{display:flex;align-items:center;gap:10px;margin:0;font:700 32px/1 Georgia,"Ti
 }
 @media(min-width:1100px) and (min-height:760px){
  .node .stop-meta{display:block}
- .node{padding:6px 0}
  :root{--stop:110px}
 }
 @media(min-width:900px) and (max-width:1099px){
  .head{gap:12px}
  .days{gap:0}
  .days button{width:32px}
- .head .wk-toggle{left:43%}
- .wk-toggle button{padding-inline:12px}
+ .head .wk-toggle{left:43%;gap:var(--s-lg)}
 }
 @media(max-width:899px){
  .world{display:flex;flex-direction:column;gap:12px}
  .head{position:relative;height:auto;min-height:60px;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 12px}
- .head .wk-toggle{margin:0}
+ .head .wk-toggle{margin:0;gap:var(--s-lg)}
  .head .days{order:4;width:100%;border-top:1px solid var(--c-line);padding-top:6px;gap:10px}
  .days button{width:38px}
  .signpost{order:3;margin:0 12px}
  .info{margin:0 12px}
  .stage{margin-top:-12px}
- .day-places{top:100%;bottom:auto;border-radius:0;left:0;right:0;gap:2px;scrollbar-width:none;box-shadow:0 2px 10px #19364212}
+ .day-places{top:100%;bottom:auto;left:0;right:0;border-width:1px 0;scrollbar-width:none}
  .node{flex-basis:clamp(74px,21vw,90px)}
- .postcard{display:none}
  .info{padding-top:16px}
  .wk-on .signpost{order:4}
  .wk-3d .wk-days{grid-template-columns:repeat(3,1fr)}
  .wk-3d .wk-d{font-size:var(--fs-cap);padding:6px}
-
  .vista .head{min-height:0;padding:0}
  .vista .world{gap:0}
 }
 @media(max-width:599px){
- h1{font-size:24px;gap:5px}
- .crest{width:32px}
- .wk-toggle button{padding:0 10px;font-size:var(--fs-label)}
+ h1{font-size:22px}
+ .wk-toggle button{font-size:var(--fs-label)}
  .wk-toggle button span{display:none}
- .wk-toggle button svg{width:16px;margin-right:5px}
  .head{gap:4px}
  .head .days{gap:4px}
  .days button{flex:1;max-width:44px}
  #vista{width:36px;min-height:36px}
+ #vista::before{inset:11px}
 }
-@media(max-width:374px){.wk-toggle button svg{display:none}.crest{width:24px}h1{font-size:21px}.days .sep{display:none}}
+@media(max-width:374px){h1{font-size:20px}.days .sep{display:none}}
 @media(hover:hover){
- .head button:not([aria-pressed=true]):hover,.node:not(.sel):hover,.dk-open:hover,.cut-strip button:hover{background:var(--c-selected);color:var(--c-primary)}
- .go-in:hover,#dayMarkers button:hover{background:var(--c-focus-bg);color:white}
+ .wk-toggle button:not([aria-pressed=true]):hover{color:var(--ink)}
+ .wk-toggle button:not([aria-pressed=true]):hover::after{background:var(--c-line-strong)}
+ .days button:not([aria-pressed=true]):hover,#vista:hover{background:var(--c-selected);color:var(--ink)}
+ .node:not(.sel):hover{background-color:var(--c-selected)}
+ .dk-open:hover,.cut-strip button:hover,.wk-cut button:hover,.wake-nudge button:hover{background:var(--c-primary);color:var(--c-on-primary);border-color:var(--c-primary)}
+ .go-in:hover,.wk-pending:hover{background:var(--ink-soft)}
+ #dayMarkers button:hover{background:var(--c-primary);color:var(--c-on-primary)}
 }
 /* 한 주의 등정 */
-.wk-3d .wk-title{font-size:var(--fs-title-md);text-shadow:none;color:var(--ink)}
-.wk-3d .wk-title small{color:var(--ink-soft)}
+.wk-3d .wk-title{font-size:var(--fs-title-md);text-shadow:none;color:var(--ink);letter-spacing:-.025em}
+.wk-3d .wk-title small{color:var(--ink-soft);font-weight:500;letter-spacing:0}
 .wk-3d .wk-d,.wk-3d .wk-d i{color:var(--ink);background:none}
-.wk-3d .wk-d b{font-weight:700}
+.wk-3d .wk-d b{font-weight:600}
 .wk-3d .wk-future,.wk-3d .wk-future i{color:var(--c-ink-mute)}
-.wk-3d .wk-status{background:var(--c-focus-bg);color:white;border:none;font-size:var(--fs-label)}
-.wk-3d .wk-offline{font-size:var(--fs-cap);background:var(--c-warn-tint);border:0}
+.wk-status,.wk-offline,.wk-d{border-radius:0}
+.wk-3d .wk-status{background:var(--c-focus-bg);color:var(--c-on-primary);border:none;font-size:var(--fs-label)}
+.wk-3d .wk-status b{font-family:var(--f-sans);font-weight:600}
+.wk-offline{background:var(--c-warn-tint);color:var(--c-warn);border:0;border-left:2px solid var(--c-warn)}
+.wk-3d .wk-offline{font-size:var(--fs-cap)}
 .wk-3d .wk-cut{background:none;border:0;padding:2px;font-size:var(--fs-label)}
-.wk-3d .wk-d[data-line] b{color:var(--c-primary)}
+.wk-3d .wk-d[data-line] b{color:var(--ink)}
 .wk-3d .wk-d[data-line="3"] b{color:var(--c-warn)}
-.wk-svg .wk-map-label text{font-family:var(--f-body)}
-.wk-jump{background:linear-gradient(#123e4b,#538e96 52%,#ffe5ad)}
+.wk-svg .wk-map-label text,.wk-svg text{font-family:var(--f-sans)}
+.wk-jump{background:var(--c-focus-bg)}
+.wk-jump-text{font-family:var(--f-sans);font-weight:600;text-shadow:none;letter-spacing:-.02em}
+.wk-jump-skip{border-radius:0;background:transparent;color:var(--c-on-primary);border:1px solid rgba(247,245,239,.4)}
 body:has(.wk-jump:not([hidden])) :is(.head,.signpost){visibility:hidden}
 .stage.nogl #gl{display:none}
 .journey-day .stage.nogl{background:linear-gradient(145deg,#739976,#bad18a 52%,#82ac7d)}
 .stage.nogl .dwarf{z-index:2}
-.dk-focus{background:var(--c-focus-bg)}
-.dk-bar i{background:var(--c-on-focus-accent)}
+/* 책상·채석장·실험: 먹색 막 위의 종이 한 장. 상자 대신 선으로 나눈다 */
+.desk{border:0;box-shadow:none;border-radius:0;background:var(--c-sheet)}
+.desk h3{font-family:var(--f-sans);font-weight:600;letter-spacing:-.015em}
 .dk-head{padding-bottom:var(--s-md);border-bottom:1px solid var(--c-line)}
-.dk-head h2{letter-spacing:-.025em}
-.dk-x,.dk-tools button{background:var(--c-selected);color:var(--c-primary)}
-.dk-focus .dk-btn,.dk-btn,.dk-tools button{box-shadow:none;text-shadow:none}
+.dk-head h2{font-family:var(--f-sans);letter-spacing:-.025em}
+.dk-x{border-radius:0;background:transparent;border:1px solid var(--c-line-strong);color:var(--ink)}
+.dk-focus{background:var(--c-focus-bg);border-radius:0}
+.dk-cap{display:flex;align-items:center;gap:6px;font-weight:500}
+.dk-cap::before{content:"";width:7px;height:7px;border-radius:var(--r-point);background:var(--c-sun);flex:none}
+.dk-cur{font-family:var(--f-sans);letter-spacing:-.03em}
+.dk-clock{font-family:var(--f-sans);letter-spacing:-.04em}
+.dk-bar{height:2px;border-radius:0;background:rgba(247,245,239,.22)}
+.dk-bar i{border-radius:0;background:var(--c-sun)}
+.dk-next{color:var(--c-on-focus-soft)}
+.dk-toast{background:var(--c-on-focus-warn);color:var(--ink);border-radius:0}
+.dk-btn,.dk-focus .dk-btn,.dk-tools button{box-shadow:none;text-shadow:none;border-radius:0}
+.dk-btn{background:transparent}
+.dk-btn.dk-go{background:var(--c-primary);color:var(--c-on-primary)}
+.dk-focus .dk-btn.dk-go{background:var(--c-on-primary);color:var(--ink)}
+.dk-focus .dk-btn:not(.dk-go){background:transparent;border-color:rgba(247,245,239,.4);color:var(--c-on-primary)}
+.dk-sheet{border-radius:0;background:var(--c-surface)}
+.dk-row{border-bottom-color:var(--c-line)}
+.dk-row.now::before{width:2px;background:var(--c-sun)}
+.dk-row.now .dk-len{color:var(--ink)}
+.dk-row.open{background:var(--c-glass)}
+.dk-chk i{border:1.5px solid var(--c-line-strong)}
+.dk-chk input:checked+i{background:var(--ink);border-color:var(--ink);color:var(--c-on-primary)}
+.dk-tools button{background:var(--c-selected);color:var(--ink)}
+.dk-tools .dk-ok{background:var(--c-primary);color:var(--c-on-primary)}
+.dk-mini li.now label{background:var(--c-selected);box-shadow:none;border-left:2px solid var(--c-sun)}
+.dk-mini li.now .mm{color:var(--ink)}
+.dk-mini .tm{font-family:var(--f-sans)}
+@media (hover:hover){.dk-btn:not(.dk-go):not(:disabled):hover{background:var(--c-selected)}.dk-focus .dk-btn:not(.dk-go):not(:disabled):hover{background:rgba(247,245,239,.12)}}
+/* 두루마리: 먹색 막대 둘과 무늬 없는 종이, 해 색 낙관 */
 .overlay{backdrop-filter:none;-webkit-backdrop-filter:none}
-.rod{background:linear-gradient(#4f3c31,#b9976b 30%,#866140 62%,#4a3529);height:18px}
-.rod::before,.rod::after{background:linear-gradient(#906c40,#e4b66c 35%,#74502c);height:28px;width:16px}
-.rod::before{left:-6px}.rod::after{right:-6px}
-/* 종이 지도 */
+.scroll{filter:none}
+.rod{height:12px;margin:0 -8px;border-radius:0;background:var(--ink)}
+.rod::before,.rod::after{display:none}
+.paper{background:var(--paper);box-shadow:none;margin:0}
+.seal{background:var(--paper-red);box-shadow:none;color:var(--paper)}
+.p-title{font-family:var(--f-sans);font-weight:600;letter-spacing:-.03em}
+.plan h4,.p-sec h4{letter-spacing:0;font-weight:500}
+.crumbs button{border-radius:0}
+.deeper{border-radius:0;background:transparent;box-shadow:none;border:1px solid var(--paper-ink)}
+@media (hover:hover) and (pointer:fine){.deeper:hover{transform:none;box-shadow:none;background:var(--paper-ink);color:var(--paper)}}
+.deeper:active{transform:scale(.97);box-shadow:none}
+/* 종이 지도(WebGL이 없을 때) */
 .stage.nogl #trail{overflow:hidden}
-.wk:not(.wk-3d){background:linear-gradient(160deg,#20555c,#779987);color:var(--ink)}
-.wk:not(.wk-3d) .wk-svg{border-radius:var(--r-lg);overflow:hidden;max-height:58svh}
-.wk:not(.wk-3d) .wk-records{background:var(--atlas);padding:16px;border-radius:var(--r-lg);box-shadow:var(--atlas-shadow)}
+.wk:not(.wk-3d){background:var(--c-sheet);color:var(--ink)}
+.wk:not(.wk-3d) .wk-svg{max-height:58svh}
+.wk:not(.wk-3d) .wk-records{background:var(--c-glass);padding:16px;border:1px solid var(--c-line)}
 .wk:not(.wk-3d) :is(.wk-future,.wk-future i,.wk-title small){color:var(--ink-soft)}
 .wk:not(.wk-3d) .wk-title{text-shadow:none}
 .wk:not(.wk-3d) .wk-d{background:var(--c-sheet)}

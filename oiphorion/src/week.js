@@ -22,8 +22,9 @@ const WEEK = (() => {
   const HAT_D = "M-9 -3 Q-11 -8 -6 -11 Q0 -15 6 -11 Q10 -9 8 -5 L6 -3 Q10 -3 11 0 Q5 2 -1 0 L-7 1 Z";
   const hatSvg = (x, y, rot) => `<g class="wk-hat" transform="translate(${x} ${y}) rotate(${rot})"><path d="${HAT_D}" fill="#7893a6" stroke="#405069" stroke-width="1"/></g>`;
   const trampBroken = (x, y) => `<g transform="translate(${x} ${y}) rotate(-18)"><ellipse rx="13" ry="6" fill="#121c3c" stroke="#2ec4ef" stroke-width="3"/><path d="M-3 -6 L1 -1 L-2 2 L3 6" stroke="#fff" stroke-width="1.8" fill="none"/></g>`;
-  const chipHat = `<svg viewBox="-10 -20 20 24" aria-hidden="true"><path d="${HAT_D}" fill="#7893a6" stroke="#405069" stroke-width="1"/></svg>`;
-  const chipTramp = `<svg viewBox="-16 -9 32 18" aria-hidden="true"><ellipse rx="13" ry="6" fill="#121c3c" stroke="#0b6d9c" stroke-width="3"/><path d="M-3 -6 L1 -1 L-2 2 L3 6" stroke="#ffd23a" stroke-width="2" fill="none"/></svg>`;
+  // 기록 목록의 표시는 그림 대신 형태로: 모자 = 반원(면), 부서진 트램펄린 = 끊긴 타원(선)
+  const chipHat = `<svg viewBox="-10 -10 20 12" aria-hidden="true"><path d="M-8 1A8 8 0 0 1 8 1Z" fill="#47504c"/></svg>`;
+  const chipTramp = `<svg viewBox="-16 -9 32 18" aria-hidden="true"><ellipse rx="13" ry="5" fill="none" stroke="#1d2422" stroke-width="2" stroke-dasharray="29 7"/></svg>`;
 
   function weekDays(w) {
     const real = (w.days || []).filter(d => d.dow !== 0).slice(0, 6);
@@ -79,8 +80,8 @@ const WEEK = (() => {
     // 짧은 표지 한 줄, 장비와 긴 기록은 수첩에서 확인한다.
     const mapLabel=(b,title,word,d)=>{
       const now=d.key===JOURNEY.todayKey(), filled=now||d.line;
-      const ink=now?'white':'#18383b';
-      return `<rect width="${b.w}" height="${b.h}" rx="16" fill="${now?'#176662':'#fffdf4'}" stroke="${filled?'#176662':'#647c79'}" ${filled?'':'stroke-dasharray="4 3"'}/>
+      const ink=now?'#f7f5ef':'#1d2422';
+      return `<rect width="${b.w}" height="${b.h}" fill="${now?'#1d2422':'#f7f5ef'}" stroke="${filled?'#1d2422':'rgba(29,36,34,.5)'}" ${filled?'':'stroke-dasharray="3 3"'}/>
         <text x="${b.w/2}" y="21" text-anchor="middle" fill="${ink}" font-size="13" font-weight="600">${title}<tspan font-size="12" font-weight="400"> · ${word}</tspan></text>`;
     };
     panel.classList.toggle("wk-3d",MAP_VIEW.is3D);
@@ -92,14 +93,14 @@ const WEEK = (() => {
         const path="M"+section.points.map(p=>p.slice(0,2).join(" ")).join(" L");
         const b=boxes[i+1],cx=b.x+b.w/2,cy=b.y+b.h/2;
         g+=`<path data-week-section="${d.key}" d="${path}" fill="none" stroke="${LINE_COLOR[line]||'#e5e7e4'}" stroke-width="${line===1?6:line===2?4:2.5}" ${d.future||!line||line===3?'stroke-dasharray="4 7"':''} opacity=".9"/>
-          <g class="leader"><path d="M${x} ${y} L${cx} ${cy}" stroke="#20484b" stroke-width="1.5" fill="none"/><circle cx="${x}" cy="${y}" r="4" fill="#ffde8b" stroke="#21474a" stroke-width="1.5"/></g>
+          <g class="leader"><path d="M${x} ${y} L${cx} ${cy}" stroke="#1d2422" stroke-width="1" fill="none"/><circle cx="${x}" cy="${y}" r="3.5" fill="${d.key===JOURNEY.todayKey()?'#e0502c':'#1d2422'}"/></g>
           <g class="wk-map-label" data-state="${displayState(d)}" data-key="${d.key}" ${line?'data-line="'+line+'"':''} transform="translate(${b.x} ${b.y})">${mapLabel(b,NAMES[i+1],label,d)}</g>`;
       });
       const [x,y]=MAP_VIEW.summit(),b=boxes[0];
-      g+=`<path class="leader" d="M${x} ${y} L${b.x+b.w/2} ${b.y+b.h/2}" stroke="#74552e" fill="none"/>
+      g+=`<path class="leader" d="M${x} ${y} L${b.x+b.w/2} ${b.y+b.h/2}" stroke="#1d2422" fill="none"/>
         <g id="wkSummit" class="wk-summit wk-map-label${sun?' on':''}" role="${sun?'button':'img'}" ${sun?'tabindex="0"':''} aria-label="${label}" transform="translate(${b.x} ${b.y})">
-          <rect width="${b.w}" height="${b.h}" rx="16" fill="#ffe497" stroke="#89551f"/>
-          <text x="${b.w/2}" text-anchor="middle" y="21" fill="#3d3518" font-size="13" font-weight="700">⚑ 일요일 · ${sun?'점프':'정상'}</text>
+          <rect width="${b.w}" height="${b.h}" fill="${sun?'#1d2422':'#f7f5ef'}" stroke="#1d2422"/>
+          <text x="${b.w/2}" text-anchor="middle" y="21" fill="${sun?'#f7f5ef':'#1d2422'}" font-size="13" font-weight="600"><tspan fill="${sun?'#e0502c':'#1d2422'}">▲</tspan> 일요일 · ${sun?'점프':'정상'}</text>
         </g>`;
       const current=Math.max(0,Math.min(5,(dowOf(JOURNEY.todayKey())+6)%7)), pos=sun?MAP_VIEW.summit():sections[current].screen;
       let today=days[current];if(sun){let record=null;try{record=JSON.parse(store.get("oi.journey.days")||"{}")[JOURNEY.todayKey()];}catch(e){}today={line:record?.line,hatLost:record?.line===2};}
