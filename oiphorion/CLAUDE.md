@@ -390,7 +390,8 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
 - **게시 링크.** https://claude.ai/artifact/5KaMhczA1p4Ro6eNUCojbY (민 계정 소유. 지금은 민만 열 수 있고, 공유는 민이 claude.ai 페이지에서 한다).
   - 2026-12-15부터 `claude-artifacts` MCP로 올린다: `get_artifact`로 버전 확인 → `list_files` → `publish_files`(slug `22fc7fda-1809-4f56-8ea2-f79518e09b3b`, `dist/index.html`을 `index.html`로).
   - 이 서버는 `<!DOCTYPE html>`로 시작하는 온전한 문서만 받아서 `artifact.html`이 아니라 `index.html`을 올린다. `src/head.html`의 `claude:search` 메타는 이 서버가 요구하는 검색용 설명이다.
-  - 올리기 전에 올릴 파일을 끝까지 읽는다(손글씨 글꼴 data: URI는 풀어서 글꼴인지 확인).
-  - 지금 올라간 것: 2026-12-15, `f347d77` 빌드(버전 `1797300440-c46f`, db·user 권한 유지). 서버가 예전 본문 게시본의 기본 스타일(14px 시스템 글꼴·여백 0·흰 바탕)을 바깥 문서로 씌워 두지만, 페이지 CSS가 body의 여백·바탕·글꼴·색을 모두 다시 정하므로 그대로 둔다(빼려면 `edit_version`으로 첫 `<style>`을 지운다). db를 쓰는 페이지라 자동 미리보기 그림은 없다.
+  - 올리기 전에 올릴 파일을 끝까지 읽는다(글꼴 data: URI 둘, Oi Sans·Oi Hand는 풀어서 글꼴인지 확인).
+  - 지금 올라간 것: 2026-12-15, `b778697` 빌드(버전 `1797315195-7063`, 점·선·면 UI와 설명 줄이기, db·user 권한 유지). 서버가 예전 본문 게시본의 기본 스타일(14px 시스템 글꼴·여백 0·흰 바탕)을 바깥 문서로 씌워 두지만, 페이지 CSS가 body의 여백·바탕·글꼴·색을 모두 다시 정하므로 그대로 둔다(빼려면 `edit_version`으로 첫 `<style>`을 지운다). db를 쓰는 페이지라 자동 미리보기 그림은 없다.
+    - 올린 뒤 확인: `list_files`의 크기 = `dist/index.html` + 546바이트(앞에 씌운 문서 531 + 끝의 `\n</body></html>` 15). 그 밖의 바이트는 그대로다.
   - 예전에는 `Artifact` 도구로 `dist/artifact.html`을 올렸다(v0.4 = 버전 9).
 - **수도코드 줄 번호.** C++처럼 이름표로 바꾸면 `SCHOOL` 문구를 고칠 때도 안전해진다.
