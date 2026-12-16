@@ -141,6 +141,7 @@ src/body.html     머리말, 갈림길 패널(기상 시각·요일), 무대(#gl
 src/data.js       CPP·ANCHORS 자리표시자, DAY/MATH 수도코드, SRC, 수업 없는 날 BLOCKS, WEEKLY(일요일), ALL
 src/school.js     LEAVE_AT(빌드 주입), 수업 날(월~목) 수도코드 SCHOOL, 요일별 계획 PLANS, DAY_NAMES
                   (v2) 시험 주말 EXAM_DAYS: 날짜를 콕 집어 그날만 계획을 바꾼다
+                  방학: BREAK_START 이후는 요일 상관없이 PLANS.break(BREAK_PLAN)·WEEKLY_BREAK, 수도코드 SRC.vac
 src/routines.js   (v2) 블록마다 '실제로 하는 순서' steps/stepsBy[선]. 안내판 '자세한 순서', 두루마리 '이렇게 한다'
 src/scroll.js     하이라이터(hlPseudo, hlCpp), 두루마리 열기/닫기/깊이 전환
 src/map.js        시각 도우미, 갈림길 판정, 높이 지도·길(큰길·샛길·오솔길) 생성, 길 그래프, 레이마칭 셰이더
@@ -250,6 +251,16 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
   - 목: 미적2/공수1 섞어서 풀기 2 · 시소프 프리뷰 1
 
 **밤:** 23:00 화면 끄기, 내일 옷·가방 챙기기, 내일 할 일 5분 적기.
+
+### 방학 (2026-12-14부터, `440fb6f`)
+
+민: "2학기 끝나서 종강했으니 새로 꾸려줘. 아침에 일찍 일어나되, 나머지 일정은 비워두는 쪽으로."
+
+- `school.js`의 `BREAK_START`("2026-12-14", 월) 이후 날짜는 요일과 상관없이 `PLANS.break`(`BREAK_PLAN`)를 쓰고, 일요일 칸은 `WEEKLY_BREAK`다. 고르는 곳은 `map.js`의 `planOf`·`setDay`. 그 전 날짜(학기·시험 주말)는 그대로라서 11월 날짜를 쓰는 e2e는 바뀌지 않는다.
+- 고정하는 것은 아침뿐이다. 출발 칸(기상 시각부터 30분): 불 켜기·창문 열기·찬물 세수, 물 한 컵, 일어난 시각 적기. 길은 수업 없는 날과 같은 `decideLine`으로 판정한다(출발 시각 `leave`가 없다).
+- 오전(1선만)·오후·저녁(1·2선)은 "정해진 일정 없음" 여백이다. 하고 싶은 일이 생기면 책상에서 조각을 올린다. 점심 뒤 수학 1문제는 뺐다.
+- 3선 최소 기준선: 물 한 컵 · 씻고 밥 먹기 · 바깥 공기 10분 · 내일 알람. 쉬기 22:00–23:00, 마감 준비 23:30(화면 끄기 · 내일 알람 확인), 야영 00:00.
+- 수도코드는 `SRC.vac`(「방학 · 하루의 길」, `BREAK_DAY`)이고, 순서(steps)는 `routines.js`의 `ROUTINE_BREAK`·`ROUTINE_SUNDAY_BREAK`다. C++에는 방학 계획이 없다(「아직 열린 것」).
 
 ## 페이지 구조
 
@@ -386,12 +397,14 @@ npx -y @google/design.md lint DESIGN.md          # 디자인 토큰 규격·대�
 
 - **화·목 출발 10:00 vs 시소프 10:00 시작.** 통학 1시간이면 11시에 도착한다. 민에게 다시 물었지만 답이 없어 10:00 그대로 뒀다. 이제 바꿀 곳은 `cpp/study_os.cpp`의 `LEAVE_AT` **한 줄**뿐이다(예: 09:00 → `{570, 540, 570, 540}`).
 - **고정 기상 시각 미정.** 페이지는 입력값을 localStorage에 기억한다.
+- **C++에는 방학 계획이 없다.** 방학 칸의 C++ 깊이는 학기 코드(`decideLine`·`planToday`·`endOfDay` 등의 발췌)를 그대로 보여 준다. 페이지와 C++를 같은 규칙으로 맞추려면 `cpp/study_os.cpp`에 방학 분기와 앵커를 넣고 `BREAK_PLAN`의 `cpp`를 바꾼다.
 - **Claude Docs 문서.** 「트램펄린을 멘 난쟁이 · 공부 운영체제 v0.3」 문서의 C++ 탭이 아직 v0.2다.
 - **게시 링크.** https://claude.ai/artifact/5KaMhczA1p4Ro6eNUCojbY (민 계정 소유. 지금은 민만 열 수 있고, 공유는 민이 claude.ai 페이지에서 한다).
   - 2026-12-15부터 `claude-artifacts` MCP로 올린다: `get_artifact`로 버전 확인 → `list_files` → `publish_files`(slug `22fc7fda-1809-4f56-8ea2-f79518e09b3b`, `dist/index.html`을 `index.html`로).
   - 이 서버는 `<!DOCTYPE html>`로 시작하는 온전한 문서만 받아서 `artifact.html`이 아니라 `index.html`을 올린다. `src/head.html`의 `claude:search` 메타는 이 서버가 요구하는 검색용 설명이다.
   - 올리기 전에 올릴 파일을 끝까지 읽는다(글꼴 data: URI 둘, Oi Sans·Oi Hand는 풀어서 글꼴인지 확인).
-  - 지금 올라간 것: 2026-12-15, `b778697` 빌드(버전 `1797315195-7063`, 점·선·면 UI와 설명 줄이기, db·user 권한 유지). 서버가 예전 본문 게시본의 기본 스타일(14px 시스템 글꼴·여백 0·흰 바탕)을 바깥 문서로 씌워 두지만, 페이지 CSS가 body의 여백·바탕·글꼴·색을 모두 다시 정하므로 그대로 둔다(빼려면 `edit_version`으로 첫 `<style>`을 지운다). db를 쓰는 페이지라 자동 미리보기 그림은 없다.
-    - 올린 뒤 확인: `list_files`의 크기 = `dist/index.html` + 546바이트(앞에 씌운 문서 531 + 끝의 `\n</body></html>` 15). 그 밖의 바이트는 그대로다.
+    - 2026-12-16에는 끝까지 읽은 앞 게시본(`b778697`)을 다시 빌드해 sha가 같음을 확인했다. 그다음 새 빌드와 줄 단위로 맞대 바뀐 줄을 모두 읽었다. 글꼴은 sha로 비교했고, 바뀐 Oi Hand는 풀어서 이름·라이선스·글자를 봤다.
+  - 지금 올라간 것: 2026-12-16, `440fb6f` 빌드(버전 `1797390484-ce8b`, 방학 일정, db·user 권한 유지). 서버가 예전 본문 게시본의 기본 스타일(14px 시스템 글꼴·여백 0·흰 바탕)을 바깥 문서로 씌워 두지만, 페이지 CSS가 body의 여백·바탕·글꼴·색을 모두 다시 정하므로 그대로 둔다(빼려면 `edit_version`으로 첫 `<style>`을 지운다). db를 쓰는 페이지라 자동 미리보기 그림은 없다.
+    - 올린 뒤 확인: `list_files`의 크기 = `dist/index.html` + 546바이트(앞에 씌운 문서 531 + 끝의 `\n</body></html>` 15). `list_files`의 sha256은 (씌운 문서 + `dist/index.html` + 끝 15바이트)의 sha256과 같다. 씌운 문서는 `read_artifact` 첫 줄이다.
   - 예전에는 `Artifact` 도구로 `dist/artifact.html`을 올렸다(v0.4 = 버전 9).
 - **수도코드 줄 번호.** C++처럼 이름표로 바꾸면 `SCHOOL` 문구를 고칠 때도 안전해진다.
