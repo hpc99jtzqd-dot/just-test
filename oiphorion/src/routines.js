@@ -79,11 +79,29 @@ function routineExam(plan,second){
   }
 }
 
+const ROUTINE_BREAK={
+  dawn:{stepsBy:{
+    1:["알람을 끄고 바로 일어나 앉는다 (다시 눕지 않기)","불 켜고 커튼·창문 열기: 햇빛 2분","물 한 컵 → 양치 · 찬물 세수","'오늘 일어난 시각'을 넣어 오늘의 길 확인"],
+    2:["'2선은 계획에 있는 길'이라고 생각한다 (자책 금지)","물 한 컵 → 양치 · 찬물 세수","'오늘 일어난 시각'을 넣는다: 오전은 비워 두고 오후부터"],
+    3:["일어나 앉아 '오늘은 바깥 공기만'이라고 말한다","물 한 컵 → 양치 · 세수 → 밥 먹기","'오늘 일어난 시각'을 넣는다"]}},
+  morning:{steps:["정해진 일정은 없다","하고 싶은 일이 생기면 책상에서 조각 하나만 올린다"]},
+  lunch:{steps:["점심 먹기","잠깐 걷거나 쉬기"]},
+  afternoon:{steps:["정해진 일정은 없다","밖에 나가도 좋고, 필요할 때만 책상에 앉는다"]},
+  evening:{steps:["정해진 일정은 없다","억지로 채우지 않고 쉬거나 하고 싶은 일"]},
+  minimum:{steps:["물 한 컵 · 씻고 밥 먹기","바깥 공기 10분 쐬기","내일 알람만 맞춰 두면 나머지는 쉬어도 된다"]},
+  hobby:{steps:["하고 싶은 일 · 휴식","자정 전까지만"]},
+  closing:{steps:["23:30 화면 끄기: 휴대폰은 침대 밖 충전기에","내일 기상 알람 확인",...R_WASH_NIGHT]},
+  camp:{steps:R_SLEEP},
+};
+const ROUTINE_SUNDAY_BREAK={steps:["한 주 보기 열기 · 일찍 일어난 날 세기","안 맞았던 규칙이 있으면 한 줄만 고치기","산 정상 칸을 눌러 이번 주 점프 보기"]};
+
 /* 일정 카드 둘째 줄: 수업 없는 날은 제목을 되풀이하지 않고 그 칸에서 하는 일을 짧게 */
 const SHORT_FREE={dawn:"기상 · 길 고르기",morning:"공부 블록",lunch:"수학 1문제",afternoon:"새 문제",evening:"섞어서 풀기",minimum:"수학5 · 리뷰20",hobby:"30~60분",closing:"화면 끄기",camp:"잠"};
 for(const p of [BLOCKS,EXAM_SAT,EXAM_SUN]) for(const b of p) if(!b.short&&SHORT_FREE[b.id]) b.short=SHORT_FREE[b.id];
 BLOCKS.forEach(b=>{ if(ROUTINE_FREE[b.id]) Object.assign(b,ROUTINE_FREE[b.id]); });
+BREAK_PLAN.forEach(b=>{ if(ROUTINE_BREAK[b.id]) Object.assign(b,ROUTINE_BREAK[b.id]); });
 WEEKLY.forEach(b=>{ if(b.id==="sunday") Object.assign(b,ROUTINE_SUNDAY,{short:"주간 점검"}); });
+WEEKLY_BREAK.forEach(b=>{ if(b.id==="sunday") Object.assign(b,ROUTINE_SUNDAY_BREAK); });
 [1,2,3,4].forEach(d=>routineSchool(PLANS[d]));
 routineExam(EXAM_SAT,false); routineExam(EXAM_SUN,true);
 /* 지금 길(line)에서 보일 순서 */

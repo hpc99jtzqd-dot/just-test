@@ -21,8 +21,8 @@ let state={W:450,line:1};
 let dayIdx=todayDow(), PLAN=BLOCKS;
 /* 이번 주에서 요일 d의 날짜. 그 날짜에 시험 계획(EXAM_DAYS)이 있으면 그것을 쓴다 */
 const dateOfDow=d=>{ const t=JOURNEY.todayKey(), date=new Date(t+"T00:00:00Z"); date.setUTCDate(date.getUTCDate()+(d+6)%7-(date.getUTCDay()+6)%7); return date.toISOString().slice(0,10); };
-const planOf=d=>EXAM_DAYS[dateOfDow(d)]||PLANS[d]||PLANS.free;
-function setDay(d){ dayIdx=d; PLAN=planOf(d); ALL=[...PLAN,...WEEKLY]; const today=todayDow(); document.querySelectorAll('#days button').forEach(b=>{ b.setAttribute('aria-pressed',String(+b.dataset.d===d)); b.toggleAttribute('data-today',+b.dataset.d===today); }); }
+const planOf=d=>{ const dt=dateOfDow(d); return EXAM_DAYS[dt]||(dt>=BREAK_START?PLANS.break:PLANS[d]||PLANS.free); };
+function setDay(d){ dayIdx=d; PLAN=planOf(d); ALL=[...PLAN,...(PLAN===PLANS.break?WEEKLY_BREAK:WEEKLY)]; const today=todayDow(); document.querySelectorAll('#days button').forEach(b=>{ b.setAttribute('aria-pressed',String(+b.dataset.d===d)); b.toggleAttribute('data-today',+b.dataset.d===today); }); }
 function blockTime(b){ if(!b.when) return b.whenLabel; const [s,e]=b.when(state.W); if(b.id==="morning"&&s>=e) return "오전 없음"; return hhmm(s)+" – "+hhmm(e); }
 function isOff(b){ if(b.id==="morning"&&!b.fixed){ const [s,e]=b.when(state.W); if(s>=e) return true; } return !!(b.lines&&!b.lines.includes(state.line)); }
 function nowId(){ const d=new Date(Date.now()+9*36e5), n0=d.getUTCHours()*60+d.getUTCMinutes();
@@ -1330,7 +1330,7 @@ const meadowOpen=()=>state.line===2;  // 2선인 날은 큰길 대신 들꽃 샛
 /* 잃은 것은 잃은 자리에 그 주 내내 남는다(명세 R9).
    모자: 2선인 날 그날의 모자 자리(수업 날은 집=출발, 아니면 꺼진 오전 칸) 둘레에, 요일마다 다른 방향으로 놓인다.
    트램펄린: 3선 날 망가졌으면 최소 기준선 칸 옆, 두 번째 2선 날 잃었으면 그날 모자 자리 옆에 누워 있다. */
-const spotOf=dow=>PLANS[dow]&&PLANS[dow].leave?"dawn":"morning";
+const spotOf=dow=>planOf(dow).leave?"dawn":"morning";
 function besideSpot(id,ang,r){ const [x,z]=NXZ[id], hx=x+Math.cos(ang)*r, hz=z+Math.sin(ang)*r; return [hx,groundY(hx,hz),hz]; }
 function lostThings(){
   const sel=selectedDate(), week=JOURNEY.week(sel), hats=[];

@@ -147,8 +147,93 @@ const PLAN_WED = [
 ];
 
 PLAN_MON.leave=LEAVE_OF(1); PLAN_WED.leave=LEAVE_OF(3);
+const BREAK_START = "2026-12-14";
+const BREAK_DAY = `상수 기상시각 ← (정할 것, 주말 포함)
+상수 마감 ← 00:00
+
+절차 방학하루(일어난시각)
+    불 켜기, 창문 열기, 찬물 세수
+    물 한 컵, 오늘 일어난 시각을 적는다
+    만약 일어난시각 ≤ 기상시각 이면
+        낮 ← [오전, 오후, 저녁]            ▷ 1선: 전부 비워 둔다
+    아니고 만약 일어난시각 ≤ 기상시각 + 2시간 이면
+        낮 ← [오후, 저녁]                  ▷ 2선: 오전은 비워 두고 넘긴다
+    아니면
+        낮 ← [최소 기준선]                 ▷ 3선: 씻고 밥 먹고 바깥 공기 10분
+    끝
+    낮의 각 시간은 비워 둔다
+    하고 싶은 일이 생기면 책상에서 조각을 올린다
+    쉬기, 마감 전까지만
+    마감 30분 전: 화면 끄기, 내일 알람 확인
+    잠
+    다음 기상 ← 기상시각                   ▷ 종강 후에도 이것만 지킨다
+절차 끝
+
+절차 일요일점검
+    일찍 일어난 날을 센다
+    안 맞는 규칙이 있으면 하나만 고친다
+절차 끝`.split("\n");
+SRC.vac = {lines:BREAK_DAY, name:"방학 · 하루의 길"};
+
+const BREAK_PLAN = [
+  {id:"dawn", short:"기상 · 출발", name:"출발", story:"종강했다. 아침에 일찍 일어나는 것만 남기고, 나머지는 비워 둔다.",
+   when:W=>[W,W+30],
+   todo:["불 켜기 · 창문 열기 · 찬물 세수","물 한 컵 · 일어난 시각 적기","오늘의 길 확인"],
+   pseudo:[{src:"vac",from:1,to:20,hl:[1,...R(4,13)]}],
+   cpp:[["decideLine","decideLine() · 갈림길 판정"],["planToday","planToday() 앞부분 · 출발 의식과 길 고르기"]]},
+  {id:"morning", short:"비워 둔 오전", name:"오전 · 여백", story:"일찍 일어난 날에만 열리는 빈 오전.",
+   when:W=>[W+40,720], lines:[1],
+   todo:["정해진 일정 없음","하고 싶은 일이 있으면 책상에서 조각 올리기"],
+   pseudo:[{src:"vac",from:4,to:20,hl:[8,14,15]}],
+   cpp:[["planToday.normal","planToday() · 1선"]]},
+  {id:"lunch", short:"점심", name:"점심", story:"밥을 먹고 잠깐 숨을 돌린다.",
+   when:()=>[780,800],
+   todo:["점심 먹기","잠깐 걷거나 쉬기"],
+   pseudo:[{src:"vac",from:4,to:20,hl:[14]}],
+   cpp:[["planToday.always","planToday() · 항상 지키는 것"]]},
+  {id:"afternoon", short:"비워 둔 오후", name:"오후 · 여백", story:"비워 둔 오후. 나가도 좋고, 책상에 앉아도 좋다.",
+   when:()=>[800,1080], lines:[1,2],
+   todo:["정해진 일정 없음","원하는 만큼만 채우기"],
+   pseudo:[{src:"vac",from:4,to:20,hl:[8,10,14,15]}],
+   cpp:[["planToday.normal","planToday() · 오후 여백"]]},
+  {id:"evening", short:"비워 둔 저녁", name:"저녁 · 여백", story:"채우지 않아도 괜찮은 저녁.",
+   when:()=>[1140,1320], lines:[1,2],
+   todo:["정해진 일정 없음","쉬거나 하고 싶은 일"],
+   extra2:"오전을 놓쳤어도 억지로 메우지 않는다",
+   pseudo:[{src:"vac",from:4,to:20,hl:[8,10,14,15]}],
+   cpp:[["planToday.normal","planToday() · 저녁 여백"]]},
+  {id:"minimum", short:"바깥 공기", name:"최소 기준선", story:"크게 늦은 날엔 오솔길로. 바깥 공기만 쐬고 내일 아침으로 넘긴다.",
+   when:()=>[800,1320], lines:[3], only3:true,
+   todo:["물 한 컵 · 씻고 밥 먹기","바깥 공기 10분 쐬기","내일 알람만 맞춰 두기"],
+   pseudo:[{src:"vac",from:4,to:20,hl:R(11,13)}],
+   cpp:[["decideLine","decideLine() · 2시간을 넘기면 Minimum"],["planToday.minimum","planToday() · 3선 안내"]]},
+  {id:"hobby", short:"쉬기", name:"쉬기", story:"자정 전까지만. 내일 아침을 망치지 않을 만큼만.",
+   when:()=>[1320,1380],
+   todo:["하고 싶은 일 · 휴식","자정 전까지만"],
+   pseudo:[{src:"vac",from:4,to:20,hl:[16]}],
+   cpp:[["planToday.always","planToday() · 마감 전까지만"]]},
+  {id:"closing", short:"화면 끄기", name:"마감 준비", story:"내일 아침에 일찍 일어나려면 오늘 밤 불부터 줄인다.",
+   when:()=>[1410,1440],
+   todo:["화면 끄기","내일 기상 알람 확인"],
+   pseudo:[{src:"vac",from:4,to:20,hl:[17]}],
+   cpp:[["endOfDay","endOfDay() · 하루 마무리"]]},
+  {id:"camp", short:"잠", name:"야영", story:"자정에 짐을 푼다. 내일도 같은 시각에 일어난다.",
+   when:W=>[1440,1440+W],
+   todo:["잠","내일 기상도 같은 시각"],
+   pseudo:[{src:"vac",from:1,to:20,hl:[2,18,19,20]}],
+   cpp:[["main","main() · 저장하고 닫기"],["save","save() · 발자국 남기기"]]},
+];
+const WEEKLY_BREAK = [
+  {id:"sunday", short:"주간 점검", name:"일요일 점검", story:"한 주 동안 아침을 얼마나 지켰는지 둘러본다.",
+   whenLabel:"일요일 · 저녁 대신",
+   todo:["일찍 일어난 날 세기","안 맞는 규칙 하나만 고치기","이번 주 덩이가 있으면 넘겼는지 보기"],
+   pseudo:[{src:"vac",from:22,to:25,hl:R(22,25)}],
+   cpp:[["save","save() · 한 주 기록"]]},
+];
+
 const PLANS = {
   free: BLOCKS,
+  break: BREAK_PLAN,
   1: PLAN_MON,
   2: makeTT(2,"화요일",["시소프 리뷰 1블록","미적2 · 공수1 새 문제 2블록"]),
   3: PLAN_WED,
