@@ -1600,7 +1600,7 @@ function showInfo(){
   const gone=" 트램펄린은 이번 주에 잃었다.";
   document.getElementById("iHint").textContent=
     state.line===3?(tm==="none"?"크게 늦은 날. 오솔길을 걸어서 간다. 최소 기준선까지만."
-      :"크게 늦은 날. 트램펄린을 밟고 튀어 간다. 오늘이 지나면 망가진다.")+again
+      :"크게 늦은 날. 트램펄린을 밟고 튀어 간다. 오늘이 지나면 부서진다.")+again
     :state.line===2?"모자를 잃었다("+(PLAN.leave?"집에 두고 나옴":"오전 칸 옆 풀밭")+"). 내일 새 모자를 쓴다."
       +(breaks?" 두 번째 2선이라 트램펄린도 잃는다.":tm==="none"?gone:"")+(sideOpen()?" 샛길로 질러간다.":" 오늘은 샛길로 다닌다.")+again
     :"칸을 누르면 소년이 걸어간다."+(tm==="none"?gone:"")+again;

@@ -61,6 +61,10 @@ body:not(.journey-day) .cut-strip,body:not(.journey-day) .now-strip{display:none
 .qr-wall li[data-open="1"]{border-color:var(--c-primary);color:var(--ink)}
 .qr-wall time{font-size:var(--fs-cap);color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .qr-wall small{font-size:var(--fs-cap);color:var(--ink-soft)}
+.qr-stairs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qr-stairs li{padding:10px 14px;border-radius:var(--r-md);background:#fff;border:1px solid var(--c-line);border-left:2px solid var(--c-stone-line);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.qr-stairs b{font-size:var(--fs-md);font-weight:600;color:var(--ink)}
+.qr-stairs small{font-size:var(--fs-label);color:var(--ink-soft);font-variant-numeric:tabular-nums}
 @media (max-width:420px){.qr-two{grid-template-columns:1fr}}
 
 /* ── 책상: 마침 기록 · 물러나기 · 어제 조각 판정 · 생각의 둑 ── */
@@ -88,6 +92,11 @@ body:not(.journey-day) .cut-strip,body:not(.journey-day) .now-strip{display:none
 .dk-judge h3 small{font-family:var(--f-body);font-size:var(--fs-label);color:var(--ink-soft);margin-left:6px}
 .dk-jrow{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r-md);background:#fff;border:1px solid var(--c-line)}
 .dk-jname small{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.dk-jgoal{font-size:var(--fs-sm);color:var(--ink-soft);border-left:2px solid var(--c-line-strong);padding-left:8px}
+.dk-jstep{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--ink)}
+.dk-jstep small{color:var(--ink-soft);font-size:var(--fs-label);margin-left:4px}
+.dk-jstep input{font:inherit;font-size:var(--fs-lg);color:var(--ink);background:#fff;border:1px solid var(--c-line-strong);border-radius:var(--r-sm);padding:8px 10px;width:100%;min-width:0}
+.dk-jstep input:focus-visible{outline:var(--focus);outline-offset:1px}
 .dk-q{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dk-q legend{font-size:var(--fs-sm);padding:0;margin-bottom:4px;width:100%}
 .dk-q legend small,.ex-judge legend small{color:var(--ink-soft);font-size:var(--fs-label);margin-left:4px}

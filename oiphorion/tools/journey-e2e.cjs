@@ -468,6 +468,81 @@ test('V6 2주 실험: 동전으로 순서, B는 구간을 먼저, 기록 뒤 다
   assert.equal(db.get('meta/experiment').s.filter(v => v.rec).length, 2, '기록은 지우지 않는다');
 }));
 
+test('V7 아침 계획 → 알라미 QR: 일어났다 · 계획을 세워야 QR · 아침에는 등록용 QR도 없음', () => session('2026-12-21T07:20', { viewport: { width: 1280, height: 860 } }, async (p, db) => {
+  const strip = p.locator('#amStrip');
+  assert.equal(await strip.getAttribute('data-k'), 'plan');
+  assert.equal(await p.locator('#amOv').isVisible(), false, '자동 시험에서는 저절로 열지 않는다');
+  await strip.locator('button').click();
+  assert.equal(await p.locator('#amOv').isVisible(), true);
+  assert.equal(await p.locator('#amOv .am-qr').count(), 0, '계획 전에는 QR 없음');
+  assert.equal(await p.locator('#amOv [data-am="reg"]').count(), 0, '아침 창에는 등록용 QR 길도 없음');
+  await p.locator('[data-am="wake"]').click();
+  await until(() => db.get('days/2026-12-21')?.woke === '07:20', '일어났다 = 오늘 기상');
+  assert.equal(db.get('days/2026-12-21').line, 1);
+  await p.locator('#amForm button[type="submit"]').click();
+  assert.match(await p.locator('#amForm .am-warn').innerText(), /남길 것을 한 줄/);
+  assert.equal(await p.locator('#amOv .am-qr').count(), 0);
+  await p.fill('#amG', '공수1 10.4 연습문제 3개 풀이');
+  await p.fill('#amForm [name="t-afternoon"]', 'BCI EEG 필터 함수');
+  await p.locator('#amForm [name="main"][value="morning"]').check();
+  await p.locator('#amForm button[type="submit"]').click();
+  await p.locator('#amOv .am-qr').waitFor();
+  const plan = db.get('plans/2026-12-21');
+  assert.equal(plan.am.g, '공수1 10.4 연습문제 3개 풀이');
+  assert.equal(plan.am.blk, 'morning');
+  assert.equal(plan.b.morning.p[0].g, '공수1 10.4 연습문제 3개 풀이', '남길 것을 할 칸의 조각에 g');
+  assert.equal(plan.b.afternoon.p[0].t, 'BCI EEG 필터 함수');
+  assert.equal(await strip.getAttribute('data-k'), 'open');
+  // 계획을 고쳐도 처음 연 시각은 그대로, 책상 저장도 am을 지우지 않는다
+  const at0 = plan.am.at;
+  await p.locator('[data-am="edit"]').click();
+  await p.fill('#amG', '공수1 10.4 연습문제 2개 풀이');
+  await p.locator('#amForm button[type="submit"]').click();
+  await until(() => db.get('plans/2026-12-21')?.am?.g === '공수1 10.4 연습문제 2개 풀이', '고친 남길 것');
+  assert.equal(db.get('plans/2026-12-21').am.at, at0);
+  await p.locator('[data-am="desk"]').click();
+  assert.equal(await p.locator('#deskOv').isVisible(), true);
+  await p.locator('#dkClose').click();
+  await until(() => db.get('plans/2026-12-21')?.am?.g === '공수1 10.4 연습문제 2개 풀이', '책상 저장 뒤에도 am');
+}));
+test('V7 아침 창 밖: 등록할 때만 QR · 등록했음이면 띠가 사라짐', () => session('2026-12-21T13:00', {}, async (p, db) => {
+  const strip = p.locator('#amStrip');
+  assert.equal(await strip.getAttribute('data-k'), 'reg');
+  await strip.locator('button').click();
+  assert.equal(await p.locator('#amOv .am-qr').count(), 0);
+  await p.locator('#amOv [data-am="reg"]').click();
+  assert.equal(await p.locator('#amOv .am-qr').count(), 1, '등록용 QR');
+  await p.locator('#amOv [data-am="regdone"]').click();
+  assert.equal(await p.locator('#amOv .am-qr').count(), 0);
+  await p.locator('#amClose').click();
+  assert.equal(await strip.isVisible(), false);
+  assert.equal(db.writeCount(), 0, '등록은 이 기기에만');
+}));
+
+test('V8 루틴 일곱 장: 띠에서 열고 · 한 장만 띄우고 · 기록은 rt.* 에 · 닫으면 지운다', () => session('2026-12-21T22:30', {}, async (p, db) => {
+  const strip = p.locator('#rtStrip');
+  assert.equal(await strip.locator('button').count(), 7);
+  assert.equal(await strip.locator('[data-now]').getAttribute('data-rt'), 'yoga', '22:30은 요가');
+  await strip.locator('[data-rt="yoga"]').click();
+  assert.equal(await p.locator('#rtOv').isVisible(), true);
+  assert.equal(await p.locator('#rtFrame iframe').count(), 1);
+  const yoga = p.frameLocator('#rtFrame iframe');
+  assert.equal(await yoga.locator('#pose').innerText(), '1번');
+  await yoga.locator('#next').click();
+  assert.equal(await yoga.locator('#pose').innerText(), '2번');
+  assert.ok(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('rt.yoga.'))), '요가 기록은 같은 localStorage');
+  assert.deepEqual(await p.locator('#rtFrame iframe').evaluate(f => [...f.contentDocument.fonts].map(x => x.family)), ['Oi Sans'], '글꼴은 이 페이지의 Oi Sans를 넘겨받는다');
+  await p.locator('#rtTabs [data-rt="reading"]').click();
+  assert.equal(await p.locator('#rtFrame iframe').count(), 1, '한 번에 한 장');
+  await p.frameLocator('#rtFrame iframe').locator('#start-reading-btn').waitFor();
+  await p.locator('#rtClose').click();
+  assert.equal(await p.locator('#rtOv').isVisible(), false);
+  assert.equal(await p.locator('#rtFrame iframe').count(), 0, '닫으면 지운다');
+  await p.evaluate(() => { location.hash = '#rt-sleep'; });
+  await until(async () => (await p.evaluate(() => RT_HUB.current())) === 'sleep', '#rt-sleep으로 연다');
+  assert.equal(db.writeCount(), 0, '루틴은 db에 쓰지 않는다');
+}));
+
 (async () => {
   let failed = 0;
   browser = await chromium.launch({ args });

@@ -102,12 +102,12 @@
 /* 누른 줄에만 나오는 고치는 칸 */
 .dk-edit{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:0 14px 14px 48px}
 .dk-edit-top{display:flex;gap:8px;align-items:center}
-.dk-title,.dk-min,.dk-note,#dkParkIn{font:inherit;font-size:var(--fs-lg);color:var(--ink);background:#fff;border:1px solid var(--c-line-strong);border-radius:var(--r-sm);padding:8px 10px;min-width:0}
+.dk-title,.dk-min,.dk-goal-in,.dk-note,#dkParkIn{font:inherit;font-size:var(--fs-lg);color:var(--ink);background:#fff;border:1px solid var(--c-line-strong);border-radius:var(--r-sm);padding:8px 10px;min-width:0}
 .dk-title{flex:1;font-weight:600}
 .dk-minw{flex:none;display:flex;align-items:center;gap:5px;font-size:var(--fs-sm);color:var(--ink-soft)}
 .dk-min{width:64px;text-align:right;font-variant-numeric:tabular-nums}
 .dk-note{resize:none;font-size:var(--fs-md);line-height:1.5;overflow:hidden}
-.dk-title:focus-visible,.dk-min:focus-visible,.dk-note:focus-visible,#dkParkIn:focus-visible,.dk-start input:focus-visible{outline:var(--focus);outline-offset:1px}
+.dk-title:focus-visible,.dk-min:focus-visible,.dk-goal-in:focus-visible,.dk-note:focus-visible,#dkParkIn:focus-visible,.dk-start input:focus-visible{outline:var(--focus);outline-offset:1px}
 .dk-tools{display:flex;flex-wrap:wrap;gap:6px}
 .dk-tools button{cursor:pointer;border:0;border-radius:var(--r-sm);background:rgba(16,36,63,.07);color:var(--ink);font:inherit;font-size:var(--fs-sm);padding:0 11px;min-height:var(--btn-h-sm)}
 .dk-tools button:disabled{opacity:.4;cursor:default}

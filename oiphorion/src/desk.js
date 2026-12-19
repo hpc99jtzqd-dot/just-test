@@ -14,7 +14,7 @@
      ③ 전체의 방향은 따로: 채석장의 '다시 볼 날'(quarry.js).
      조각이 끝나면 마침 기록: 부담 0~10, 다음에 열 파일과 첫 행동 한 줄, 수면·본업 침범. 부담이 두 번 연속 8 이상이거나
      침범이 일주일에 두 번이면 쉬어 가라고 알린다(꾸짖지 않는다). 조각 필드: f 기록함 · b 부담(-1 없음) · nx 첫 행동 · sl 침범 ·
-     j 판정("110" 꼴, 빈 문자열이면 아직) · pl 들어간 자리 · x 실험 회차(-1 아님) · ph 실험 단계 */
+     j 판정("110" 꼴, 빈 문자열이면 아직) · pl 들어간 자리 · g 남길 것(제약 한 줄) · st 계단 한 줄(실패 전환) · x 실험 회차(-1 아님) · ph 실험 단계 */
 const DESK=(()=>{
   const $=id=>document.getElementById(id);
   const ov=$("deskOv"), list=$("dkList"), parkList=$("dkParkList");
@@ -37,8 +37,8 @@ const DESK=(()=>{
     if(p&&p.b&&typeof p.b==="object") for(const [id,v] of Object.entries(p.b)){
       if(!v||!Array.isArray(v.p)||!v.p.length) continue;
       out.b[id]={s:Number.isFinite(v.s)?v.s:null,p:v.p.filter(x=>x&&typeof x==="object").map(x=>(
-        {m:Math.max(1,Math.min(600,Math.round(num(x.m,25)))),t:String(x.t||"").slice(0,120),n:String(x.n||"").slice(0,2000),d:x.d?1:0,r:x.r?1:0,c:x.c?1:0,   // c: 이번 주 덩이 조각(quarry.js)
-         f:x.f?1:0,b:Number.isInteger(x.b)&&x.b>=0&&x.b<=10?x.b:-1,nx:String(x.nx||"").slice(0,160),sl:x.sl?1:0,j:/^[01]{3}$/.test(x.j||"")?x.j:"",pl:String(x.pl||"").slice(0,80),
+        {m:Math.max(1,Math.min(600,Math.round(num(x.m,25)))),t:String(x.t||"").slice(0,120),g:String(x.g||"").slice(0,140),n:String(x.n||"").slice(0,2000),d:x.d?1:0,r:x.r?1:0,c:x.c?1:0,   // c: 이번 주 덩이 조각(quarry.js)
+         f:x.f?1:0,b:Number.isInteger(x.b)&&x.b>=0&&x.b<=10?x.b:-1,nx:String(x.nx||"").slice(0,160),sl:x.sl?1:0,j:/^[01]{3}$/.test(x.j||"")?x.j:"",pl:String(x.pl||"").slice(0,80),st:String(x.st||"").slice(0,160),
          x:Number.isInteger(x.x)&&x.x>=0?x.x:-1,ph:String(x.ph||"").slice(0,8)}))};
     }
     if(p&&Array.isArray(p.park)) out.park=p.park.filter(x=>x&&typeof x==="object"&&x.t).map(x=>({t:String(x.t).slice(0,200),d:x.d?1:0}));
@@ -70,17 +70,20 @@ const DESK=(()=>{
     if(date===cur.date){ fn(cur.plan); dirty(); flush(); return; }
     const p=clean(JOURNEY.plan(date)); fn(p); Promise.resolve(JOURNEY.savePlan(date,{b:p.b,park:p.park})).catch(e=>console.error(e));
   }
+  /* 지난 날 계획은 읽기만 한다. 같은 원본 객체면 정리한 것을 다시 쓴다(paint가 초마다 history를 부른다). 저장·새로 받기는 원본을 새 객체로 바꾸므로 저절로 다시 정리된다 */
+  const pastCache=new WeakMap();
+  const cleanPast=p=>{ if(!p||typeof p!=="object") return clean(p); let c=pastCache.get(p); if(!c){ c=clean(p); pastCache.set(p,c); } return c; };
   /* 읽어 둔 날들(지난 7일~이번 주)의 공부 조각을 시간 순서로: 부담 흐름 · 지난번 첫 행동 · 판정할 조각 */
   function history(){
     const out=[], t=JOURNEY.todayKey();
     for(let i=-8;i<=0;i++){ const date=new Date(Date.parse(t+"T00:00:00Z")+i*864e5).toISOString().slice(0,10);
-      const plan=date===cur.date?cur.plan:clean(JOURNEY.plan(date));
+      const plan=date===cur.date?cur.plan:cleanPast(JOURNEY.plan(date));
       for(const [id,bp] of Object.entries(plan.b)){ let t0=bp.s??0; bp.p.forEach((x,k)=>{ if(!x.r) out.push({date,id,i:k,x,t0,t1:t0+x.m}); t0+=x.m; }); } }
     return out.sort((a,b)=>a.date.localeCompare(b.date)||a.t0-b.t0);
   }
   /* 쉬어 가라는 알림(실험 기록도 함께 센다) */
-  function restWarn(){
-    const h=history().filter(e=>e.x.f), ex=(typeof EXPER!=="undefined"?EXPER.records():[]);
+  function restWarn(entries){
+    const h=entries.filter(e=>e.x.f), ex=(typeof EXPER!=="undefined"?EXPER.records():[]);
     const seq=[...h.filter(e=>e.x.b>=0).map(e=>({k:e.date+String(e.t1).padStart(5,"0"),b:e.x.b})),...ex.filter(r=>r.burden>=0).map(r=>({k:r.date+"99999",b:r.burden}))].sort((a,b)=>a.k.localeCompare(b.k));
     const week=new Date(Date.parse(JOURNEY.todayKey()+"T00:00:00Z")-6*864e5).toISOString().slice(0,10);
     const intr=h.filter(e=>e.x.sl&&e.date>=week).length+ex.filter(r=>r.sleep&&r.date>=week).length;
@@ -122,7 +125,7 @@ const DESK=(()=>{
     }
     const bits=[]; if(n) bits.push("조각 "+work.filter(x=>x.d).length+"/"+work.length+(n>3?" · 전체 "+n+"개":"")); if(park) bits.push("주차장 "+park);
     const jn=toJudge().length; if(jn&&isToday()) bits.unshift("어제 조각 판정 "+jn+"개");
-    h+='<div class="dk-mini-foot"><button type="button" class="dk-open">'+(n?"책상 펴기 · 집중":"블록 쪼개기")+'</button><span>'+bits.join(" · ")+'</span></div>';
+    h+='<div class="dk-mini-foot"><button type="button" class="dk-open">'+(n?"책상 펴기":"칸 쪼개기")+'</button><span>'+bits.join(" · ")+'</span></div>';
     sec.innerHTML=h;
   }
   $("iDesk").addEventListener("click",e=>{ if(e.target.closest(".dk-open")) openDesk(sel); });
@@ -140,9 +143,10 @@ const DESK=(()=>{
       '<label class="dk-chk"><input type="checkbox"'+(x.d?" checked":"")+' aria-label="'+n+'번 조각 했음"><i aria-hidden="true">✓</i></label>'+
       '<button type="button" class="dk-sum" aria-expanded="'+open+'"><span class="dk-time"></span><span class="dk-what"><span class="dk-name"></span><span class="dk-memo"></span></span><span class="dk-len"></span></button>'+
       (open?'<div class="dk-edit">'+
-        '<div class="dk-edit-top"><input class="dk-title" type="text" maxlength="120" value="'+esc(x.t)+'" placeholder="'+(x.r?"쉼":"무엇을 할까")+'" aria-label="'+n+'번 조각 할 일" enterkeyhint="next">'+
+        '<div class="dk-edit-top"><input class="dk-title" type="text" maxlength="120" value="'+esc(x.t)+'" placeholder="'+(x.r?"쉼":"할 일")+'" aria-label="'+n+'번 조각 할 일" enterkeyhint="next">'+
         '<label class="dk-minw"><input class="dk-min" type="number" inputmode="numeric" min="1" max="600" step="5" value="'+x.m+'" aria-label="'+n+'번 조각 길이(분)"><span>분</span></label></div>'+
-        '<textarea class="dk-note" rows="1" maxlength="2000" placeholder="메모 (쪽수, 막힌 곳, 다음에 이어갈 곳)" aria-label="'+n+'번 조각 메모">'+esc(x.n)+'</textarea>'+
+        (x.r?"":'<input class="dk-goal-in" type="text" maxlength="140" value="'+esc(x.g||"")+'" placeholder="남길 것 (예: 풀이 2개, 함수 1개, 문단 1쪽)" aria-label="'+n+'번 조각 남길 것">')+
+        '<textarea class="dk-note" rows="1" maxlength="2000" placeholder="메모 (쪽수, 막힌 곳, 다음에 이어 갈 곳)" aria-label="'+n+'번 조각 메모">'+esc(x.n)+'</textarea>'+
         (dkCut||x.c?'<label class="dk-cuttog"><input type="checkbox" data-cut="1"'+(x.c?" checked":"")+'> 이번 주 덩이 조각'+(dkCut?' <small>'+esc(dkCut.t)+'</small>':"")+'</label>':"")+
         '<div class="dk-tools"><button type="button" data-act="split">반으로 쪼개기</button><button type="button" data-act="up"'+(i?"":" disabled")+'>위로</button>'+
         '<button type="button" data-act="del">지우기</button><button type="button" data-act="close" class="dk-ok">됐음</button></div></div>':"")+
@@ -178,29 +182,29 @@ const DESK=(()=>{
     [...list.children].forEach((li,i)=>{ const r=L.rows[i], x=L.p[i]; if(!r) return;
       put(li.querySelector(".dk-time"),hhmm(r.t0));
       const nm=li.querySelector(".dk-name"); put(nm,nameOf(x)); nm.classList.toggle("blank",!x.t&&!x.r);
-      put(li.querySelector(".dk-memo"),x.n.split("\n")[0]);
+      put(li.querySelector(".dk-memo"),x.g?"→ "+x.g:x.n.split("\n")[0]);
       put(li.querySelector(".dk-len"),i===a?Math.ceil((r.t1*60-n)/60)+"분 남음":dur(x.m));
       li.classList.toggle("now",i===a); li.classList.toggle("over",r.t1>L.w[1]); });
     // 시간표의 마지막 줄: 칸이 언제 끝나는지, 비었는지 넘쳤는지
     const free=L.p.length?L.left:L.w[1]-freshStart(b), tail=$("dkTail"); tail.classList.toggle("over",L.left<0);
     put(tail,!L.p.length?"아직 조각이 없다."
       :L.left>0?hhmm(L.end)+"부터 "+dur(L.left)+" 비어 있음 · 칸 끝 "+hhmm(L.w[1])
-      :L.left===0?hhmm(L.w[1])+" 칸 끝":hhmm(L.end)+" 끝 · 칸 끝 "+hhmm(L.w[1])+"을 "+dur(-L.left)+" 넘김");
+      :L.left===0?hhmm(L.w[1])+" 칸 끝":hhmm(L.end)+" 끝 · 칸 끝 "+hhmm(L.w[1])+"보다 "+dur(-L.left)+" 넘김");
     const startEl=$("dkStart"); if(document.activeElement!==startEl) startEl.value=hhmm(L.p.length?L.s:freshStart(b));
     $("dkFill").hidden=free<10; put($("dkFillCap"),(L.p.length?"남은 ":"")+dur(Math.max(0,free))+"을");
     put($("dkMeta"),DAY_NAMES[dayIdx]+"요일 "+hhmm(L.w[0])+" – "+hhmm(L.w[1])+(st.n?" · 오늘 한 조각 "+st.k+"/"+st.n+(st.m?" ("+dur(st.m)+")":""):""));
     // 지금 조각
     const cap=$("dkCap"), curEl=$("dkCur"), clk=$("dkClock"), bar=$("dkBar"), nx=$("dkNext"), warn=$("dkWarn");
     let frac=0, canDone=false; warn.hidden=true; warn.textContent="";
-    if(!L.p.length){ cap.textContent=isT?"이 칸":"계획"; curEl.textContent="내 단위로 나눠 보자"; clk.textContent=dur(Math.max(0,free)); nx.textContent="한 조각엔 한 가지만."; }
-    else if(!isT){ cap.textContent="계획"; curEl.textContent=DAY_NAMES[dayIdx]+"요일 계획"; clk.textContent=dur(L.end-L.s); nx.textContent="그날이 되면 시계가 돈다."; }
-    else if(a>=0){ const r=L.rows[a], x=L.p[a]; cap.textContent=x.r?"지금 · 쉼":"지금"; curEl.textContent=nameOf(x);
-      clk.textContent=clock(r.t1*60-n); frac=(n-r.t0*60)/((r.t1-r.t0)*60); canDone=true;
-      const y=L.p[a+1]; nx.textContent=hhmm(r.t1)+"까지"+(y?" · 다음은 "+nameOf(y)+" "+dur(y.m):" · 마지막 조각");
-      const late=L.p.slice(0,a).filter(q=>!q.d&&!q.r).length; if(late){ warn.hidden=false; warn.textContent="앞 조각 "+late+"개가 남았다. 밀렸으면 '지금부터 다시'."; } }
-    else if(n<L.s*60){ cap.textContent="곧 시작"; curEl.textContent=nameOf(L.p[0]); clk.textContent=clock(L.s*60-n); nx.textContent=hhmm(L.s)+" 시작"; }
-    else { const undone=L.p.filter(q=>!q.d&&!q.r).length; cap.textContent="조각 끝"; curEl.textContent=undone?"못 끝낸 조각 "+undone+"개":"이 칸의 조각을 다 했다";
-      clk.textContent=n<L.w[1]*60?clock(L.w[1]*60-n):"0:00"; nx.textContent=n<L.w[1]*60?"칸 끝까지 남은 시간":"칸이 끝났다."; canDone=undone>0; }
+    if(!L.p.length){ put(cap,isT?"이 칸":"계획"); put(curEl,"내 단위로 나눈다"); put(clk,dur(Math.max(0,free))); put(nx,"한 조각엔 한 가지만."); }
+    else if(!isT){ put(cap,"계획"); put(curEl,DAY_NAMES[dayIdx]+"요일 계획"); put(clk,dur(L.end-L.s)); put(nx,"그날이 되면 시계가 돈다."); }
+    else if(a>=0){ const r=L.rows[a], x=L.p[a]; put(cap,x.r?"지금 · 쉼":"지금"); put(curEl,nameOf(x));
+      put(clk,clock(r.t1*60-n)); frac=(n-r.t0*60)/((r.t1-r.t0)*60); canDone=true;
+      const y=L.p[a+1]; put(nx,hhmm(r.t1)+"까지"+(y?" · 다음은 "+nameOf(y)+" "+dur(y.m):" · 마지막 조각"));
+      const late=L.p.slice(0,a).filter(q=>!q.d&&!q.r).length; if(late){ warn.hidden=false; warn.textContent="앞 조각 "+late+"개가 남았다. 밀렸으면 ‘지금부터 다시’."; } }
+    else if(n<L.s*60){ put(cap,"곧 시작"); put(curEl,nameOf(L.p[0])); put(clk,clock(L.s*60-n)); put(nx,hhmm(L.s)+" 시작"); }
+    else { const undone=L.p.filter(q=>!q.d&&!q.r).length; put(cap,"조각 끝"); put(curEl,undone?"못 끝낸 조각 "+undone+"개":"이 칸의 조각을 다 했다");
+      put(clk,n<L.w[1]*60?clock(L.w[1]*60-n):"0:00"); put(nx,n<L.w[1]*60?"칸 끝까지 남은 시간":"칸이 끝났다."); canDone=undone>0; }
     clk.classList.toggle("words",!/^[\d:]+$/.test(clk.textContent));   // 숫자 시계가 아닌 글(3시간 10분)은 작게
     // 마침 기록: 시간이 다 됐거나 '했음'을 누른 공부 조각 가운데 아직 적지 않은 것
     const fi=isT?L.p.findIndex((q,i)=>!q.r&&!q.f&&q.x<0&&!later.has(dk.id+"|"+i)&&(q.d||L.rows[i].t1*60<=n)):-1;
@@ -212,10 +216,15 @@ const DESK=(()=>{
     document.querySelector(".dk-focus").classList.toggle("finning",fi>=0);   // 기록하는 동안에는 시계·안내를 접는다
     const back=$("dkBack"); back.hidden=fi>=0||Date.now()>backUntil;
     if(xs>=0&&fi<0){ back.hidden=false; back.innerHTML='실험 '+(L.p[xs].x+1)+'회차 끝. <button type="button" class="dk-btn" data-xa="open">실험 기록하기</button>'; }
-    else if(!back.hidden) back.textContent="한 걸음 물러나 방금 조각이 전체의 어디에 놓일지 본다. 판정은 내일 아침에.";
-    const firstEl=$("dkFirst"), last=isT?history().filter(e=>e.x.f&&e.x.nx&&!(e.date===cur.date&&e.id===dk.id&&e.i===a)).pop():null;
+    else if(!back.hidden) back.textContent="한 걸음 물러나 방금 조각이 전체에서 어디에 놓일지 본다. 판정은 내일 아침에.";
+    const goalEl=$("dkGoal"), curGoal=isT&&a>=0&&!L.p[a].r&&L.p[a].g?L.p[a].g:"";
+    goalEl.hidden=!curGoal||fi>=0; if(curGoal) put(goalEl,"남길 것 · "+curGoal);
+    const entries=isT?history():[];
+    const firstEl=$("dkFirst"), last=isT?entries.filter(e=>e.x.f&&e.x.nx&&!(e.date===cur.date&&e.id===dk.id&&e.i===a)).pop():null;
     firstEl.hidden=!last||fi>=0; if(last) put(firstEl,"지난번 첫 행동 · "+last.x.nx);
-    const rw=isT?restWarn():""; if(rw){ warn.hidden=false; warn.textContent=(warn.textContent&&!warn.hidden?warn.textContent+" ":"")+rw; }
+    const stairEl=$("dkStair"), stairs=isT&&typeof JOURNEY.stairs==="function"?JOURNEY.stairs():[], topStair=stairs.length?stairs[stairs.length-1]:null;
+    stairEl.hidden=!topStair||fi>=0; if(topStair) put(stairEl,"남긴 계단 · "+topStair.step);
+    const rw=isT?restWarn(entries):""; if(rw){ warn.hidden=false; warn.textContent=(warn.textContent&&!warn.hidden?warn.textContent+" ":"")+rw; }
     document.querySelector(".dk-acts").hidden=!L.p.length||fi>=0;
     bar.style.transform="scaleX("+Math.max(0,Math.min(1,frac)).toFixed(4)+")";
     // 지금부터 다시: 밀린 조각이나 다음 조각을 지금 시작하게 민다. 지금 하고 있는(안 끝낸) 조각을 늘리는 데는 쓰지 않는다
@@ -245,6 +254,7 @@ const DESK=(()=>{
     const li=e.target.closest(".dk-row"); if(!li) return; const x=cur.plan.b[dk.id].p[+li.dataset.i]; if(!x) return;
     if(e.target.classList.contains("dk-min")){ const v=Math.round(+e.target.value); if(Number.isFinite(v)&&v>=1) x.m=Math.min(600,v); }
     else if(e.target.classList.contains("dk-title")) x.t=e.target.value;
+    else if(e.target.classList.contains("dk-goal-in")) x.g=e.target.value;
     else if(e.target.classList.contains("dk-note")){ x.n=e.target.value; grow(e.target); }
     else return;
     dirty(); paint();
@@ -259,7 +269,7 @@ const DESK=(()=>{
     if(e.target.closest(".dk-sum")){ renderList(i===openRow?-1:i); return; }   // 줄을 누르면 펼치고, 다시 누르면 접는다
     const btn=e.target.closest("[data-act]"); if(!btn) return;
     const p=cur.plan.b[dk.id].p, x=p[i], act=btn.dataset.act; let open=-1;
-    if(act==="split"){ if(x.m<2) return; const a=x.m>=10?Math.max(5,round5(x.m/2)):Math.ceil(x.m/2); p.splice(i,1,{...x,m:a},{...x,m:x.m-a,n:"",d:0}); open=i+1; }
+    if(act==="split"){ if(x.m<2) return; const a=x.m>=10?Math.max(5,round5(x.m/2)):Math.ceil(x.m/2); p.splice(i,1,{...x,m:a},{...x,m:x.m-a,g:"",n:"",d:0}); open=i+1; }
     else if(act==="up"){ if(!i) return; [p[i-1],p[i]]=[p[i],p[i-1]]; open=i-1; }
     else if(act==="del"){ p.splice(i,1); if(!p.length) delete cur.plan.b[dk.id]; }
     else if(act!=="close") return;
@@ -287,7 +297,7 @@ const DESK=(()=>{
   });
   $("dkClear").addEventListener("click",e=>{ const q=e.currentTarget;   // 두 번 눌러야 지운다
     if(clearArm&&Date.now()-clearArm<4000){ delete cur.plan.b[dk.id]; clearArm=0; q.textContent="조각 전부 지우기"; dirty(); renderList(); }
-    else { clearArm=Date.now(); q.textContent="정말 지울까? 한 번 더 누르기"; setTimeout(()=>{ if(clearArm&&Date.now()-clearArm>=3900){ clearArm=0; q.textContent="조각 전부 지우기"; } },4000); } });
+    else { clearArm=Date.now(); q.textContent="한 번 더 눌러 지우기"; setTimeout(()=>{ if(clearArm&&Date.now()-clearArm>=3900){ clearArm=0; q.textContent="조각 전부 지우기"; } },4000); } });
   /* 지금 조각 단추 */
   $("dkDone").addEventListener("click",()=>{
     const b=block(), L=layout(b), a=active(L), p=L.p;
@@ -307,27 +317,42 @@ const DESK=(()=>{
   $("dkFinLater").addEventListener("click",()=>{ later.add(dk.id+"|"+finIdx); $("dkFin").hidden=true; paint(); });
 
   /* 어제 조각 판정: 다음 날 아침, 파일을 열기 전에. 셋 다 예여야 쓸 수 있는 조각이다 */
-  function toJudge(){ const t=JOURNEY.todayKey(); return history().filter(e=>e.date<t&&e.x.f&&!e.x.j&&e.x.x<0); }
-  const Q3=[["제 기능을 하는가","미리 정한 완료 조건을 채웠다"],["혼자 성립하는가","덧붙이는 설명 없이도 읽히거나 들린다"],["들어갈 자리가 있는가","전체 목차나 곡 구성에서 놓일 곳을 짚을 수 있다"]];
+  function toJudge(entries=history()){ const t=JOURNEY.todayKey(); return entries.filter(e=>e.date<t&&e.x.f&&!e.x.j&&e.x.x<0); }
+  const Q3=[["제 기능을 하는가","미리 정한 남길 것을 실제로 세웠다"],["혼자 성립하는가","옮겨 적기가 아니라 내 말·손으로 설명 없이도 선다"],["들어갈 자리가 있는가","전체 목차나 구성에서 놓일 곳을 짚을 수 있다"]];
+  const Q3_TAG=["기능","독립","자리"];
   function renderJudge(){
-    const el=$("dkJudge"), items=today()?toJudge():[];
+    const el=$("dkJudge"), entries=today()?history():[], items=toJudge(entries);
     el.hidden=!items.length; if(!items.length){ el.innerHTML=""; return; }
-    const usable=history().filter(e=>e.x.j==="111").length;
+    const usable=entries.filter(e=>e.x.j==="111").length;
     el.innerHTML='<h3>어제 조각 판정 <small>파일을 열기 전에 · 셋 다 예여야 쓸 수 있다'+(usable?' · 이번 주 쓸 수 있는 조각 '+usable+'개':'')+'</small></h3>'+
       items.map((e,n)=>{ const q=e.x.c&&typeof QUARRY!=="undefined"?QUARRY.quarryOfDate(e.date):null, slots=q&&q.outline?q.outline.split("\n").map(v=>v.trim()).filter(Boolean):[];
-        return '<form class="dk-jrow" data-date="'+e.date+'" data-id="'+e.id+'" data-i="'+e.i+'"><p class="dk-jname"><b>'+esc(nameOf(e.x))+'</b> <small>'+(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+' '+hhmm(e.t0)+'</small></p>'+
-          Q3.map(([qq,hint],k)=>'<fieldset class="dk-q"><legend>'+(k+1)+'. '+qq+' <small>'+hint+'</small></legend>'+
+        return '<form class="dk-jrow" data-date="'+e.date+'" data-id="'+e.id+'" data-i="'+e.i+'" data-q="'+esc(q?q.id:"")+'"><p class="dk-jname"><b>'+esc(nameOf(e.x))+'</b> <small>'+(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+' '+hhmm(e.t0)+'</small></p>'+
+          (e.x.g?'<p class="dk-jgoal">남길 것 · '+esc(e.x.g)+'</p>':"")+
+          Q3.map(([qq,hint],k)=>'<fieldset class="dk-q"><legend>'+(k+1)+'. '+qq+' <small>'+(k===0&&e.x.g?"어제 적은 남길 것을 실제로 세웠다":hint)+'</small></legend>'+
             (k===2&&slots.length?'<select name="q2" aria-label="들어갈 자리"><option value="">고른다</option>'+slots.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'<option value="-">자리가 없다</option></select>'
-              :'<label><input type="radio" name="q'+k+'" value="1" required><span>예</span></label><label><input type="radio" name="q'+k+'" value="0"><span>아니오</span></label>')+'</fieldset>').join("")+
+              :'<label><input type="radio" name="q'+k+'" value="1" required><span>예</span></label><label><input type="radio" name="q'+k+'" value="0"><span>아니요</span></label>')+'</fieldset>').join("")+
+          '<label class="dk-jstep" hidden><span>계단 한 줄 <small>어디서 막혔고 다음엔 무엇을 바꿀지</small></span><input name="step" type="text" maxlength="160" placeholder="예: 경계 조건을 빼먹었다. 다음엔 예시 2개 먼저 적는다"></label>'+
           '<div class="dk-acts"><button type="submit" class="dk-btn dk-go">판정 저장</button></div></form>'; }).join("");
   }
-  $("dkJudge").addEventListener("submit",e=>{ e.preventDefault(); const f=e.target, d=new FormData(f), date=f.dataset.date, id=f.dataset.id, i=+f.dataset.i;
+  $("dkJudge").addEventListener("change",e=>{
+    const f=e.target.closest(".dk-jrow"); if(!f) return;
+    const d=new FormData(f), sel3=f.querySelector('select[name="q2"]'), v2=d.get("q2");
+    const missed=d.get("q0")==="0"||d.get("q1")==="0"||(sel3?v2==="-":v2==="0");
+    const stEl=f.querySelector(".dk-jstep"); if(stEl) stEl.hidden=!missed;
+  });
+  $("dkJudge").addEventListener("submit",e=>{ e.preventDefault(); const f=e.target, d=new FormData(f), date=f.dataset.date, id=f.dataset.id, i=+f.dataset.i, qid=f.dataset.q||"";
     const sel3=f.querySelector('select[name="q2"]'), v2=d.get("q2"), slot=sel3&&v2&&v2!=="-"?String(v2):"";
     const ans=[d.get("q0"),d.get("q1"),sel3?(v2?(v2==="-"?"0":"1"):null):v2];
     if(ans.some(v=>v==null||v==="")){ (sel3&&!v2?sel3:f.querySelector("input:invalid"))?.focus(); return; }   // 셋 다 골라야 저장된다
-    let title="";
-    editPlan(date,plan=>{ const x=plan.b[id]&&plan.b[id].p[i]; if(!x) return; x.j=ans.join(""); x.pl=slot; title=nameOf(x); });
-    if(slot&&typeof QUARRY!=="undefined") QUARRY.place(date,slot,title,ans.join("")==="111");
+    const ok=ans.join("")==="111", step=ok?"":String(d.get("step")||"").trim().slice(0,160);
+    let title="", goal="";
+    editPlan(date,plan=>{ const x=plan.b[id]&&plan.b[id].p[i]; if(!x) return; x.j=ans.join(""); x.pl=slot; if(step) x.st=step; title=nameOf(x); goal=x.g||""; });
+    if(slot&&typeof QUARRY!=="undefined") QUARRY.place(date,slot,title,ok);
+    if(!ok&&step&&typeof JOURNEY.saveStairs==="function"){
+      const why=ans.map((v,k)=>v==="0"?Q3_TAG[k]:"").filter(Boolean).join("·");
+      const list=JOURNEY.stairs(); list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:title,g:goal,why,step,date,q:qid});
+      Promise.resolve(JOURNEY.saveStairs(list)).catch(err=>console.error(err));
+    }
     renderJudge(); paint(); });
   $("dkResync").addEventListener("click",()=>{   // 아직 안 한 첫 조각이 지금 시작되게 시작 시각을 민다
     const b=block(), L=layout(b), k=L.p.findIndex(q=>!q.d); if(k<0||!today()) return;
@@ -364,7 +389,7 @@ const DESK=(()=>{
       if(n>=prevPiece.t1*60&&n<prevPiece.t1*60+90){ if(store.get("oi.chime")!=="0") beep();
         const t=$("dkToast"); t.textContent="정해 둔 시각이다. 여기서 멈춘다. ("+prevPiece.name+")"+(np?" 다음은 "+np.name:""); t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ t.hidden=true; },20000); } }
     prevPiece=np;
-    if(dk) paint();
+    if(dk){ if(!document.hidden) paint(); }
     else { const m=Math.floor(nowSec()/60); if(m!==lastMin){ lastMin=m; if(!walking) sync(); } }
   }
   setInterval(tick,1000);
@@ -373,7 +398,7 @@ const DESK=(()=>{
   function unlock(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){ flush(); return; }
-    if(dk){ wake=null; lockScreen(); return; }
+    if(dk){ paint(); wake=null; lockScreen(); return; }
     // 다른 기기에서 고친 계획 받기(이 기기에서 고치는 중이 아닐 때만)
     const date=cur.date; if(!date||saveT) return;
     Promise.resolve(JOURNEY.refreshPlan(date)).then(ch=>{ if(ch&&!dk&&!saveT&&cur.date===date){ cur.date=null; sync(); decorate(); } }).catch(()=>{});
@@ -388,9 +413,25 @@ const DESK=(()=>{
     addPieces(pieces){
       if(!isToday()) return "오늘을 먼저 고른다.";
       const id=nowId()||sel, b=byId(id); if(!win(b)) return "지금 칸에 시간이 없다.";
-      load(JOURNEY.todayKey()); const bp=ensure(b); bp.p.push(...pieces.map(x=>Object.assign({n:"",d:0,r:0,c:0,f:0,b:-1,nx:"",sl:0,j:"",pl:""},x)));
+      load(JOURNEY.todayKey()); const bp=ensure(b); bp.p.push(...pieces.map(x=>Object.assign({g:"",n:"",d:0,r:0,c:0,f:0,b:-1,nx:"",sl:0,j:"",pl:"",st:""},x)));
       dirty(); flush(); openDesk(id); return ""; },
     history:()=>history(),
+    /* 아침 계획(morning.js)을 오늘 계획에 넣는다. rows: [{id, t}] 칸마다 한 줄, main: 남길 것을 할 칸.
+       조각이 없는 칸에는 남은 시간 전체를 한 조각으로 올리고(책상에서 나중에 쪼갠다), 이미 조각이 있으면 건드리지 않는다.
+       남길 것(g)은 main 칸의 첫 공부 조각에 붙는다. am은 계획 문서에 같이 저장된다(QR 열림 판정). */
+    applyMorning({g,rows,main,am}){
+      const date=JOURNEY.todayKey(); load(date); clearTimeout(saveT); saveT=0;
+      for(const {id,t} of rows){
+        const b=byId(id), w=win(b), text=String(t||"").trim()||(id===main?g:"");
+        if(!w||!text) continue;
+        const has=cur.plan.b[id]&&cur.plan.b[id].p.length;
+        if(has){ if(id===main){ const x=cur.plan.b[id].p.find(x=>!x.r&&!x.d); if(x&&!x.g) x.g=g; } continue; }
+        const bp=ensure(b), m=w[1]-bp.s; if(m<5) continue;
+        bp.p.push({m,t:text.slice(0,120),g:id===main?g:"",n:"",d:0,r:0,c:0,f:0,b:-1,nx:"",sl:0,j:"",pl:"",st:"",x:-1,ph:""});
+      }
+      for(const id of Object.keys(cur.plan.b)) if(!cur.plan.b[id].p.length) delete cur.plan.b[id];
+      const p=Promise.resolve(JOURNEY.savePlan(date,{b:cur.plan.b,park:cur.plan.park,am}));
+      QUARRY.sync(); sync(); return p; },
     /* 책상을 편 채 페이지를 떠났고 지금 조각이 진행 중이면, 다시 열었을 때 책상부터 보인다 */
     restore(){ if(store.get("oi.desk")!=="1"||dk) return; load(selectedDate()); const np=sceneMode==="day"&&nowPiece();
       if(np) openDesk(np.key.split("|")[0],true); else store.set("oi.desk","0"); },

@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>읽기</title>
+<!--@FONT@-->
+<!--@TOKENS@-->
+<style>
+/* 페이지 전용 배치와 컴포넌트 — 토큰만 쓴다 */
+.wrap{max-width:680px;margin:0 auto;padding:var(--s-lg) var(--s-lg) var(--s-xxl)}
+@media (min-width:720px){.wrap{padding:var(--s-xl) var(--s-xl) var(--s-xxl)}}
+
+/* 머리 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-md);padding-bottom:var(--s-md);border-bottom:1px solid var(--c-line)}
+.brand{display:flex;align-items:center;gap:var(--s-sm);min-width:0}
+.brand-title{margin:0;font-size:var(--fs-title-sm);font-weight:600;line-height:1.3;letter-spacing:-.015em}
+.brand-date{font-size:var(--fs-label);color:var(--c-ink-mute)}
+.nav{display:flex;align-items:stretch;gap:0;border:1px solid var(--c-line-strong)}
+.nav-btn{min-height:var(--btn-h);padding:0 var(--s-lg);border:0;border-radius:var(--r-none);background:transparent;color:var(--c-ink-soft);font-size:var(--fs-sm);font-weight:500;cursor:pointer}
+.nav-btn + .nav-btn{border-left:1px solid var(--c-line-strong)}
+.nav-btn[aria-current="page"]{background:var(--c-selected);color:var(--c-ink);font-weight:600}
+@media (hover:hover){.nav-btn:hover:not([aria-current="page"]){background:var(--c-sheet);color:var(--c-ink)}}
+.phase-tag{font-size:var(--fs-label);color:var(--c-ink-soft);font-weight:500}
+
+/* 공통 블록 */
+main{padding-top:var(--s-xl)}
+.stack{display:flex;flex-direction:column;gap:var(--s-xl)}
+.stack-lg{display:flex;flex-direction:column;gap:var(--s-lg)}
+.stack-md{display:flex;flex-direction:column;gap:var(--s-md)}
+.stack-sm{display:flex;flex-direction:column;gap:var(--s-sm)}
+
+.plane{background:var(--c-surface);border:1px solid var(--c-line);padding:var(--s-xl)}
+.sheet{background:var(--c-sheet);border:1px solid var(--c-line);padding:var(--s-lg)}
+.warn-plane{background:var(--c-warn-tint);border:1px solid var(--c-warn-line);color:var(--c-warn);padding:var(--s-md) var(--s-lg);font-size:var(--fs-sm)}
+
+.eyebrow{margin:0;font-size:var(--fs-label);font-weight:500;color:var(--c-ink-mute);line-height:1.4}
+.sec-title{margin:0;font-size:var(--fs-title-md);font-weight:600;line-height:1.25;letter-spacing:-.025em}
+.sub-title{margin:0;font-size:var(--fs-title-sm);font-weight:600;line-height:1.3;letter-spacing:-.015em}
+.meta{margin:0;font-size:var(--fs-label);color:var(--c-ink-soft);line-height:1.45}
+.mute{color:var(--c-ink-mute)}
+.soft{color:var(--c-ink-soft)}
+.cap{margin:0;font-size:var(--fs-cap);color:var(--c-ink-mute);line-height:1.4}
+
+/* 입력 */
+.field{display:flex;flex-direction:column;gap:var(--s-xs);min-width:0}
+.field label{font-size:var(--fs-label);font-weight:500;color:var(--c-ink-soft)}
+.input,.textarea,.select{width:100%;min-height:var(--btn-h);padding:var(--s-sm) var(--s-md);border:1px solid var(--c-line-strong);border-radius:var(--r-none);background:var(--c-surface);color:var(--c-ink);font-size:var(--fs-lg);line-height:1.45}
+.input,.textarea{-webkit-appearance:none;appearance:none}
+.textarea{min-height:96px;resize:vertical}
+.input::placeholder,.textarea::placeholder{color:var(--c-ink-mute)}
+.input:focus-visible,.textarea:focus-visible,.select:focus-visible{outline:var(--focus);outline-offset:0;border-color:var(--c-primary)}
+
+/* 단추 확장 */
+.btn{border-radius:var(--r-none)}
+.btn-full{width:100%;min-height:calc(var(--btn-h) + var(--s-sm))}
+.btn-danger{background:var(--c-danger-tint);color:var(--c-danger);border-color:var(--c-danger)}
+@media (hover:hover){.btn-danger:not(:disabled):hover{background:var(--c-danger);color:var(--c-on-primary);border-color:var(--c-danger)}}
+.btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-sm)}
+.btn-row-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-sm)}
+.btn-row-between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-sm)}
+
+/* 책 줄과 서랍 */
+.book-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-md)}
+.book-id{min-width:0;flex:1 1 200px}
+.book-name{margin:0;font-size:var(--fs-title-sm);font-weight:600;line-height:1.3;letter-spacing:-.015em;word-break:keep-all}
+.book-author{margin:var(--s-xs) 0 0;font-size:var(--fs-label);color:var(--c-ink-mute)}
+
+.drawer{background:var(--c-sheet);border:1px solid var(--c-line);padding:var(--s-lg);display:flex;flex-direction:column;gap:var(--s-lg)}
+.book-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
+.book-item{display:flex;align-items:stretch;border-bottom:1px solid var(--c-line)}
+.book-pick{flex:1;min-height:var(--btn-h);padding:var(--s-sm) var(--s-md);border:0;border-radius:var(--r-none);background:transparent;text-align:left;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-md)}
+.book-pick[aria-current="true"]{background:var(--c-selected);font-weight:600}
+@media (hover:hover){.book-pick:hover:not([aria-current="true"]){background:var(--c-surface)}}
+.book-pick-page{font-size:var(--fs-label);color:var(--c-ink-mute);white-space:nowrap}
+
+/* 다음에 펼 곳 — 첫 화면의 중심 */
+.hero-page{display:flex;align-items:baseline;gap:var(--s-sm);margin:var(--s-sm) 0 0;line-height:1}
+.hero-num{font-size:var(--fs-clock);font-weight:200;letter-spacing:-.04em;line-height:1;color:var(--c-ink)}
+.hero-num.long{font-size:var(--fs-title-lg);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.hero-unit{font-size:var(--fs-title-sm);font-weight:500;color:var(--c-ink-soft)}
+.hero-cue{margin:var(--s-lg) 0 0;padding-top:var(--s-md);border-top:1px solid var(--c-line);font-size:var(--fs-lg);color:var(--c-ink);line-height:1.5;word-break:keep-all}
+.hero-carry{margin:var(--s-md) 0 0;font-size:var(--fs-label);color:var(--c-ink-mute)}
+
+/* 시간 선택 분할판 */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--c-line-strong)}
+.seg-btn{min-height:var(--btn-h);padding:0 var(--s-sm);border:0;border-radius:var(--r-none);background:var(--c-surface);color:var(--c-ink-soft);font-size:var(--fs-md);font-weight:500;cursor:pointer}
+.seg-btn + .seg-btn{border-left:1px solid var(--c-line-strong)}
+.seg-btn[aria-pressed="true"]{background:var(--c-selected);color:var(--c-ink);font-weight:600}
+@media (hover:hover){.seg-btn:hover:not([aria-pressed="true"]){background:var(--c-sheet);color:var(--c-ink)}}
+
+/* 직전 한 줄 */
+.last-line{padding-top:var(--s-lg);border-top:1px solid var(--c-line);display:flex;flex-direction:column;gap:var(--s-sm)}
+.last-line-text{margin:0;font-size:var(--fs-md);color:var(--c-ink-soft);line-height:1.55;word-break:keep-all}
+
+/* 읽는 중 시계 */
+.clock-plane{background:var(--c-surface);border:1px solid var(--c-line);padding:var(--s-xl);display:flex;flex-direction:column;gap:var(--s-sm)}
+.clock-val{margin:0;font-size:var(--fs-clock);font-weight:200;line-height:1;letter-spacing:-.04em;color:var(--c-ink)}
+.clock-sub{margin:0;font-size:var(--fs-sm);color:var(--c-ink-soft)}
+
+/* 모르는 말 빠른 적기 */
+.capture-form{display:grid;grid-template-columns:1fr 84px auto;gap:var(--s-sm);align-items:end}
+@media (max-width:460px){.capture-form{grid-template-columns:1fr 80px}.capture-form .capture-submit{grid-column:1 / -1}}
+.status-line{min-height:1.4em;margin:0;font-size:var(--fs-cap);color:var(--c-ink-mute)}
+
+/* 적은 말 목록 (읽는 중) */
+.word-mini-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
+.word-mini-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-md);padding:var(--s-sm) 0;border-bottom:1px solid var(--c-line)}
+.word-mini-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-sm);min-width:0}
+.word-term{font-size:var(--fs-md);font-weight:600;color:var(--c-ink);word-break:keep-all}
+.word-pages{font-size:var(--fs-label);color:var(--c-ink-mute)}
+
+/* 마무리 1-2-3 단계 줄 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--c-line);background:var(--c-sheet)}
+.step-item{padding:var(--s-sm) var(--s-md);font-size:var(--fs-label);color:var(--c-ink-mute);display:flex;align-items:center;gap:var(--s-xs);min-width:0}
+.step-item + .step-item{border-left:1px solid var(--c-line)}
+.step-item.active{background:var(--c-surface);color:var(--c-ink);font-weight:600}
+.step-item.done{color:var(--c-ink-soft)}
+.step-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 찾기 시계 줄 */
+.lookup-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-md);background:var(--c-sheet);border:1px solid var(--c-line);padding:var(--s-md) var(--s-lg)}
+.lookup-clock{font-size:var(--fs-title-md);font-weight:600;letter-spacing:-.02em;color:var(--c-ink)}
+
+/* 찾기 카드 */
+.lookup-list{display:flex;flex-direction:column;gap:var(--s-md)}
+.lookup-card{background:var(--c-surface);border:1px solid var(--c-line);padding:var(--s-lg);display:flex;flex-direction:column;gap:var(--s-md)}
+.lookup-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-sm)}
+.lookup-grid{display:grid;grid-template-columns:1fr;gap:var(--s-md)}
+@media (min-width:600px){.lookup-grid{grid-template-columns:1.4fr 1fr}}
+
+/* 노트 */
+.notes-sec{display:flex;flex-direction:column;gap:var(--s-md)}
+.notes-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-sm);padding-bottom:var(--s-sm);border-bottom:1px solid var(--c-line-strong)}
+.filter-group{display:flex;align-items:stretch;border:1px solid var(--c-line-strong)}
+.filter-btn{min-height:var(--btn-h);padding:0 var(--s-md);border:0;border-radius:var(--r-none);background:var(--c-surface);color:var(--c-ink-soft);font-size:var(--fs-sm);font-weight:500;cursor:pointer}
+.filter-btn + .filter-btn{border-left:1px solid var(--c-line-strong)}
+.filter-btn[aria-pressed="true"]{background:var(--c-selected);color:var(--c-ink);font-weight:600}
+@media (hover:hover){.filter-btn:hover:not([aria-pressed="true"]){background:var(--c-sheet);color:var(--c-ink)}}
+
+.toggle-btn{min-height:var(--btn-h);padding:0 var(--s-md);border:1px solid var(--c-line-strong);border-radius:var(--r-none);background:var(--c-surface);color:var(--c-ink);font-size:var(--fs-sm);font-weight:500;cursor:pointer}
+.toggle-btn[aria-pressed="true"]{background:var(--c-selected);border-color:var(--c-primary);font-weight:600}
+@media (hover:hover){.toggle-btn:hover:not([aria-pressed="true"]){background:var(--c-sheet)}}
+
+.note-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.note-row{padding:var(--s-md) 0;border-bottom:1px solid var(--c-line);display:flex;flex-direction:column;gap:var(--s-sm)}
+.note-row-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-sm)}
+.note-text{margin:0;font-size:var(--fs-md);color:var(--c-ink);line-height:1.55;word-break:keep-all}
+.note-source{margin:0;font-size:var(--fs-label);color:var(--c-ink-mute)}
+.mask-btn{align-self:flex-start;min-height:var(--btn-h);padding:0 var(--s-md);border:1px solid var(--c-line-strong);border-radius:var(--r-none);background:var(--c-sheet);color:var(--c-ink-soft);font-size:var(--fs-sm);cursor:pointer}
+@media (hover:hover){.mask-btn:hover{background:var(--c-selected);color:var(--c-ink)}}
+
+.md-box{background:var(--c-surface);border:1px solid var(--c-line);padding:var(--s-lg);display:flex;flex-direction:column;gap:var(--s-sm)}
+.md-pre{width:100%;min-height:220px;padding:var(--s-md);border:1px solid var(--c-line);border-radius:var(--r-none);background:var(--c-sheet);color:var(--c-ink);font-family:var(--f-sans);font-size:var(--fs-sm);line-height:1.55;resize:vertical}
+
+.form-grid{display:grid;grid-template-columns:1fr;gap:var(--s-md)}
+@media (min-width:560px){.form-grid-2{grid-template-columns:1fr 1fr}.form-grid-page{grid-template-columns:120px 1fr}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span id="now-dot" class="pt" hidden aria-hidden="true"></span>
+      <h1 class="brand-title">읽기</h1>
+      <span id="today-date" class="brand-date tnum"></span>
+    </div>
+    <nav id="main-nav" class="nav" aria-label="화면 이동">
+      <button type="button" class="nav-btn" data-view="now" aria-current="page">지금</button>
+      <button type="button" class="nav-btn" data-view="notes">노트</button>
+    </nav>
+    <span id="phase-tag" class="phase-tag" hidden></span>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const K = {
+    books: 'rt.reading.books',
+    current: 'rt.reading.current',
+    session: 'rt.reading.session',
+    pref: 'rt.reading.pref'
+  };
+
+  const DURATIONS = [15, 25, 40];
+  const LOOKUP_MIN = 5;
+
+  function kstToday(d = new Date()) {
+    const k = new Date(d.getTime() + 9 * 3600000);
+    return k.toISOString().slice(0, 10);
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      if (value === null || value === undefined) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normTerm(s) {
+    return String(s || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function termKey(s) {
+    return normTerm(s).toLowerCase();
+  }
+
+  function normPage(s) {
+    return String(s == null ? '' : s).trim();
+  }
+
+  function sortPages(pages) {
+    const uniq = Array.from(new Set(pages.map(normPage).filter(Boolean)));
+    const allNum = uniq.every(p => /^\d+$/.test(p));
+    if (allNum) uniq.sort((a, b) => Number(a) - Number(b));
+    return uniq;
+  }
+
+  function formatPages(pages) {
+    const list = sortPages(pages || []);
+    return list.length ? list.join(', ') + '쪽' : '';
+  }
+
+  function fmtClock(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  // 상태 초기화
+  function initBooks() {
+    const raw = localStorage.getItem(K.books);
+    if (raw === null) {
+      const starter = [{
+        id: 'b_eupalinos',
+        title: '에우팔리노스 또는 건축가',
+        author: '폴 발레리',
+        nextPage: '1',
+        cue: '',
+        updatedAt: kstToday(),
+        lines: [],
+        words: []
+      }];
+      writeJSON(K.books, starter);
+      writeJSON(K.current, starter[0].id);
+      return starter;
+    }
+    const parsed = readJSON(K.books, []);
+    return Array.isArray(parsed) ? parsed : [];
+  }
+
+  const state = {
+    books: initBooks(),
+    currentBookId: readJSON(K.current, null),
+    session: readJSON(K.session, null),
+    pref: Object.assign({ durationMin: 25 }, readJSON(K.pref, {})),
+    view: location.hash === '#notes' ? 'notes' : 'now',
+    // UI 임시 상태
+    drawerOpen: false,
+    drawerMode: 'list', // 'list' | 'add' | 'edit'
+    deleteBookArmId: null,
+    captureStatus: '',
+    lastPageHint: '',
+    cancelArm: false,
+    // 노트 UI 상태
+    wordFilter: 'all', // 'all' | 'pending'
+    hideMeaning: false,
+    revealedIds: new Set(),
+    editWordId: null,
+    deleteWordArmId: null,
+    editLineId: null,
+    deleteLineArmId: null,
+    addWordOpen: false,
+    mdOpen: false,
+    copyStatus: ''
+  };
+
+  function ensureCurrentBook() {
+    if (!state.books.length) {
+      state.currentBookId = null;
+      return null;
+    }
+    let b = state.books.find(x => x.id === state.currentBookId);
+    if (!b) {
+      b = state.books[0];
+      state.currentBookId = b.id;
+      writeJSON(K.current, b.id);
+    }
+    return b;
+  }
+
+  function getBook(id) {
+    return state.books.find(x => x.id === id) || null;
+  }
+
+  function saveBooks() {
+    writeJSON(K.books, state.books);
+  }
+
+  function saveCurrent() {
+    writeJSON(K.current, state.currentBookId);
+  }
+
+  function saveSession() {
+    writeJSON(K.session, state.session);
+  }
+
+  function savePref() {
+    writeJSON(K.pref, state.pref);
+  }
+
+  // 유효하지 않은 세션 정리
+  if (state.session && !getBook(state.session.bookId)) {
+    state.session = null;
+    saveSession();
+  }
+
+  // 시계 루프 (1초마다 글자만 갱신, 탭 숨으면 중지)
+  let timerId = null;
+  let lastOverState = null;
+
+  function updateClockDOM() {
+    const ses = state.session;
+    if (!ses) return;
+
+    if (ses.phase === 'reading') {
+      const clockEl = document.getElementById('read-clock');
+      const subEl = document.getElementById('read-clock-sub');
+      if (!clockEl) return;
+      const totalMs = (ses.durationMin || 25) * 60000;
+      const elapsedMs = Math.max(0, Date.now() - ses.startedAt);
+      if (elapsedMs < totalMs) {
+        const remSec = Math.ceil((totalMs - elapsedMs) / 1000);
+        clockEl.textContent = fmtClock(remSec);
+        if (subEl) subEl.textContent = '남은 시간 · 정한 시간 ' + ses.durationMin + '분';
+      } else {
+        const overSec = Math.floor((elapsedMs - totalMs) / 1000);
+        clockEl.textContent = '00:00';
+        if (subEl) subEl.textContent = '정한 시간이 지났다 · +' + fmtClock(overSec);
+      }
+    } else if (ses.phase === 'closing-2') {
+      const clockEl = document.getElementById('lookup-clock');
+      const bannerEl = document.getElementById('lookup-timeout-banner');
+      const nextBtn = document.getElementById('closing2-next');
+      if (!clockEl) return;
+      const totalMs = (ses.lookupMin || LOOKUP_MIN) * 60000;
+      const elapsedMs = Math.max(0, Date.now() - ses.lookupStartedAt);
+      const isOver = elapsedMs >= totalMs;
+      if (!isOver) {
+        const remSec = Math.ceil((totalMs - elapsedMs) / 1000);
+        clockEl.textContent = fmtClock(remSec);
+      } else {
+        clockEl.textContent = '00:00';
+      }
+      if (bannerEl) bannerEl.hidden = !isOver;
+      if (nextBtn && lastOverState !== isOver) {
+        lastOverState = isOver;
+        updateClosing2NextLabel();
+      }
+    }
+  }
+
+  function updateClosing2NextLabel() {
+    const nextBtn = document.getElementById('closing2-next');
+    const ses = state.session;
+    if (!nextBtn || !ses || ses.phase !== 'closing-2') return;
+    const book = getBook(ses.bookId);
+    const pendingCount = book ? getLookupWordLists(book, ses).all.filter(w => !w.meaning.trim()).length : 0;
+    const isOver = (Date.now() - ses.lookupStartedAt) >= (ses.lookupMin || LOOKUP_MIN) * 60000;
+    if (isOver && pendingCount > 0) {
+      nextBtn.textContent = '남은 말 넘기고 다음';
+    } else if (pendingCount > 0) {
+      nextBtn.textContent = '남은 말 두고 다음';
+    } else {
+      nextBtn.textContent = '다음';
+    }
+  }
+
+  function syncTimerLoop() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    const ses = state.session;
+    const needsTick = ses && (ses.phase === 'reading' || ses.phase === 'closing-2');
+    if (needsTick && !document.hidden) {
+      updateClockDOM();
+      timerId = setInterval(updateClockDOM, 1000);
+    }
+  }
+
+  document.addEventListener('visibilitychange', syncTimerLoop);
+
+  window.addEventListener('hashchange', () => {
+    if (state.session) return;
+    const target = location.hash === '#notes' ? 'notes' : 'now';
+    if (state.view !== target) {
+      state.view = target;
+      render();
+    }
+  });
+
+  // 도우미: 찾기 대상 목록
+  function getLookupWordLists(book, ses) {
+    const idSet = new Set(ses.wordIds || []);
+    const sessionWords = [];
+    for (const id of (ses.wordIds || [])) {
+      const w = book.words.find(x => x.id === id);
+      if (w) sessionWords.push(w);
+    }
+    const carryWords = book.words.filter(w => !idSet.has(w.id) && !w.meaning.trim());
+    return {
+      sessionWords,
+      carryWords,
+      all: sessionWords.concat(carryWords)
+    };
+  }
+
+  // 마크다운 내보내기
+  function buildMarkdown(book) {
+    const out = [];
+    out.push('# ' + book.title);
+    if (book.author) out.push(book.author);
+    out.push('');
+    const nextStr = (book.nextPage ? book.nextPage + '쪽' : '미정') + (book.cue ? ' — ' + book.cue : '');
+    out.push('- 다음에 펼 곳: ' + nextStr);
+    if (book.updatedAt) out.push('- 마지막 기록: ' + book.updatedAt);
+    out.push('');
+    out.push('## 내 말로 한 줄');
+    out.push('');
+    if (!book.lines.length) {
+      out.push('- (아직 없음)');
+    } else {
+      for (const l of book.lines) {
+        const span = l.startPage && l.endPage
+          ? (l.startPage === l.endPage ? l.startPage + '쪽' : l.startPage + '–' + l.endPage + '쪽')
+          : (l.endPage ? l.endPage + '쪽' : (l.startPage ? l.startPage + '쪽' : ''));
+        const head = l.date + (span ? ' (' + span + ')' : '');
+        out.push('- ' + head + ': ' + l.text);
+      }
+    }
+    out.push('');
+    out.push('## 모르는 말');
+    out.push('');
+    if (!book.words.length) {
+      out.push('- (아직 없음)');
+    } else {
+      for (const w of book.words) {
+        const pg = formatPages(w.pages);
+        const pgPart = pg ? ' (' + pg + ')' : '';
+        const body = w.meaning.trim()
+          ? w.meaning.trim() + (w.source.trim() ? ' — ' + w.source.trim() : '')
+          : '(아직 안 찾음)';
+        out.push('- **' + w.term + '**' + pgPart + ': ' + body);
+      }
+    }
+    return out.join('\n');
+  }
+
+  // 헤더 갱신
+  function renderHeader() {
+    document.getElementById('today-date').textContent = kstToday();
+    const dot = document.getElementById('now-dot');
+    const nav = document.getElementById('main-nav');
+    const tag = document.getElementById('phase-tag');
+
+    if (state.session) {
+      dot.hidden = false;
+      nav.hidden = true;
+      tag.hidden = false;
+      const labels = {
+        'reading': '읽는 중',
+        'closing-1': '마무리 1/3',
+        'closing-2': '마무리 2/3',
+        'closing-3': '마무리 3/3'
+      };
+      tag.textContent = labels[state.session.phase] || '';
+    } else {
+      dot.hidden = true;
+      nav.hidden = false;
+      tag.hidden = true;
+      nav.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+    }
+  }
+
+  // 첫 화면 (idle)
+  function renderIdle() {
+    const book = ensureCurrentBook();
+
+    if (!book) {
+      return `
+        <div class="stack">
+          <section class="plane stack-lg" aria-labelledby="empty-h">
+            <div class="stack-sm">
+              <p class="eyebrow">읽을 책</p>
+              <h2 id="empty-h" class="sec-title">등록된 책이 없다</h2>
+              <p class="meta">지금 읽을 책 한 권을 넣으면 바로 시작한다.</p>
+            </div>
+            <form id="first-book-form" class="stack-md">
+              <div class="field">
+                <label for="fb-title">책 이름</label>
+                <input id="fb-title" name="title" class="input" type="text" required placeholder="예: 에우팔리노스 또는 건축가" autocomplete="off">
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="fb-author">지은이 (선택)</label>
+                  <input id="fb-author" name="author" class="input" type="text" placeholder="예: 폴 발레리" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="fb-page">처음 펼 쪽</label>
+                  <input id="fb-page" name="nextPage" class="input tnum" type="text" inputmode="numeric" value="1" autocomplete="off">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-full">책 넣기</button>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    const pendingCount = book.words.filter(w => !w.meaning.trim()).length;
+    const pageText = book.nextPage ? String(book.nextPage) : '1';
+    const isLongPage = pageText.length > 4;
+    const lastLine = book.lines[0] || null;
+
+    let drawerHtml = '';
+    if (state.drawerOpen) {
+      if (state.drawerMode === 'add') {
+        drawerHtml = `
+          <section class="drawer" aria-label="책 넣기">
+            <div class="btn-row-between">
+              <h3 class="sub-title">새 책 넣기</h3>
+              <button type="button" class="btn quiet" data-action="drawer-mode" data-mode="list">목록</button>
+            </div>
+            <form id="add-book-form" class="stack-md">
+              <div class="field">
+                <label for="ab-title">책 이름</label>
+                <input id="ab-title" name="title" class="input" type="text" required placeholder="책 이름" autocomplete="off">
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="ab-author">지은이 (선택)</label>
+                  <input id="ab-author" name="author" class="input" type="text" placeholder="지은이" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="ab-page">처음 펼 쪽</label>
+                  <input id="ab-page" name="nextPage" class="input tnum" type="text" inputmode="numeric" value="1" autocomplete="off">
+                </div>
+              </div>
+              <div class="field">
+                <label for="ab-cue">펼 때 떠올릴 한 마디 (선택)</label>
+                <input id="ab-cue" name="cue" class="input" type="text" placeholder="예: 1장 첫 대목" autocomplete="off">
+              </div>
+              <div class="btn-row-end">
+                <button type="button" class="btn quiet" data-action="close-drawer">닫기</button>
+                <button type="submit" class="btn">저장</button>
+              </div>
+            </form>
+          </section>
+        `;
+      } else if (state.drawerMode === 'edit') {
+        const armed = state.deleteBookArmId === book.id;
+        drawerHtml = `
+          <section class="drawer" aria-label="책 정보 고치기">
+            <div class="btn-row-between">
+              <h3 class="sub-title">책 정보 고치기</h3>
+              <button type="button" class="btn quiet" data-action="drawer-mode" data-mode="list">목록</button>
+            </div>
+            <form id="edit-book-form" class="stack-md">
+              <div class="field">
+                <label for="eb-title">책 이름</label>
+                <input id="eb-title" name="title" class="input" type="text" required value="${esc(book.title)}" autocomplete="off">
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="eb-author">지은이 (선택)</label>
+                  <input id="eb-author" name="author" class="input" type="text" value="${esc(book.author)}" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="eb-page">다음에 펼 쪽</label>
+                  <input id="eb-page" name="nextPage" class="input tnum" type="text" inputmode="numeric" value="${esc(book.nextPage)}" autocomplete="off">
+                </div>
+              </div>
+              <div class="field">
+                <label for="eb-cue">펼 때 떠올릴 한 마디</label>
+                <input id="eb-cue" name="cue" class="input" type="text" value="${esc(book.cue)}" placeholder="한 마디" autocomplete="off">
+              </div>
+              <div class="btn-row-between">
+                <div class="btn-row">
+                  ${armed
+                    ? `<button type="button" class="btn btn-danger" data-action="delete-book-confirm" data-id="${esc(book.id)}">정말 지우기</button>
+                       <button type="button" class="btn quiet" data-action="delete-book-cancel">취소</button>`
+                    : `<button type="button" class="btn quiet" data-action="delete-book-arm" data-id="${esc(book.id)}">이 책 지우기</button>`}
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn quiet" data-action="close-drawer">닫기</button>
+                  <button type="submit" class="btn">저장</button>
+                </div>
+              </div>
+            </form>
+          </section>
+        `;
+      } else {
+        const items = state.books.map(b => `
+          <li class="book-item">
+            <button type="button" class="book-pick" data-action="select-book" data-id="${esc(b.id)}" ${b.id === book.id ? 'aria-current="true"' : ''}>
+              <span>${esc(b.title)}${b.author ? ' · ' + esc(b.author) : ''}</span>
+              <span class="book-pick-page tnum">${esc(b.nextPage || '1')}쪽</span>
+            </button>
+          </li>
+        `).join('');
+        drawerHtml = `
+          <section class="drawer" aria-label="책 목록">
+            <div class="btn-row-between">
+              <h3 class="sub-title">책 목록</h3>
+              <div class="btn-row">
+                <button type="button" class="btn quiet" data-action="drawer-mode" data-mode="edit">현재 책 고치기</button>
+                <button type="button" class="btn quiet" data-action="drawer-mode" data-mode="add">새 책 넣기</button>
+              </div>
+            </div>
+            <ul class="book-list">${items}</ul>
+            <div class="btn-row-end">
+              <button type="button" class="btn quiet" data-action="close-drawer">닫기</button>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    const durButtons = DURATIONS.map(m => `
+      <button type="button" class="seg-btn tnum" data-action="set-duration" data-min="${m}" aria-pressed="${state.pref.durationMin === m ? 'true' : 'false'}">${m}분</button>
+    `).join('');
+
+    return `
+      <div class="stack">
+        <div class="stack-md">
+          <div class="book-bar">
+            <div class="book-id">
+              <h2 class="book-name">${esc(book.title)}</h2>
+              ${book.author ? `<p class="book-author">${esc(book.author)}</p>` : ''}
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn quiet" data-action="toggle-drawer" aria-expanded="${state.drawerOpen ? 'true' : 'false'}">${state.drawerOpen ? '닫기' : '책 바꾸기'}</button>
+            </div>
+          </div>
+          ${drawerHtml}
+        </div>
+
+        <section class="plane" aria-labelledby="cue-eyebrow">
+          <p id="cue-eyebrow" class="eyebrow">다음에 펼 곳</p>
+          <div class="hero-page">
+            <span class="hero-num tnum ${isLongPage ? 'long' : ''}">${esc(pageText)}</span>
+            <span class="hero-unit">쪽</span>
+          </div>
+          ${book.cue ? `<p class="hero-cue">${esc(book.cue)}</p>` : ''}
+          ${pendingCount > 0 ? `<p class="hero-carry tnum">아직 안 찾은 말 ${pendingCount}개가 노트에 있다.</p>` : ''}
+        </section>
+
+        <section class="stack-md" aria-label="읽기 시작">
+          <div class="stack-sm">
+            <p class="eyebrow">읽는 시간</p>
+            <div class="seg" role="group" aria-label="읽는 시간 고르기">
+              ${durButtons}
+            </div>
+          </div>
+          <button type="button" id="start-reading-btn" class="btn ${state.drawerOpen && state.drawerMode !== 'list' ? 'quiet ' : ''}btn-full" data-action="start-reading">읽기 시작</button>
+        </section>
+
+        ${lastLine ? `
+          <section class="last-line" aria-label="직전 한 줄">
+            <div class="btn-row-between">
+              <p class="eyebrow tnum">직전 한 줄 · ${esc(lastLine.date)}${lastLine.endPage ? ' · ' + esc(lastLine.endPage) + '쪽' : ''}</p>
+              <button type="button" class="btn quiet" data-action="go-notes">노트</button>
+            </div>
+            <p class="last-line-text">${esc(lastLine.text)}</p>
+          </section>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // 읽는 중 화면 (찾기 없음)
+  function renderReading() {
+    const ses = state.session;
+    const book = getBook(ses.bookId);
+    if (!book) return '';
+
+    const captured = (ses.wordIds || [])
+      .map(id => book.words.find(w => w.id === id))
+      .filter(Boolean);
+
+    const capturedHtml = captured.length
+      ? `<ul class="word-mini-list">${captured.map(w => `
+          <li class="word-mini-row">
+            <div class="word-mini-main">
+              <span class="word-term">${esc(w.term)}</span>
+              ${w.pages.length ? `<span class="word-pages tnum">${esc(formatPages(w.pages))}</span>` : ''}
+            </div>
+            <button type="button" class="btn quiet" data-action="remove-session-word" data-id="${esc(w.id)}">빼기</button>
+          </li>
+        `).join('')}</ul>`
+      : `<p class="cap">적은 말이 여기 모인다. 읽기가 끝나면 한꺼번에 찾는다.</p>`;
+
+    const pagePlaceholder = state.lastPageHint || ses.startPage || book.nextPage || '쪽';
+
+    return `
+      <div class="stack">
+        <div class="stack-sm">
+          <h2 class="book-name">${esc(book.title)}</h2>
+          <p class="meta tnum">시작 ${esc(ses.startPage || '1')}쪽</p>
+        </div>
+
+        <section class="clock-plane" aria-label="읽기 시계">
+          <p id="read-clock" class="clock-val tnum">--:--</p>
+          <p id="read-clock-sub" class="clock-sub tnum">남은 시간 · 정한 시간 ${esc(ses.durationMin)}분</p>
+        </section>
+
+        <section class="sheet stack-md" aria-labelledby="cap-title">
+          <h3 id="cap-title" class="eyebrow">모르는 말 적기</h3>
+          <form id="capture-word-form" class="capture-form" autocomplete="off">
+            <div class="field">
+              <label for="cap-term">말</label>
+              <input id="cap-term" name="term" class="input" type="text" required placeholder="모르는 말 그대로">
+            </div>
+            <div class="field">
+              <label for="cap-page">쪽</label>
+              <input id="cap-page" name="page" class="input tnum" type="text" inputmode="numeric" placeholder="${esc(pagePlaceholder)}">
+            </div>
+            <button type="submit" class="btn quiet capture-submit">적기</button>
+          </form>
+          <p id="capture-status" class="status-line" aria-live="polite">${esc(state.captureStatus)}</p>
+          ${capturedHtml}
+        </section>
+
+        <hr class="rule">
+
+        <section class="stack-md" aria-label="읽기 끝내기">
+          <p class="cap">꼭 막히는 말이 있으면 일찍 끝내고 찾은 뒤 새로 시작한다.</p>
+          <button type="button" id="end-reading-btn" class="btn btn-full" data-action="end-reading">끝</button>
+          <div class="btn-row-end">
+            ${state.cancelArm
+              ? `<button type="button" class="btn btn-danger" data-action="cancel-reading-confirm">기록 없이 닫기</button>
+                 <button type="button" class="btn quiet" data-action="cancel-reading-reset">계속 읽기</button>`
+              : `<button type="button" class="btn quiet" data-action="cancel-reading-arm">취소</button>`}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // 마무리 단계 줄
+  function renderStepBar(stepNum) {
+    const items = [
+      { n: 1, label: '1 내 말로 한 줄' },
+      { n: 2, label: '2 말 찾기' },
+      { n: 3, label: '3 다음에 펼 곳' }
+    ];
+    return `
+      <div class="steps" role="list" aria-label="마무리 순서">
+        ${items.map(it => {
+          const cls = it.n === stepNum ? 'active' : (it.n < stepNum ? 'done' : '');
+          return `
+            <div class="step-item ${cls}" role="listitem" ${it.n === stepNum ? 'aria-current="step"' : ''}>
+              ${it.n === stepNum ? '<span class="pt" aria-hidden="true"></span>' : ''}
+              <span class="step-label">${it.label}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // 마무리 1: 책을 덮고 내 말로 한 줄
+  function renderClosing1() {
+    const ses = state.session;
+    const book = getBook(ses.bookId);
+    if (!book) return '';
+    const mins = Math.max(1, Math.round(((ses.endedAt || Date.now()) - ses.startedAt) / 60000));
+
+    return `
+      <div class="stack">
+        ${renderStepBar(1)}
+
+        <section class="plane stack-lg" aria-labelledby="c1-title">
+          <div class="stack-sm">
+            <h2 id="c1-title" class="sec-title">책을 덮고 내 말로 한 줄</h2>
+            <p class="meta tnum">${esc(book.title)} · 시작 ${esc(ses.startPage || '1')}쪽 · ${mins}분</p>
+          </div>
+
+          <form id="closing1-form" class="stack-lg">
+            <div class="field">
+              <label for="c1-text">찾아보기 전에 떠오르는 대로 적는다</label>
+              <textarea id="c1-text" name="line" class="textarea" rows="4" placeholder="본문을 보지 않고 내 말로 한 줄">${esc(ses.draftLine || '')}</textarea>
+            </div>
+            <div class="stack-sm">
+              <button type="submit" class="btn btn-full">다음</button>
+              <div class="btn-row-end">
+                <button type="button" class="btn quiet" data-action="closing1-skip">비우고 다음</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+    `;
+  }
+
+  // 마무리 2: 적은 말 한 곳에서 찾기
+  function renderClosing2() {
+    const ses = state.session;
+    const book = getBook(ses.bookId);
+    if (!book) return '';
+    const lists = getLookupWordLists(book, ses);
+    const isOver = (Date.now() - ses.lookupStartedAt) >= (ses.lookupMin || LOOKUP_MIN) * 60000;
+    const pendingCount = lists.all.filter(w => !w.meaning.trim()).length;
+    const nextLabel = (isOver && pendingCount > 0)
+      ? '남은 말 넘기고 다음'
+      : (pendingCount > 0 ? '남은 말 두고 다음' : '다음');
+
+    function wordCard(w) {
+      const pg = formatPages(w.pages);
+      return `
+        <article class="lookup-card" data-word-id="${esc(w.id)}">
+          <div class="lookup-head">
+            <span class="word-term">${esc(w.term)}</span>
+            ${pg ? `<span class="word-pages tnum">${esc(pg)}</span>` : ''}
+          </div>
+          <div class="lookup-grid">
+            <div class="field">
+              <label for="lm-${esc(w.id)}">뜻 한 줄</label>
+              <input id="lm-${esc(w.id)}" class="input" type="text" data-lookup-field="meaning" data-id="${esc(w.id)}" value="${esc(w.meaning)}" placeholder="한 줄 뜻" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="ls-${esc(w.id)}">출처 한 곳</label>
+              <input id="ls-${esc(w.id)}" class="input" type="text" data-lookup-field="source" data-id="${esc(w.id)}" value="${esc(w.source)}" placeholder="예: 표준국어대사전, 역주 148쪽" autocomplete="off">
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    return `
+      <div class="stack">
+        ${renderStepBar(2)}
+
+        <div class="stack-sm">
+          <h2 class="sec-title">적은 말 한 곳에서 찾기</h2>
+          <p class="meta">말마다 뜻 한 줄, 출처 한 곳만 적는다. 못 찾은 말은 노트에 남긴다.</p>
+        </div>
+
+        <div class="lookup-bar" aria-label="찾기 시간 상자">
+          <span class="eyebrow">찾기 시간 상자 (${esc(ses.lookupMin || LOOKUP_MIN)}분)</span>
+          <span id="lookup-clock" class="lookup-clock tnum">--:--</span>
+        </div>
+
+        <div id="lookup-timeout-banner" class="warn-plane" role="status" ${isOver ? '' : 'hidden'}>
+          찾기 시간이 끝났다. 남은 말은 노트에 두고 다음으로 넘긴다.
+        </div>
+
+        ${lists.sessionWords.length ? `
+          <section class="stack-md" aria-label="이번에 적은 말">
+            <p class="eyebrow">이번에 적은 말</p>
+            <div class="lookup-list">${lists.sessionWords.map(wordCard).join('')}</div>
+          </section>
+        ` : ''}
+
+        ${lists.carryWords.length ? `
+          <section class="stack-md" aria-label="지난번에 남은 말">
+            <p class="eyebrow">지난번에 남은 말</p>
+            <div class="lookup-list">${lists.carryWords.map(wordCard).join('')}</div>
+          </section>
+        ` : ''}
+
+        <button type="button" id="closing2-next" class="btn btn-full" data-action="closing2-next">${nextLabel}</button>
+      </div>
+    `;
+  }
+
+  // 마무리 3: 다음에 펼 곳
+  function renderClosing3() {
+    const ses = state.session;
+    const book = getBook(ses.bookId);
+    if (!book) return '';
+
+    return `
+      <div class="stack">
+        ${renderStepBar(3)}
+
+        <section class="plane stack-lg" aria-labelledby="c3-title">
+          <div class="stack-sm">
+            <h2 id="c3-title" class="sec-title">다음에 펼 곳</h2>
+            <p class="meta">${esc(book.title)}</p>
+          </div>
+
+          <form id="closing3-form" class="stack-lg" autocomplete="off">
+            <div class="form-grid form-grid-page">
+              <div class="field">
+                <label for="c3-page">끝낸 쪽</label>
+                <input id="c3-page" name="endPage" class="input tnum" type="text" inputmode="numeric" required value="${esc(ses.draftEndPage || book.nextPage || '1')}">
+              </div>
+              <div class="field">
+                <label for="c3-cue">다시 펼 때 떠올릴 한 마디 (선택)</label>
+                <input id="c3-cue" name="cue" class="input" type="text" value="${esc(ses.draftCue || '')}" placeholder="예: 건축가가 바다에서 주운 물건 이야기">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-full">마치기</button>
+          </form>
+        </section>
+      </div>
+    `;
+  }
+
+  // 노트 화면
+  function renderNotes() {
+    const book = ensureCurrentBook();
+    if (!book) {
+      return `
+        <section class="plane stack-md">
+          <h2 class="sec-title">노트가 없다</h2>
+          <p class="meta">지금 화면에서 책을 넣으면 노트가 쌓인다.</p>
+          <button type="button" class="btn" data-action="go-now">지금 화면으로</button>
+        </section>
+      `;
+    }
+
+    const filteredWords = state.wordFilter === 'pending'
+      ? book.words.filter(w => !w.meaning.trim())
+      : book.words;
+
+    const bookSelectHtml = state.books.length > 1
+      ? `<div class="field">
+           <label for="notes-book-sel">책 고르기</label>
+           <select id="notes-book-sel" class="select" data-action="notes-select-book">
+             ${state.books.map(b => `<option value="${esc(b.id)}" ${b.id === book.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}
+           </select>
+         </div>`
+      : '';
+
+    const linesHtml = !book.lines.length
+      ? `<p class="meta">아직 적은 줄이 없다.</p>`
+      : `<ul class="note-list">${book.lines.map(l => {
+          const span = l.startPage && l.endPage
+            ? (l.startPage === l.endPage ? l.startPage + '쪽' : l.startPage + '–' + l.endPage + '쪽')
+            : (l.endPage ? l.endPage + '쪽' : '');
+          if (state.editLineId === l.id) {
+            const armed = state.deleteLineArmId === l.id;
+            return `
+              <li class="note-row">
+                <form class="stack-md" data-edit-line-id="${esc(l.id)}">
+                  <div class="field">
+                    <label for="el-${esc(l.id)}">${esc(l.date)}${span ? ' · ' + esc(span) : ''}</label>
+                    <textarea id="el-${esc(l.id)}" name="text" class="textarea" rows="3" required>${esc(l.text)}</textarea>
+                  </div>
+                  <div class="btn-row-between">
+                    <div class="btn-row">
+                      ${armed
+                        ? `<button type="button" class="btn btn-danger" data-action="delete-line-confirm" data-id="${esc(l.id)}">정말 지우기</button>
+                           <button type="button" class="btn quiet" data-action="delete-line-cancel">취소</button>`
+                        : `<button type="button" class="btn quiet" data-action="delete-line-arm" data-id="${esc(l.id)}">지우기</button>`}
+                    </div>
+                    <div class="btn-row">
+                      <button type="button" class="btn quiet" data-action="cancel-edit-line">닫기</button>
+                      <button type="submit" class="btn">저장</button>
+                    </div>
+                  </div>
+                </form>
+              </li>
+            `;
+          }
+          return `
+            <li class="note-row">
+              <div class="note-row-top">
+                <span class="cap tnum">${esc(l.date)}${span ? ' · ' + esc(span) : ''}</span>
+                <button type="button" class="btn quiet" data-action="edit-line" data-id="${esc(l.id)}">고치기</button>
+              </div>
+              <p class="note-text">${esc(l.text)}</p>
+            </li>
+          `;
+        }).join('')}</ul>`;
+
+    const wordsHtml = !filteredWords.length
+      ? `<p class="meta">${state.wordFilter === 'pending' ? '안 찾은 말이 없다.' : '아직 적은 말이 없다.'}</p>`
+      : `<ul class="note-list">${filteredWords.map(w => {
+          const pg = formatPages(w.pages);
+          if (state.editWordId === w.id) {
+            const armed = state.deleteWordArmId === w.id;
+            return `
+              <li class="note-row">
+                <form class="stack-md" data-edit-word-id="${esc(w.id)}" autocomplete="off">
+                  <div class="note-row-top">
+                    <span class="word-term">${esc(w.term)}</span>
+                    ${pg ? `<span class="word-pages tnum">${esc(pg)}</span>` : ''}
+                  </div>
+                  <div class="lookup-grid">
+                    <div class="field">
+                      <label for="ew-m-${esc(w.id)}">뜻 한 줄</label>
+                      <input id="ew-m-${esc(w.id)}" name="meaning" class="input" type="text" value="${esc(w.meaning)}" placeholder="한 줄 뜻">
+                    </div>
+                    <div class="field">
+                      <label for="ew-s-${esc(w.id)}">출처 한 곳</label>
+                      <input id="ew-s-${esc(w.id)}" name="source" class="input" type="text" value="${esc(w.source)}" placeholder="출처 한 곳">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ew-p-${esc(w.id)}">쪽 (쉼표로 구분)</label>
+                    <input id="ew-p-${esc(w.id)}" name="pages" class="input tnum" type="text" value="${esc((w.pages || []).join(', '))}" placeholder="예: 36, 41">
+                  </div>
+                  <div class="btn-row-between">
+                    <div class="btn-row">
+                      ${armed
+                        ? `<button type="button" class="btn btn-danger" data-action="delete-word-confirm" data-id="${esc(w.id)}">정말 지우기</button>
+                           <button type="button" class="btn quiet" data-action="delete-word-cancel">취소</button>`
+                        : `<button type="button" class="btn quiet" data-action="delete-word-arm" data-id="${esc(w.id)}">지우기</button>`}
+                    </div>
+                    <div class="btn-row">
+                      <button type="button" class="btn quiet" data-action="cancel-edit-word">닫기</button>
+                      <button type="submit" class="btn">저장</button>
+                    </div>
+                  </div>
+                </form>
+              </li>
+            `;
+          }
+
+          const hasMeaning = !!w.meaning.trim();
+          const isMasked = state.hideMeaning && hasMeaning && !state.revealedIds.has(w.id);
+
+          let bodyHtml = '';
+          if (!hasMeaning) {
+            bodyHtml = `<p class="note-source">아직 안 찾음</p>`;
+          } else if (isMasked) {
+            bodyHtml = `<button type="button" class="mask-btn" data-action="toggle-reveal" data-id="${esc(w.id)}" aria-expanded="false">뜻 보기</button>`;
+          } else {
+            bodyHtml = `
+              <p class="note-text">${esc(w.meaning)}</p>
+              ${w.source.trim() ? `<p class="note-source">출처 · ${esc(w.source)}</p>` : ''}
+              ${state.hideMeaning ? `<button type="button" class="mask-btn" data-action="toggle-reveal" data-id="${esc(w.id)}" aria-expanded="true">다시 가리기</button>` : ''}
+            `;
+          }
+
+          return `
+            <li class="note-row">
+              <div class="note-row-top">
+                <div class="word-mini-main">
+                  <span class="word-term">${esc(w.term)}</span>
+                  ${pg ? `<span class="word-pages tnum">${esc(pg)}</span>` : ''}
+                </div>
+                <button type="button" class="btn quiet" data-action="edit-word" data-id="${esc(w.id)}">${hasMeaning ? '고치기' : '뜻 적기'}</button>
+              </div>
+              ${bodyHtml}
+            </li>
+          `;
+        }).join('')}</ul>`;
+
+    const mdText = state.mdOpen ? buildMarkdown(book) : '';
+
+    return `
+      <div class="stack">
+        <section class="stack-md" aria-label="책 노트 머리">
+          ${bookSelectHtml}
+          <div class="book-bar">
+            <div class="book-id">
+              <h2 class="book-name">${esc(book.title)}</h2>
+              <p class="meta tnum">다음에 펼 곳 ${esc(book.nextPage || '1')}쪽${book.cue ? ' · ' + esc(book.cue) : ''}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn quiet" data-action="toggle-md" aria-expanded="${state.mdOpen ? 'true' : 'false'}">${state.mdOpen ? '마크다운 닫기' : '마크다운 보기'}</button>
+              <button type="button" class="btn${state.editWordId || state.editLineId ? ' quiet' : ''}" data-action="copy-md">마크다운 복사</button>
+            </div>
+          </div>
+          <p id="copy-status" class="status-line" aria-live="polite">${esc(state.copyStatus)}</p>
+          ${state.mdOpen ? `
+            <div class="md-box">
+              <label for="md-out" class="eyebrow">책 한 권 마크다운</label>
+              <textarea id="md-out" class="md-pre" readonly>${esc(mdText)}</textarea>
+            </div>
+          ` : ''}
+        </section>
+
+        <section class="notes-sec" aria-labelledby="lines-h">
+          <div class="notes-head">
+            <h3 id="lines-h" class="sub-title">내 말로 한 줄</h3>
+          </div>
+          ${linesHtml}
+        </section>
+
+        <section class="notes-sec" aria-labelledby="words-h">
+          <div class="notes-head">
+            <h3 id="words-h" class="sub-title">모르는 말</h3>
+            <div class="btn-row">
+              <div class="filter-group" role="group" aria-label="모르는 말 거르기">
+                <button type="button" class="filter-btn" data-action="word-filter" data-filter="all" aria-pressed="${state.wordFilter === 'all' ? 'true' : 'false'}">전체</button>
+                <button type="button" class="filter-btn" data-action="word-filter" data-filter="pending" aria-pressed="${state.wordFilter === 'pending' ? 'true' : 'false'}">안 찾음</button>
+              </div>
+              <button type="button" id="toggle-hide-meaning" class="toggle-btn" data-action="toggle-hide-meaning" aria-pressed="${state.hideMeaning ? 'true' : 'false'}">뜻 가리기</button>
+            </div>
+          </div>
+          ${wordsHtml}
+        </section>
+      </div>
+    `;
+  }
+
+  function render(focusId) {
+    renderHeader();
+    const app = document.getElementById('app');
+    lastOverState = null;
+
+    if (state.session) {
+      const ph = state.session.phase;
+      if (ph === 'reading') app.innerHTML = renderReading();
+      else if (ph === 'closing-1') app.innerHTML = renderClosing1();
+      else if (ph === 'closing-2') app.innerHTML = renderClosing2();
+      else if (ph === 'closing-3') app.innerHTML = renderClosing3();
+      else app.innerHTML = renderIdle();
+    } else if (state.view === 'notes') {
+      app.innerHTML = renderNotes();
+    } else {
+      app.innerHTML = renderIdle();
+    }
+
+    syncTimerLoop();
+
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) el.focus();
+    }
+  }
+
+  // 작업 함수
+  function addBook({ title, author, nextPage, cue }) {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return;
+    const book = {
+      id: uid('b'),
+      title: cleanTitle,
+      author: (author || '').trim(),
+      nextPage: normPage(nextPage) || '1',
+      cue: (cue || '').trim(),
+      updatedAt: kstToday(),
+      lines: [],
+      words: []
+    };
+    state.books.unshift(book);
+    state.currentBookId = book.id;
+    saveBooks();
+    saveCurrent();
+    state.drawerOpen = false;
+    state.drawerMode = 'list';
+    render();
+  }
+
+  function startReading() {
+    const book = ensureCurrentBook();
+    if (!book) return;
+    state.drawerOpen = false;
+    state.captureStatus = '';
+    state.lastPageHint = book.nextPage || '';
+    state.cancelArm = false;
+    state.session = {
+      phase: 'reading',
+      bookId: book.id,
+      startPage: book.nextPage || '1',
+      durationMin: state.pref.durationMin || 25,
+      startedAt: Date.now(),
+      endedAt: null,
+      wordIds: [],
+      newWordIds: [],
+      draftLine: '',
+      lookupMin: LOOKUP_MIN,
+      lookupStartedAt: null,
+      draftEndPage: '',
+      draftCue: ''
+    };
+    saveSession();
+    render('cap-term');
+  }
+
+  function captureWord(rawTerm, rawPage) {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'reading') return;
+    const book = getBook(ses.bookId);
+    if (!book) return;
+
+    const term = normTerm(rawTerm);
+    const page = normPage(rawPage);
+    if (!term) return;
+    if (page) state.lastPageHint = page;
+
+    const key = termKey(term);
+    let existing = book.words.find(w => termKey(w.term) === key);
+
+    if (existing) {
+      const before = existing.pages.slice();
+      if (page) existing.pages = sortPages(existing.pages.concat(page));
+      const addedPage = existing.pages.length > before.length;
+      if (!ses.wordIds.includes(existing.id)) ses.wordIds.push(existing.id);
+      state.captureStatus = addedPage
+        ? '이미 적은 말이다. ' + page + '쪽을 더했다.'
+        : '이미 적은 말이다.';
+    } else {
+      const w = {
+        id: uid('w'),
+        term,
+        pages: page ? [page] : [],
+        meaning: '',
+        source: '',
+        addedDate: kstToday(),
+        lookedUpDate: null
+      };
+      book.words.unshift(w);
+      ses.wordIds.push(w.id);
+      ses.newWordIds.push(w.id);
+      state.captureStatus = page ? term + ' (' + page + '쪽) 적었다.' : term + ' 적었다.';
+    }
+
+    book.updatedAt = kstToday();
+    saveBooks();
+    saveSession();
+    render('cap-term');
+  }
+
+  function removeSessionWord(wordId) {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'reading') return;
+    const book = getBook(ses.bookId);
+    if (!book) return;
+    ses.wordIds = ses.wordIds.filter(id => id !== wordId);
+    if (ses.newWordIds.includes(wordId)) {
+      book.words = book.words.filter(w => w.id !== wordId);
+      ses.newWordIds = ses.newWordIds.filter(id => id !== wordId);
+      saveBooks();
+    }
+    state.captureStatus = '목록에서 뺐다.';
+    saveSession();
+    render('cap-term');
+  }
+
+  function endReading() {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'reading') return;
+    ses.endedAt = Date.now();
+    ses.phase = 'closing-1';
+    state.cancelArm = false;
+    saveSession();
+    render('c1-text');
+  }
+
+  function cancelReading() {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'reading') return;
+    const book = getBook(ses.bookId);
+    if (book && ses.newWordIds && ses.newWordIds.length) {
+      const drop = new Set(ses.newWordIds);
+      book.words = book.words.filter(w => !drop.has(w.id));
+      saveBooks();
+    }
+    state.session = null;
+    state.cancelArm = false;
+    saveSession();
+    render();
+  }
+
+  function finishClosing1(lineText) {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'closing-1') return;
+    const book = getBook(ses.bookId);
+    if (!book) return;
+
+    ses.draftLine = (lineText || '').trim();
+    const lists = getLookupWordLists(book, ses);
+    if (lists.all.length > 0) {
+      ses.phase = 'closing-2';
+      ses.lookupStartedAt = Date.now();
+      saveSession();
+      render();
+    } else {
+      enterClosing3();
+    }
+  }
+
+  function enterClosing3() {
+    const ses = state.session;
+    if (!ses) return;
+    const book = getBook(ses.bookId);
+    if (!book) return;
+
+    // 세션 중 적은 가장 큰 숫자 쪽을 기본 제안으로 삼는다
+    const numPages = [];
+    if (/^\d+$/.test(ses.startPage || '')) numPages.push(Number(ses.startPage));
+    for (const id of (ses.wordIds || [])) {
+      const w = book.words.find(x => x.id === id);
+      if (!w) continue;
+      for (const p of w.pages) {
+        if (/^\d+$/.test(p)) numPages.push(Number(p));
+      }
+    }
+    const suggested = numPages.length ? String(Math.max(...numPages)) : (book.nextPage || '1');
+    ses.draftEndPage = ses.draftEndPage || suggested;
+    ses.phase = 'closing-3';
+    saveSession();
+    render('c3-page');
+  }
+
+  function finishClosing3(endPageRaw, cueRaw) {
+    const ses = state.session;
+    if (!ses || ses.phase !== 'closing-3') return;
+    const book = getBook(ses.bookId);
+    if (!book) return;
+
+    const endPage = normPage(endPageRaw) || book.nextPage || '1';
+    const cue = (cueRaw || '').trim();
+    const today = kstToday();
+
+    if (ses.draftLine && ses.draftLine.trim()) {
+      book.lines.unshift({
+        id: uid('l'),
+        date: today,
+        startPage: ses.startPage || '',
+        endPage,
+        text: ses.draftLine.trim()
+      });
+    }
+
+    book.nextPage = endPage;
+    book.cue = cue;
+    book.updatedAt = today;
+    saveBooks();
+
+    state.session = null;
+    saveSession();
+    state.view = 'now';
+    render();
+  }
+
+  async function copyMarkdown() {
+    const book = ensureCurrentBook();
+    if (!book) return;
+    const md = buildMarkdown(book);
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(md);
+        ok = true;
+      }
+    } catch (_) {}
+
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+    }
+
+    if (ok) {
+      state.copyStatus = '마크다운을 복사했다.';
+    } else {
+      state.mdOpen = true;
+      state.copyStatus = '자동 복사가 막혀 아래 상자를 열었다. 직접 복사한다.';
+    }
+    render();
+  }
+
+  // 이벤트 위임
+  document.getElementById('main-nav').addEventListener('click', e => {
+    const btn = e.target.closest('.nav-btn');
+    if (!btn || state.session) return;
+    const v = btn.dataset.view;
+    if (v === state.view) return;
+    state.view = v;
+    state.copyStatus = '';
+    location.hash = v === 'notes' ? '#notes' : '#now';
+    render();
+  });
+
+  const appEl = document.getElementById('app');
+
+  appEl.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const act = btn.dataset.action;
+
+    if (act === 'toggle-drawer') {
+      state.drawerOpen = !state.drawerOpen;
+      state.drawerMode = 'list';
+      state.deleteBookArmId = null;
+      render();
+    } else if (act === 'close-drawer') {
+      state.drawerOpen = false;
+      state.drawerMode = 'list';
+      state.deleteBookArmId = null;
+      render();
+    } else if (act === 'drawer-mode') {
+      state.drawerMode = btn.dataset.mode;
+      state.deleteBookArmId = null;
+      render();
+    } else if (act === 'select-book') {
+      state.currentBookId = btn.dataset.id;
+      saveCurrent();
+      state.drawerOpen = false;
+      state.drawerMode = 'list';
+      state.revealedIds.clear();
+      render();
+    } else if (act === 'delete-book-arm') {
+      state.deleteBookArmId = btn.dataset.id;
+      render();
+    } else if (act === 'delete-book-cancel') {
+      state.deleteBookArmId = null;
+      render();
+    } else if (act === 'delete-book-confirm') {
+      const id = btn.dataset.id;
+      state.books = state.books.filter(b => b.id !== id);
+      if (state.currentBookId === id) {
+        state.currentBookId = state.books[0] ? state.books[0].id : null;
+      }
+      saveBooks();
+      saveCurrent();
+      state.drawerOpen = false;
+      state.drawerMode = 'list';
+      state.deleteBookArmId = null;
+      render();
+    } else if (act === 'set-duration') {
+      state.pref.durationMin = Number(btn.dataset.min) || 25;
+      savePref();
+      render();
+    } else if (act === 'start-reading') {
+      startReading();
+    } else if (act === 'remove-session-word') {
+      removeSessionWord(btn.dataset.id);
+    } else if (act === 'end-reading') {
+      endReading();
+    } else if (act === 'cancel-reading-arm') {
+      state.cancelArm = true;
+      render();
+    } else if (act === 'cancel-reading-reset') {
+      state.cancelArm = false;
+      render();
+    } else if (act === 'cancel-reading-confirm') {
+      cancelReading();
+    } else if (act === 'closing1-skip') {
+      finishClosing1('');
+    } else if (act === 'closing2-next') {
+      enterClosing3();
+    } else if (act === 'go-notes') {
+      state.view = 'notes';
+      location.hash = '#notes';
+      render();
+    } else if (act === 'go-now') {
+      state.view = 'now';
+      location.hash = '#now';
+      render();
+    } else if (act === 'copy-md') {
+      copyMarkdown();
+    } else if (act === 'toggle-md') {
+      state.mdOpen = !state.mdOpen;
+      render();
+    } else if (act === 'word-filter') {
+      state.wordFilter = btn.dataset.filter;
+      render();
+    } else if (act === 'toggle-hide-meaning') {
+      state.hideMeaning = !state.hideMeaning;
+      state.revealedIds.clear();
+      render();
+    } else if (act === 'toggle-reveal') {
+      const id = btn.dataset.id;
+      if (state.revealedIds.has(id)) state.revealedIds.delete(id);
+      else state.revealedIds.add(id);
+      render();
+    } else if (act === 'edit-word') {
+      state.editWordId = btn.dataset.id;
+      state.deleteWordArmId = null;
+      render('ew-m-' + btn.dataset.id);
+    } else if (act === 'cancel-edit-word') {
+      state.editWordId = null;
+      state.deleteWordArmId = null;
+      render();
+    } else if (act === 'delete-word-arm') {
+      state.deleteWordArmId = btn.dataset.id;
+      render();
+    } else if (act === 'delete-word-cancel') {
+      state.deleteWordArmId = null;
+      render();
+    } else if (act === 'delete-word-confirm') {
+      const book = ensureCurrentBook();
+      if (book) {
+        book.words = book.words.filter(w => w.id !== btn.dataset.id);
+        saveBooks();
+      }
+      state.editWordId = null;
+      state.deleteWordArmId = null;
+      render();
+    } else if (act === 'edit-line') {
+      state.editLineId = btn.dataset.id;
+      state.deleteLineArmId = null;
+      render('el-' + btn.dataset.id);
+    } else if (act === 'cancel-edit-line') {
+      state.editLineId = null;
+      state.deleteLineArmId = null;
+      render();
+    } else if (act === 'delete-line-arm') {
+      state.deleteLineArmId = btn.dataset.id;
+      render();
+    } else if (act === 'delete-line-cancel') {
+      state.deleteLineArmId = null;
+      render();
+    } else if (act === 'delete-line-confirm') {
+      const book = ensureCurrentBook();
+      if (book) {
+        book.lines = book.lines.filter(l => l.id !== btn.dataset.id);
+        saveBooks();
+      }
+      state.editLineId = null;
+      state.deleteLineArmId = null;
+      render();
+    }
+  });
+
+  appEl.addEventListener('change', e => {
+    const sel = e.target.closest('[data-action="notes-select-book"]');
+    if (sel) {
+      state.currentBookId = sel.value;
+      saveCurrent();
+      state.revealedIds.clear();
+      state.editWordId = null;
+      state.editLineId = null;
+      state.copyStatus = '';
+      render();
+    }
+  });
+
+  // 자동 저장 (마무리 1·2·3 입력)
+  appEl.addEventListener('input', e => {
+    const ses = state.session;
+    if (!ses) return;
+
+    if (e.target.id === 'c1-text' && ses.phase === 'closing-1') {
+      ses.draftLine = e.target.value;
+      saveSession();
+    } else if (e.target.dataset.lookupField && ses.phase === 'closing-2') {
+      const book = getBook(ses.bookId);
+      if (!book) return;
+      const w = book.words.find(x => x.id === e.target.dataset.id);
+      if (!w) return;
+      w[e.target.dataset.lookupField] = e.target.value;
+      if (w.meaning.trim()) w.lookedUpDate = kstToday();
+      else w.lookedUpDate = null;
+      book.updatedAt = kstToday();
+      saveBooks();
+      updateClosing2NextLabel();
+    } else if (ses.phase === 'closing-3') {
+      if (e.target.id === 'c3-page') {
+        ses.draftEndPage = e.target.value;
+        saveSession();
+      } else if (e.target.id === 'c3-cue') {
+        ses.draftCue = e.target.value;
+        saveSession();
+      }
+    }
+  });
+
+  appEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+
+    if (form.id === 'first-book-form' || form.id === 'add-book-form') {
+      const fd = new FormData(form);
+      addBook({
+        title: fd.get('title') || '',
+        author: fd.get('author') || '',
+        nextPage: fd.get('nextPage') || '1',
+        cue: fd.get('cue') || ''
+      });
+    } else if (form.id === 'edit-book-form') {
+      const book = ensureCurrentBook();
+      if (!book) return;
+      const fd = new FormData(form);
+      const t = String(fd.get('title') || '').trim();
+      if (!t) return;
+      book.title = t;
+      book.author = String(fd.get('author') || '').trim();
+      book.nextPage = normPage(fd.get('nextPage')) || '1';
+      book.cue = String(fd.get('cue') || '').trim();
+      book.updatedAt = kstToday();
+      saveBooks();
+      state.drawerOpen = false;
+      state.drawerMode = 'list';
+      render();
+    } else if (form.id === 'capture-word-form') {
+      const fd = new FormData(form);
+      captureWord(fd.get('term') || '', fd.get('page') || '');
+    } else if (form.id === 'closing1-form') {
+      const fd = new FormData(form);
+      finishClosing1(String(fd.get('line') || ''));
+    } else if (form.id === 'closing3-form') {
+      const fd = new FormData(form);
+      finishClosing3(fd.get('endPage') || '', fd.get('cue') || '');
+    } else if (form.dataset.editWordId) {
+      const book = ensureCurrentBook();
+      if (!book) return;
+      const w = book.words.find(x => x.id === form.dataset.editWordId);
+      if (!w) return;
+      const fd = new FormData(form);
+      w.meaning = String(fd.get('meaning') || '').trim();
+      w.source = String(fd.get('source') || '').trim();
+      w.pages = sortPages(String(fd.get('pages') || '').split(','));
+      w.lookedUpDate = w.meaning ? (w.lookedUpDate || kstToday()) : null;
+      book.updatedAt = kstToday();
+      saveBooks();
+      state.editWordId = null;
+      state.deleteWordArmId = null;
+      render();
+    } else if (form.dataset.editLineId) {
+      const book = ensureCurrentBook();
+      if (!book) return;
+      const l = book.lines.find(x => x.id === form.dataset.editLineId);
+      if (!l) return;
+      const fd = new FormData(form);
+      const txt = String(fd.get('text') || '').trim();
+      if (!txt) return;
+      l.text = txt;
+      book.updatedAt = kstToday();
+      saveBooks();
+      state.editLineId = null;
+      state.deleteLineArmId = null;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

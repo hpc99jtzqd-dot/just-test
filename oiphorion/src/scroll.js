@@ -93,7 +93,7 @@ sc.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ level=+g.dataset.go; view(); return; }
   const cp=e.target.closest("[data-copy]"); if(cp){
     const t=document.getElementById("toast");
-    const fallback=()=>{ const d=document.querySelector("details.full"); d.open=true; const r=document.createRange(); r.selectNodeContents(d.querySelector(".code")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); t.textContent="선택해 두었어요. 복사 단축키를 누르세요."; };
-    try{ navigator.clipboard.writeText(CPP).then(()=>{t.textContent="복사했어요.";},fallback); }catch(err){ fallback(); }
+    const fallback=()=>{ const d=document.querySelector("details.full"); d.open=true; const r=document.createRange(); r.selectNodeContents(d.querySelector(".code")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); t.textContent="선택해 두었다. 복사 단축키를 누른다."; };
+    try{ navigator.clipboard.writeText(CPP).then(()=>{t.textContent="복사했다.";},fallback); }catch(err){ fallback(); }
   }
 });

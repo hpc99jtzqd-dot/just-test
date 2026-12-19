@@ -1,0 +1,110 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쓰기</title><!--@FONT@--><!--@TOKENS@-->
+<style><!--@panel.css@-->
+#text{min-height:38vh;background:var(--c-surface);padding:var(--s-lg)}
+#last,#tasks,#export{white-space:pre-wrap}
+#checks label{display:block}#last:empty{display:none}
+#clock{font-size:var(--fs-title-md)}#start{margin-top:var(--s-xl)}
+</style></head><body><main>
+<header><h1>쓰기</h1><small id="date"></small></header>
+<div id="setup" class="grid"><form id="choose">
+<h2>오늘 쓸 글</h2><p id="last"></p>
+<label>글 선택<select id="piece"></select></label>
+<label>제목<input id="title" maxlength="120" placeholder="제목 없는 글"></label>
+<label>방식<select id="mode"><option>초고 쓰기</option><option>덜어내기</option><option>옮겨 적기</option></select></label>
+<label>쓸 시간 (분)<input id="minutes" type="number" min="1" max="180" value="25" required></label>
+<button class="primary" id="start">쓰기 시작</button></form>
+<aside><h2>지난 글</h2><div id="list"></div><button id="copy">마크다운 복사</button>
+<textarea id="export" hidden readonly rows="8" aria-label="복사할 글"></textarea><p role="status" id="status"></p></aside></div>
+<div class="grid" id="desk" hidden><section>
+<div class="row"><h2 id="heading"></h2><div class="row"><span class="pt"></span><span id="clock"></span><button id="pause">잠시 멈춤</button></div></div>
+<label id="sourceLabel">원문<textarea id="source" rows="5" placeholder="옮겨 적을 글을 붙여 넣는다."></textarea></label>
+<textarea spellcheck="false" id="text" aria-label="본문" placeholder="첫 문장부터 쓴다."></textarea>
+<div class="row"><button id="mark">[확인] 넣기</button><small id="delta"></small></div>
+</section><aside><h2 id="method"></h2><div id="checks">
+<p id="cool"></p><label><input type="checkbox">군더더기 수식어 덜기</label><label><input type="checkbox">사실과 해석 가르기</label><label><input type="checkbox">첫 문장부터 서는가</label><label><input type="checkbox">미문 경계</label></div>
+<label>보류 목록<textarea id="tasks" rows="3" placeholder="나중에 확인할 일을 한 줄씩"></textarea></label>
+<label class="line">다음에 이어 쓸 첫 문장이나 자리<textarea id="next" rows="2"></textarea></label>
+<button id="finish" class="primary">마치고 저장</button></aside></div>
+<p id="error" role="alert"></p></main>
+<script><!--@local.js@-->
+const prefix='rt.writing.', pieces=read('pieces',[]), sessions=read('sessions',[]);
+let active=read('active',null);
+const selected=()=>pieces.find(p=>p.id===get('piece').value);
+function pick(){
+  const p=selected();
+  get('title').value=p?.title||'';
+  get('last').textContent=p?.next?'지난번에 남긴 자리 · '+p.next:'';
+  get('copy').disabled=!p;get('export').hidden=true;get('status').textContent='';
+}
+function setup(id){
+  get('desk').hidden=true;get('setup').hidden=false;
+  get('piece').replaceChildren(new Option('새 글',''),...pieces.map(p=>new Option(p.title,p.id)));
+  get('piece').value=id||'';pick();
+  get('list').replaceChildren(...pieces.slice(0,8).map(p=>{
+    const b=document.createElement('button');b.className='line';b.style.width='100%';
+    b.textContent=p.date+' · '+p.title;b.onclick=()=>{get('piece').value=p.id;pick()};return b
+  }));
+  if(!pieces.length)get('list').textContent='아직 마친 글이 없다.';
+}
+get('piece').onchange=pick;
+get('mode').onchange=()=>get('minutes').value=get('mode').selectedIndex===2?15:25;
+get('choose').onsubmit=e=>{
+  e.preventDefault();
+  const p=selected(), mode=get('mode').selectedIndex, copy=mode===2, text=copy?'':p?.text||'';
+  active={id:copy||!p?crypto.randomUUID?.()??(Date.now()+"-"+Math.random()):p.id,title:(get('title').value.trim()||'제목 없는 글')+(copy?' · 필사':''),
+    mode,text,source:copy?p?.text||'':'',tasks:copy?'':p?.tasks||'',next:'',initial:text.length,
+    startedAt:Date.now(),duration:Number(get('minutes').value)*60000,pausedMs:0,pausedAt:null,
+    draftDate:mode===1?p?.draftDate:day(),checks:[]};
+  save('active',active);openDesk()
+};
+function stats(){
+  const diff=active.text.length-active.initial;
+  get('delta').textContent=active.mode===1?'시작보다 '+(diff>0?'+':'')+diff+'자 · [확인] '+(active.text.split('[확인]').length-1)+'곳':''
+}
+function openDesk(){
+  get('setup').hidden=true;get('desk').hidden=false;
+  get('heading').textContent=active.title;get('method').textContent=get('mode').options[active.mode].text;
+  get('sourceLabel').hidden=active.mode!==2;get('checks').hidden=active.mode!==1;
+  get('cool').textContent=active.draftDate===day()?'오늘 쓴 초고다. 내일 다시 읽어도 된다.':'';
+  for(const key of ['text','tasks','next','source'])get(key).value=active[key];
+  document.querySelectorAll('#checks input').forEach((el,i)=>el.checked=!!active.checks[i]);
+  stats();tick();get(active.mode===2&&!active.source?'source':'text').focus()
+}
+get('desk').oninput=()=>{
+  for(const key of ['text','tasks','next','source'])active[key]=get(key).value;
+  active.checks=Array.from(document.querySelectorAll('#checks input'),el=>el.checked);
+  save('active',active);stats()
+};
+get('mark').onclick=()=>{
+  const t=get('text');t.setRangeText('[확인]',t.selectionEnd,t.selectionEnd,'end');t.focus();get('desk').oninput()
+};
+function tick(){
+  if(!active)return;
+  const left=Math.ceil((active.duration-(active.pausedAt??Date.now())+active.startedAt+active.pausedMs)/1000);
+  get('clock').textContent=left>0?pad(Math.floor(left/60))+':'+pad(left%60):'마칠 시간';
+  get('pause').textContent=active.pausedAt?'계속 쓰기':'잠시 멈춤'
+}
+get('pause').onclick=()=>{
+  if(active.pausedAt){active.pausedMs+=Date.now()-active.pausedAt;active.pausedAt=null}
+  else active.pausedAt=Date.now();
+  save('active',active);tick()
+};
+get('finish').onclick=()=>{
+  const {id,title,text,tasks,next,draftDate,source,mode,startedAt}=active;
+  const p={id,title,text,tasks,next,draftDate,source,date:day()};
+  const i=pieces.findIndex(x=>x.id===id);if(i>=0)pieces.splice(i,1);pieces.unshift(p);
+  if(!save('pieces',pieces))return;
+  if(!sessions.some(s=>s.id===id&&s.startedAt===startedAt))sessions.push({id,mode,startedAt,date:day()});
+  if(!save('sessions',sessions)||!save('ui',id)||!save('active',null))return;
+  active=null;get('mode').selectedIndex=0;get('mode').onchange();setup(id)
+};
+get('copy').onclick=async()=>{
+  const p=selected(), md=['# '+p.title,p.date,'다음 자리 · '+p.next,p.text,'## 보류',p.tasks].join('\n\n');
+  try{await navigator.clipboard.writeText(md);get('status').textContent='복사했다.'}
+  catch{const t=get('export');t.hidden=false;t.value=md;t.select();get('status').textContent='선택한 글을 복사한다.'}
+};
+get('date').textContent=day();
+if(active)openDesk();else setup(read('ui',''));
+watch(tick);
+</script></body></html>

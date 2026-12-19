@@ -95,12 +95,12 @@ const QUARRY=(()=>{
       '<p>끝의 모양 · '+h(c.end)+'</p>';
     if(c.state!=="open") return s+(c.state==="handed"?'<p class="qr-soft">돌 하나를 쌓았다. 채석장은 그대로다.</p>':"")+'</div>';
     if(late(week,c)) return s+'<p class="qr-soft">주가 지났다. 더 작게 자르거나 닫는다.</p>'+
-      '<div class="qr-actions">'+btn("더 작게 잘라 다음 주로","shrink",week)+btn(armed==="drop"+week?"정말 닫을까? 한 번 더":"버렸음","drop",week)+'</div></div>';
+      '<div class="qr-actions">'+btn("더 작게 잘라 다음 주로","shrink",week)+btn(armed==="drop"+week?"한 번 더 눌러 닫기":"버렸음","drop",week)+'</div></div>';
     s+='<p class="qr-prog"><b>조각 '+pr.k+'/'+c.est+'</b> <span>책상에서 한 덩이 조각</span></p>';
     if(pr.n>c.est) s+='<p class="qr-warn">세 번 앉을 크기를 넘는다. 더 자른다. (올린 조각 '+pr.n+'개 · 예상 '+c.est+'개)</p>';
     if(c.due===today()) s+='<p class="qr-warn">오늘 넘기는 날이다. 다 됐는지는 묻지 않는다.</p>';
     return s+'<div class="qr-actions">'+(week<=monday()?btn("넘겼음","hand",week,"dk-go"):"")+(week===monday()?btn("책상에 조각 올리기","desk",week):"")+btn("고치기","edit",week)+
-      btn(armed==="drop"+week?"정말 닫을까? 한 번 더":"버렸음","drop",week)+'</div></div>';
+      btn(armed==="drop"+week?"한 번 더 눌러 닫기":"버렸음","drop",week)+'</div></div>';
   }
   function form(){
     const {kind,week,previous}=mode, editing=kind==="edit", shrinking=kind==="shrink";
@@ -116,6 +116,7 @@ const QUARRY=(()=>{
       '<label>넘길 날<input name="due" type="date" required min="'+week+'" max="'+shift(week,5)+'" value="'+(editing?old.due:shift(week,5))+'"></label></div>'+
       '<fieldset class="qr-est"><legend>몇 번 앉을 크기인가 <small>한 번 25~50분 · 셋을 넘으면 자른다</small></legend>'+
       [1,2,3].map(n=>'<label><input type="radio" name="est" value="'+n+'"'+(n===est?" checked":"")+(n>limit?" disabled":"")+'><span>'+n+'번</span></label>').join("")+'</fieldset>'+
+      (shrinking?'<label>지난 덩이에서 남긴 계단 <small>어디서 막혔나 · 안 적어도 된다</small><input name="step" maxlength="160" placeholder="예: 범위를 너무 넓게 잡았다"></label>':"")+
       '<div class="qr-actions"><button type="submit" class="dk-btn dk-go">덩이 저장</button>'+btn("취소","cancel")+'</div></form>';
   }
   function wall(){
@@ -140,25 +141,34 @@ const QUARRY=(()=>{
         (q.note?'<p class="qr-soft">'+h(q.note)+'</p>':"")+(handed.length?'<ul class="qr-handed">'+handed.map(c=>'<li>'+h(c.t)+'</li>').join("")+'</ul>':"")+
         (q.keep?'<p class="qr-keep">유지할 가정 · '+h(q.keep)+(q.review?' <small>'+md(q.review)+'에 다시 본다'+(q.crit?' · 바꿀 기준: '+h(q.crit):"")+'</small>':"")+'</p>':"")+mosaic(q)+
         (editQ===q.id?quarryForm(q):"")+
-        '<div class="qr-actions">'+(editQ===q.id?"":btn("가정·목차 적기","editq",q.id,"qr-small"))+btn(q.rest?"다시 열기":"쉬게 두기","rest",q.id,"qr-small")+btn(armed==="del"+q.id?"정말 지울까? 한 번 더":"지우기","delq",q.id,"qr-small")+'</div></li>'; }).join("");
+        '<div class="qr-actions">'+(editQ===q.id?"":btn("가정·목차 적기","editq",q.id,"qr-small"))+btn(q.rest?"다시 열기":"쉬게 두기","rest",q.id,"qr-small")+btn(armed==="del"+q.id?"한 번 더 눌러 지우기":"지우기","delq",q.id,"qr-small")+'</div></li>'; }).join("");
     const due=dueReviews();
     box.innerHTML='<p class="qr-lead">끝내지 않아도 된다. 캐낸 것만 센다.</p>'+
       '<p class="qr-msg" id="qrMsg" role="status" tabindex="-1">'+h(msg)+'</p>'+
       (due.length&&!mode?'<section class="qr-due"><h3>다시 볼 날이 됐다 <small>오늘 따져 본다</small></h3><ul>'+due.map(v=>
         '<li><b>'+h(v.t)+'</b>'+(v.kind==="q"?'<small>'+h(v.q.name)+'의 유지할 가정'+(v.q.crit?' · 바꿀 기준: '+h(v.q.crit):"")+'</small>':'<small>'+md(v.from||v.date)+'에 주차장에서 미룬 질문</small>')+
-        '<div class="qr-actions">'+(v.kind==="q"?btn("그대로 유지 · 4주 뒤 다시","keepq",v.id,"qr-small")+btn("가정을 고친다","editq",v.id,"qr-small")
-          :btn("따져 봤다 · 지우기","donerv",v.i,"qr-small")+btn("1주 뒤 다시","laterrv",v.i,"qr-small"))+'</div></li>').join("")+'</ul></section>':"")+
+        '<div class="qr-actions">'+(v.kind==="q"?btn("그대로 유지 · 4주 뒤 다시","keepq",v.id,"qr-small")+btn("가정 고치기","editq",v.id,"qr-small")
+          :btn("따져 봤음 · 지우기","donerv",v.i,"qr-small")+btn("1주 뒤 다시","laterrv",v.i,"qr-small"))+'</div></li>').join("")+'</ul></section>':"")+
       '<section>'+(mode?form():'<h3>'+(selected===cur?"이번 주 덩이":"다음 주 덩이")+' <small>'+md(selected)+' 주</small></h3>'+cutCard(selected)+
         '<div class="qr-actions">'+(selected!==cur?btn("이번 주 보기","week",cur):"")+(target!==cur&&selected!==target&&all[target]?btn("다음 주 보기","week",target):"")+
         (!all[target]&&active.length?btn(target===cur?"이번 주 덩이 떼기":"다음 주 덩이 떼기","new",target,"dk-go"):"")+
         (!all[target]&&!active.length?'<span class="qr-soft">먼저 채석장을 하나 연다.</span>':"")+'</div>')+'</section>'+
-      (review.length&&!mode?'<section><h3>지난 주 점검</h3>'+review.map(w=>'<p class="qr-meta">'+md(w)+' 주</p>'+cutCard(w)).join("")+'</section>':"")+
+      (review.length&&!mode?'<section><h3>지난주 점검</h3>'+review.map(w=>'<p class="qr-meta">'+md(w)+' 주</p>'+cutCard(w)).join("")+'</section>':"")+
       '<section><h3>채석장 <small>긴 작업 · 세 곳까지</small></h3>'+(list?'<ul class="qr-list">'+list+'</ul>':'<p class="qr-soft">끝이 안 보이던 것을 하나 적는다.</p>')+
         (qs.length<3?'<details class="qr-add"'+(list?"":" open")+'><summary>채석장 더하기</summary><form id="qrQuarryForm" class="qr-form">'+
           '<label>이름<input name="name" required maxlength="60" placeholder="예: 소설, 졸업 프로젝트"></label><label>한 줄 설명<input name="note" maxlength="150" placeholder="안 적어도 된다"></label>'+
           '<div class="qr-actions"><button type="submit" class="dk-btn">열기</button></div></form></details>':"")+'</section>'+
       '<section><h3>돌담 <small>넘긴 덩이</small></h3>'+wall()+'</section>'+
+      '<section><h3>계단 <small>실패한 조각에서 남긴 디딤돌</small></h3>'+stairsList()+'</section>'+
       '<section><h3>2주 실험 <small>구간을 먼저 정하는 방식 시험</small></h3>'+(typeof EXPER!=="undefined"?EXPER.card():"")+'</section>';
+  }
+  /* 계단(에우팔리노스): 실패한 조각·줄인 덩이에서 남긴 한 줄. 벌점이 아니라 다음 조각의 디딤돌 */
+  function stairsList(){
+    const list=typeof JOURNEY.stairs==="function"?JOURNEY.stairs().slice().reverse():[];
+    if(!list.length) return '<p class="qr-soft">아직 남긴 계단이 없다.</p>';
+    return '<ul class="qr-stairs">'+list.map(s=>
+      '<li><b>'+h(s.step)+'</b><small>'+h(s.t)+(s.why?' · '+h(s.why):"")+(s.date?' · '+md(s.date):"")+'</small>'+
+      '<div class="qr-actions">'+btn("책상에 올리기","lift",s.id,"qr-small")+btn("올라섰음","clearst",s.id,"qr-small")+'</div></li>').join("")+'</ul>';
   }
   /* 목차(모자이크): 자리마다 판정에서 놓인 조각. 빈 자리는 빈틈 */
   function mosaic(q){
@@ -203,7 +213,7 @@ const QUARRY=(()=>{
     if(a==="new"){ if(c||!JOURNEY.quarries().some(q=>!q.rest)) return; mode={kind:"new",week:value}; msg=""; render(); return box.querySelector('[name="title"]').focus(); }
     if(a==="edit"){ if(!c||c.state!=="open"||late(value,c)) return; mode={kind:"edit",week:value}; msg=""; render(); return box.querySelector('[name="title"]').focus(); }
     if(a==="shrink"){ if(!c||!late(value,c)) return;
-      if(JOURNEY.cut(slot())) return say("받을 주에 이미 덩이가 있다. 지난 덩이는 여기서 닫을 수 있다.");
+      if(JOURNEY.cut(slot())) return say("옮길 주에 이미 덩이가 있다. 지난 덩이는 여기서 닫을 수 있다.");
       if(!JOURNEY.quarries().some(q=>!q.rest)) return say("먼저 채석장을 하나 연다.");
       mode={kind:"shrink",week:slot(),previous:value}; msg=""; render(); return box.querySelector('[name="title"]').focus(); }
     if(a==="drop"){ if(!c||c.state!=="open") return;      // 두 번 눌러야 닫는다(아티팩트에서는 confirm 창이 뜨지 않는다)
@@ -217,6 +227,9 @@ const QUARRY=(()=>{
     if(a==="donerv"||a==="laterrv"){ const rv=JOURNEY.reviews(), i=+value; if(!rv[i]) return;
       if(a==="donerv") rv.splice(i,1); else rv[i].date=shift(today(),7);
       Promise.resolve(JOURNEY.saveReviews(rv)).catch(err=>console.error(err)); return done(a==="donerv"?"따져 본 질문을 지웠다.":"1주 뒤에 다시 본다."); }
+    if(a==="lift"||a==="clearst"){ const st=JOURNEY.stairs(), idx=st.findIndex(x=>x.id===value); if(idx<0) return;
+      if(a==="lift"){ const item=st[idx]; close(); const err=DESK.addPieces([{m:25,t:item.t,g:item.step,c:0,x:-1}]); if(err){ open(); say(err); } return; }
+      st.splice(idx,1); Promise.resolve(JOURNEY.saveStairs(st)).catch(err=>console.error(err)); return done("계단 하나를 올라섰다."); }
     if(a==="rest"&&q){ q.rest=q.rest?0:1; saveQs(qs); return done(q.rest?"채석장을 쉬게 두었다.":"채석장을 다시 열었다."); }
     if(a==="delq"&&q){ if(armed!=="del"+value){ armed="del"+value; return render(); }
       saveQs(qs.filter(x=>x.id!==value)); return done("채석장을 지웠다. 쌓은 돌은 돌담에 남는다."); }
@@ -246,7 +259,14 @@ const QUARRY=(()=>{
     if(!JOURNEY.quarries().some(x=>x.id===q)||!t||!end||!to||due<week||due>shift(week,5)||![1,2,3].includes(est)) return say("제목, 끝의 모양, 받을 사람, 넘길 날(그 주 월~토), 앉을 횟수를 확인한다.");
     if(editing?(!old||old.state!=="open"||late(week,old)):(!!JOURNEY.cut(week)||week!==slot())) return say("이 주에는 덩이를 저장할 수 없다.");
     if(shrinking&&(!old||!late(previous,old)||est>Math.max(1,old.est-1)||end===old.end)) return say("지난번보다 좁은 끝의 모양을 적고, 앉을 횟수를 줄인다.");
-    if(shrinking) save(previous,Object.assign(old,{state:"smaller",closedAt:today(),used:pieces(previous).k}));
+    if(shrinking){
+      save(previous,Object.assign(old,{state:"smaller",closedAt:today(),used:pieces(previous).k}));
+      const step=text("step").slice(0,160);
+      if(step&&typeof JOURNEY.saveStairs==="function"){
+        const st=JOURNEY.stairs(); st.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:old.t,g:old.end||"",why:"크기",step,date:today(),q:old.q||""});
+        Promise.resolve(JOURNEY.saveStairs(st)).catch(err=>console.error(err));
+      }
+    }
     save(week,{q,t,end,to,due,est,state:"open",closedAt:null});
     selected=week; done(shrinking?"더 작게 잘라 다시 뗐다.":editing?"덩이를 고쳤다.":"덩이를 뗐다.");
   });

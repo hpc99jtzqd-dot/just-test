@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>밤 카드</title>
+<!--@FONT@-->
+<!--@TOKENS@-->
+<style>
+:root{
+  --bg:var(--c-glass);
+  --fg:var(--c-ink);
+  --fg-soft:var(--c-ink-soft);
+  --fg-mute:var(--c-ink-mute);
+  --bd:var(--c-line);
+  --bd-strong:var(--c-line-strong);
+  --panel:var(--c-surface);
+  --panel-alt:var(--c-sheet);
+  --panel-sel:var(--c-selected);
+  --quote-bg:var(--c-stone-tint);
+  --quote-fg:var(--c-ink);
+  --quote-bd:transparent;
+  --mark-plane:var(--c-stone-tint);
+  --mark-ink:var(--c-ink);
+  --mark-line:var(--c-line-strong);
+  --act-bg:var(--c-primary);
+  --act-fg:var(--c-on-primary);
+  --act-hover:var(--c-ink-soft);
+  --f-ring:var(--focus);
+}
+html[data-mode="night"]{
+  color-scheme:dark;
+  --bg:var(--c-focus-bg);
+  --fg:var(--c-on-primary);
+  --fg-soft:var(--c-on-focus-soft);
+  --fg-mute:var(--c-on-focus-soft);
+  --bd:var(--c-line-on-dark);
+  --bd-strong:var(--c-line-on-dark);
+  --panel:var(--c-focus-bg);
+  --panel-alt:var(--c-scrim);
+  --panel-sel:var(--c-scrim);
+  --quote-bg:transparent;
+  --quote-fg:var(--c-on-focus-warn);
+  --quote-bd:var(--c-on-focus-warn);
+  --mark-plane:var(--c-scrim);
+  --mark-ink:var(--c-on-primary);
+  --mark-line:var(--c-line-on-dark);
+  --act-bg:var(--c-on-primary);
+  --act-fg:var(--c-focus-bg);
+  --act-hover:var(--c-on-focus-soft);
+  --f-ring:var(--focus-on-dark);
+}
+html[data-stand="1"]{
+  color-scheme:light;
+  --bg:var(--c-glass);
+  --fg:var(--c-ink);
+  --fg-soft:var(--c-ink-soft);
+  --fg-mute:var(--c-ink-mute);
+  --bd:var(--c-line);
+  --bd-strong:var(--c-line-strong);
+  --panel:var(--c-surface);
+  --panel-alt:var(--c-sheet);
+  --panel-sel:var(--c-selected);
+  --quote-bg:var(--c-stone-tint);
+  --quote-fg:var(--c-ink);
+  --quote-bd:transparent;
+  --mark-plane:var(--c-stone-tint);
+  --mark-ink:var(--c-ink);
+  --mark-line:var(--c-line-strong);
+  --act-bg:var(--c-primary);
+  --act-fg:var(--c-on-primary);
+  --act-hover:var(--c-ink-soft);
+  --f-ring:var(--focus);
+}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  min-height:100svh;
+}
+:focus-visible{outline:var(--f-ring);outline-offset:2px}
+.rule{border-top-color:var(--bd)}
+.wrap{
+  max-width:680px;
+  margin:0 auto;
+  padding:var(--s-lg) var(--s-lg) var(--s-xxl);
+}
+/* 상단 줄 */
+.top{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm) var(--s-md);
+  padding-bottom:var(--s-md);
+  border-bottom:1px solid var(--bd);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:var(--s-sm);
+  min-height:var(--btn-h);
+}
+.brand h1{
+  margin:0;
+  font-size:var(--fs-title-sm);
+  font-weight:600;
+  letter-spacing:-0.015em;
+  line-height:1.2;
+}
+.today-date{
+  font-size:var(--fs-label);
+  color:var(--fg-mute);
+  margin-left:var(--s-xs);
+}
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s-sm);
+}
+.seg{
+  display:inline-flex;
+  border:1px solid var(--bd-strong);
+}
+.seg button{
+  min-height:var(--btn-h);
+  min-width:48px;
+  padding:0 var(--s-md);
+  border:0;
+  border-right:1px solid var(--bd);
+  border-radius:var(--r-none);
+  background:transparent;
+  color:var(--fg-soft);
+  font-size:var(--fs-sm);
+  font-weight:500;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"],
+.seg button[aria-selected="true"]{
+  color:var(--fg);
+  font-weight:600;
+  background:var(--panel-sel);
+  box-shadow:none;
+}
+html[data-mode="night"]:not([data-stand="1"]) .seg button[aria-pressed="true"],
+html[data-mode="night"]:not([data-stand="1"]) .seg button[aria-selected="true"]{
+  background:transparent;
+  color:var(--c-on-primary);
+  border-bottom:2px solid var(--c-on-primary);
+}
+@media (hover:hover){
+  .seg button:hover{color:var(--fg)}
+}
+/* 단추 재정의 (밤/아침 공통 토큰) */
+.btn{
+  background:var(--act-bg);
+  color:var(--act-fg);
+  border-color:var(--act-bg);
+}
+.btn.quiet{
+  background:transparent;
+  color:var(--fg);
+  border-color:var(--bd-strong);
+}
+.btn.danger{
+  background:transparent;
+  color:var(--c-danger);
+  border-color:var(--c-danger);
+}
+html[data-mode="night"]:not([data-stand="1"]) .btn.danger{
+  color:var(--c-on-focus-accent);
+  border-color:var(--c-on-focus-accent);
+}
+@media (hover:hover){
+  .btn:not(:disabled):hover{background:var(--act-hover);border-color:var(--act-hover)}
+  .btn.quiet:not(:disabled):hover{background:var(--panel-sel);border-color:var(--bd-strong)}
+  html[data-mode="night"]:not([data-stand="1"]) .btn.quiet:not(:disabled):hover{background:var(--c-scrim);border-color:var(--c-on-focus-soft)}
+}
+/* 메인 영역 */
+main{padding-top:var(--s-xl)}
+.status-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm);
+  margin-bottom:var(--s-md);
+  font-size:var(--fs-label);
+  color:var(--fg-mute);
+  min-height:20px;
+}
+.status-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--s-sm);
+}
+/* 카드 판 (밤: 어두운 무광 여백 / 아침: 순백 고정 판) */
+.plate-shell{
+  position:relative;
+}
+.plate{
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--bd-strong);
+  padding:var(--s-xl) var(--s-xl) var(--s-xxl);
+}
+html[data-mode="night"]:not([data-stand="1"]) .plate{
+  border-left:0;
+  border-right:0;
+  border-top:1px solid var(--bd);
+  border-bottom:1px solid var(--bd);
+  padding:var(--s-xl) 0 var(--s-xxl);
+}
+/* 아침·고정 판 네 모서리 1px 구도 기준선 (알라미 사진 미션 구도 보조) */
+.corner{
+  display:none;
+  position:absolute;
+  width:10px;
+  height:10px;
+  pointer-events:none;
+}
+html[data-mode="morning"] .corner,
+html[data-stand="1"] .corner{display:block}
+.corner.tl{top:-1px;left:-1px;border-top:2px solid var(--c-ink);border-left:2px solid var(--c-ink)}
+.corner.tr{top:-1px;right:-1px;border-top:2px solid var(--c-ink);border-right:2px solid var(--c-ink)}
+.corner.bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--c-ink);border-left:2px solid var(--c-ink)}
+.corner.br{bottom:-1px;right:-1px;border-bottom:2px solid var(--c-ink);border-right:2px solid var(--c-ink)}
+.plate-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm);
+  padding-bottom:var(--s-md);
+  border-bottom:1px solid var(--bd);
+  margin-bottom:var(--s-xl);
+}
+.plate-label{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--s-sm);
+  font-size:var(--fs-cap);
+  font-weight:600;
+  letter-spacing:0.14em;
+  color:var(--fg);
+}
+.plate-sq{
+  display:inline-block;
+  width:8px;
+  height:8px;
+  background:var(--fg);
+  flex:none;
+}
+.plate-meta{
+  font-size:var(--fs-cap);
+  color:var(--fg-soft);
+  letter-spacing:0.04em;
+}
+.prose{
+  max-width:58ch;
+  margin:0 auto;
+}
+.prose p{
+  margin:0 0 var(--s-lg);
+  font-size:var(--fs-lg);
+  line-height:1.82;
+  color:var(--fg);
+  word-break:keep-all;
+}
+html[data-mode="night"]:not([data-stand="1"]) .prose p{
+  color:var(--c-on-focus-soft);
+}
+.prose p:last-child{margin-bottom:0}
+.quote-mark{
+  background:var(--quote-bg);
+  color:var(--quote-fg);
+  border-bottom:1px solid var(--quote-bd);
+  padding:1px var(--s-xs);
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+html[data-mode="night"]:not([data-stand="1"]) .quote-mark{
+  padding:0 0 1px;
+}
+/* 점·선·면 기하 표식 */
+.mark-wrap{
+  margin:var(--s-xxl) auto var(--s-lg);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:var(--s-md);
+}
+.mark-svg{
+  display:block;
+  width:132px;
+  height:68px;
+}
+.mark-base{
+  width:96px;
+  height:1px;
+  background:var(--bd-strong);
+}
+.oracle-line{
+  margin:0;
+  text-align:center;
+  font-size:var(--fs-title-sm);
+  font-weight:600;
+  line-height:1.45;
+  letter-spacing:-0.015em;
+  color:var(--fg);
+  word-break:keep-all;
+}
+@media (min-width:600px){
+  .plate{padding:var(--s-xxl) 40px 40px}
+  html[data-mode="night"]:not([data-stand="1"]) .plate{padding:var(--s-xl) 0 var(--s-xxl)}
+  .oracle-line{font-size:var(--fs-title-md)}
+}
+/* 카드 아래 행동 줄 */
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s-sm);
+  margin-top:var(--s-lg);
+}
+.actions .spacer{flex:1}
+.feedback{
+  font-size:var(--fs-label);
+  color:var(--fg-mute);
+  min-height:20px;
+}
+/* 선택적 한 줄 */
+.note-box{
+  margin-top:var(--s-xl);
+  padding-top:var(--s-lg);
+  border-top:1px solid var(--bd);
+}
+.note-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:var(--s-sm);
+  margin-bottom:var(--s-sm);
+}
+.note-head label{
+  font-size:var(--fs-label);
+  font-weight:600;
+  color:var(--fg);
+}
+.note-state{
+  font-size:var(--fs-cap);
+  color:var(--fg-mute);
+}
+.field-in{
+  width:100%;
+  min-height:var(--btn-h);
+  padding:var(--s-sm) var(--s-md);
+  border:1px solid var(--bd-strong);
+  border-radius:var(--r-none);
+  background:transparent;
+  color:var(--fg);
+  line-height:1.5;
+}
+.field-in::placeholder{color:var(--fg-mute);opacity:.72}
+textarea.field-in{
+  min-height:140px;
+  resize:vertical;
+  line-height:1.7;
+}
+/* 스탠드 보기 (아침 고정 / 알라미 사진 미션) */
+.stand-bar{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm);
+  max-width:680px;
+  width:100%;
+  margin:0 auto var(--s-md);
+}
+html[data-stand="1"] .top,
+html[data-stand="1"] .status-line,
+html[data-stand="1"] .actions,
+html[data-stand="1"] .note-box,
+html[data-stand="1"] #view-archive,
+html[data-stand="1"] #view-write{
+  display:none!important;
+}
+html[data-stand="1"] .wrap{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:var(--s-lg);
+}
+html[data-stand="1"] main{padding-top:0}
+html[data-stand="1"] .stand-bar{display:flex}
+html[data-stand="1"] .plate{
+  background:var(--c-surface);
+  border-color:var(--c-line-strong);
+  padding:var(--s-xl) var(--s-lg) var(--s-xxl);
+}
+@media (min-width:600px){
+  html[data-stand="1"] .plate{padding:var(--s-xxl) 40px 40px}
+}
+/* 목록 화면 */
+.sec-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm);
+  margin-bottom:var(--s-md);
+}
+.sec-head h2{
+  margin:0;
+  font-size:var(--fs-title-sm);
+  font-weight:600;
+}
+.sec-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--s-sm);
+}
+.card-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  border-top:1px solid var(--bd);
+}
+.card-item{
+  padding:var(--s-lg) 0;
+  border-bottom:1px solid var(--bd);
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-sm);
+}
+.card-item-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s-sm);
+}
+.card-item-id{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--s-sm);
+  font-size:var(--fs-md);
+  font-weight:600;
+}
+.card-item-date{
+  font-size:var(--fs-cap);
+  color:var(--fg-mute);
+}
+.card-item-oracle{
+  margin:0;
+  font-size:var(--fs-md);
+  font-weight:600;
+  color:var(--fg);
+  word-break:keep-all;
+}
+.card-item-snippet{
+  margin:0;
+  font-size:var(--fs-sm);
+  color:var(--fg-soft);
+  word-break:keep-all;
+}
+.card-item-act{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--s-sm);
+  margin-top:var(--s-xs);
+}
+.notes-sec{
+  margin-top:var(--s-xxl);
+  padding-top:var(--s-xl);
+  border-top:1px solid var(--bd);
+}
+.notes-list{
+  list-style:none;
+  margin:var(--s-md) 0 0;
+  padding:0;
+  border-top:1px solid var(--bd);
+}
+.notes-item{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:var(--s-md);
+  padding:var(--s-md) 0;
+  border-bottom:1px solid var(--bd);
+}
+.notes-item-meta{
+  font-size:var(--fs-cap);
+  color:var(--fg-mute);
+  margin-bottom:var(--s-xs);
+}
+.notes-item-text{
+  margin:0;
+  font-size:var(--fs-md);
+  color:var(--fg);
+  word-break:keep-all;
+}
+.empty-msg{
+  margin:var(--s-md) 0 0;
+  font-size:var(--fs-sm);
+  color:var(--fg-mute);
+}
+/* 쓰기·불러오기 화면 */
+.import-box{
+  border:1px solid var(--bd-strong);
+  margin-bottom:var(--s-xl);
+}
+.import-box summary{
+  list-style:none;
+  min-height:var(--btn-h);
+  padding:0 var(--s-md);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:var(--fs-sm);
+  font-weight:600;
+  cursor:pointer;
+}
+.import-box summary::-webkit-details-marker{display:none}
+.import-inner{
+  padding:0 var(--s-md) var(--s-md);
+  border-top:1px solid var(--bd);
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-sm);
+}
+.import-inner p{
+  margin:var(--s-md) 0 0;
+  font-size:var(--fs-label);
+  color:var(--fg-soft);
+}
+.import-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s-sm);
+}
+.file-label{
+  display:inline-flex;
+  align-items:center;
+  min-height:var(--btn-h);
+  padding:0 var(--s-md);
+  border:1px solid var(--bd-strong);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  cursor:pointer;
+}
+.file-label input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+  overflow:hidden;
+}
+.form-grid{
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-lg);
+}
+.form-row2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:var(--s-md);
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-xs);
+}
+.field label{
+  font-size:var(--fs-label);
+  font-weight:600;
+  color:var(--fg);
+}
+.field-hint{
+  font-size:var(--fs-cap);
+  color:var(--fg-mute);
+}
+.form-err{
+  margin:0;
+  font-size:var(--fs-sm);
+  color:var(--c-danger);
+}
+html[data-mode="night"]:not([data-stand="1"]) .form-err{
+  color:var(--c-on-focus-accent);
+}
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+@media (max-width:480px){
+  .wrap{padding:var(--s-md) var(--s-md) var(--s-xxl)}
+  .plate{padding:var(--s-lg) var(--s-md) var(--s-xl)}
+  html[data-mode="night"]:not([data-stand="1"]) .plate{padding:var(--s-lg) 0 var(--s-xl)}
+  .top{gap:var(--s-sm)}
+  .controls{width:100%;justify-content:space-between}
+  .seg button{padding:0 var(--s-sm);min-width:44px}
+  .actions .btn{flex:1 1 auto}
+  .actions .spacer{display:none}
+  .form-row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="pt" aria-hidden="true"></span>
+      <h1>밤 카드</h1>
+      <span id="today-date" class="today-date tnum"></span>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="화면 밝기">
+        <button type="button" id="mode-night" aria-pressed="false">밤</button>
+        <button type="button" id="mode-morning" aria-pressed="false">아침</button>
+      </div>
+      <nav class="seg" role="tablist" aria-label="보기">
+        <button type="button" role="tab" id="tab-today" aria-selected="true" aria-controls="view-today">오늘</button>
+        <button type="button" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">목록</button>
+        <button type="button" role="tab" id="tab-write" aria-selected="false" aria-controls="view-write">쓰기</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="stand-bar" aria-label="아침 고정 화면 도구">
+      <span class="status-tag"><span class="pt" aria-hidden="true"></span><span>아침 촬영용 고정 판</span></span>
+      <button type="button" id="btn-exit-stand" class="btn quiet">닫기</button>
+    </div>
+
+    <section id="view-today" role="tabpanel" aria-labelledby="tab-today">
+      <div class="status-line">
+        <span id="card-status" class="status-tag"></span>
+        <span id="action-feedback" class="feedback" aria-live="polite"></span>
+      </div>
+
+      <article class="plate-shell" aria-label="오늘의 카드">
+        <div class="plate" id="card-plate">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <div class="plate-head">
+            <span class="plate-label"><span class="plate-sq" aria-hidden="true"></span>ORACLE</span>
+            <span id="plate-meta" class="plate-meta tnum"></span>
+          </div>
+          <div id="plate-prose" class="prose"></div>
+          <div class="mark-wrap" aria-hidden="true">
+            <div id="plate-mark"></div>
+            <div class="mark-base"></div>
+          </div>
+          <p id="plate-oracle" class="oracle-line"></p>
+        </div>
+      </article>
+
+      <div class="actions">
+        <button type="button" id="btn-stand" class="btn">아침 고정 화면</button>
+        <button type="button" id="btn-lock" class="btn quiet" aria-pressed="false">아침까지 잠금</button>
+        <button type="button" id="btn-next" class="btn quiet">다른 카드</button>
+        <span class="spacer"></span>
+        <button type="button" id="btn-copy" class="btn quiet">마크다운 복사</button>
+      </div>
+
+      <div class="note-box">
+        <div class="note-head">
+          <label for="note-input">오늘 한 줄</label>
+          <span id="note-state" class="note-state">선택</span>
+        </div>
+        <input id="note-input" class="field-in" type="text" maxlength="200" placeholder="적지 않아도 된다" autocomplete="off">
+      </div>
+    </section>
+
+    <section id="view-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
+      <div class="sec-head">
+        <h2>카드 목록</h2>
+        <div class="sec-actions">
+          <button type="button" id="btn-export-copy" class="btn quiet">전체 마크다운 복사</button>
+          <button type="button" id="btn-export-file" class="btn quiet">파일 저장</button>
+        </div>
+      </div>
+      <p id="archive-feedback" class="feedback" aria-live="polite"></p>
+      <ul id="card-list" class="card-list"></ul>
+
+      <div class="notes-sec">
+        <div class="sec-head">
+          <h2>남긴 한 줄</h2>
+        </div>
+        <ul id="notes-list" class="notes-list"></ul>
+        <p id="notes-empty" class="empty-msg" hidden>남긴 줄이 없다.</p>
+      </div>
+    </section>
+
+    <section id="view-write" role="tabpanel" aria-labelledby="tab-write" hidden>
+      <div class="sec-head">
+        <h2 id="write-heading">새 카드</h2>
+        <div class="sec-actions">
+          <button type="button" id="btn-new-reset" class="btn quiet">비우기</button>
+        </div>
+      </div>
+
+      <details class="import-box" id="import-box">
+        <summary>
+          <span>마크다운 불러오기</span>
+          <span class="field-hint">Oracle-001.md 형식</span>
+        </summary>
+        <div class="import-inner">
+          <p># 제목, 산문 문단, 마지막 줄 신탁 형식의 마크다운을 붙여 넣거나 파일을 연다.</p>
+          <textarea id="md-paste" class="field-in" rows="5" placeholder="# 제목&#10;&#10;본문 문단...&#10;&#10;마지막 한 문장."></textarea>
+          <div class="import-row">
+            <button type="button" id="btn-parse-md" class="btn quiet">본문에서 채우기</button>
+            <label class="file-label">
+              <span>.md 파일 열기</span>
+              <input type="file" id="md-file" accept=".md,.txt,text/markdown,text/plain">
+            </label>
+            <span id="import-msg" class="feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </details>
+
+      <form id="card-form" class="form-grid" novalidate>
+        <div class="form-row2">
+          <div class="field">
+            <label for="f-id">번호</label>
+            <input id="f-id" class="field-in tnum" type="text" maxlength="12" placeholder="004" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-date">날짜</label>
+            <input id="f-date" class="field-in tnum" type="text" maxlength="16" placeholder="2026.12.20" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-title">제목</label>
+          <input id="f-title" class="field-in" type="text" maxlength="60" placeholder="카드 제목" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-body">산문</label>
+          <textarea id="f-body" class="field-in" rows="8" placeholder="빈 줄로 문단을 나눈다."></textarea>
+        </div>
+        <div class="field">
+          <label for="f-quote">원문 인용</label>
+          <input id="f-quote" class="field-in" type="text" maxlength="200" placeholder="산문 안에서 표시할 직접 인용 한 구절 (선택)" autocomplete="off">
+          <span class="field-hint">산문에 들어 있는 구절을 그대로 적으면 카드에서 표시한다.</span>
+        </div>
+        <div class="field">
+          <label for="f-oracle">신탁 한 문장</label>
+          <input id="f-oracle" class="field-in" type="text" maxlength="160" placeholder="마지막에 남길 한 문장." autocomplete="off">
+        </div>
+        <p id="form-err" class="form-err" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" id="btn-save-card" class="btn">카드 저장</button>
+          <button type="button" id="btn-cancel-edit" class="btn quiet">오늘로 돌아가기</button>
+          <span class="spacer"></span>
+          <button type="button" id="btn-restore-card" class="btn quiet" hidden>원본 복원</button>
+          <button type="button" id="btn-delete-card" class="btn danger" hidden>삭제</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const KEYS = {
+    cards: 'rt.oracle.cards',
+    today: 'rt.oracle.today',
+    recent: 'rt.oracle.recent',
+    notes: 'rt.oracle.notes',
+    mode: 'rt.oracle.mode'
+  };
+
+  const SEED_CARDS = [
+    {
+      id: '001',
+      date: '2026.12.14',
+      title: '눈길',
+      body: [
+        '밤사이 내린 눈이 녹았다 얼기를 반복해 골목 바닥이 군데군데 번들거렸다. 집을 나서자마자 첫 모퉁이에서 한 번 미끄러질 뻔한 뒤로는 고개를 숙이고 걷기 시작했다. 얼음이 덜 녹은 보도블록과 마른 아스팔트를 가려가며 한 걸음씩 짚었다. 두 블록쯤 지나자 발목에 들어가던 힘이 서서히 풀렸고, 미끄러운 자리도 어렵지 않게 피해 갔다. ‘바닥을 보면서 내딛던 발에 자신감이 붙는다’',
+        '큰길로 나와 눈이 거의 다 녹은 뒤에도 시선은 쉽게 올라오지 않았다. 발끝에서 두어 걸음 앞쪽만 보고 걸으니 물웅덩이나 깨진 타일, 튀어나온 경계석까지 미리 눈에 들어왔다. 보폭이 일정해지고 넘어질 걱정도 사라졌다. 그러다 앞에서 멈춰 선 사람의 어깨에 부딪칠 뻔했고, 고개를 들어 보니 원래 꺾어야 할 사거리를 이미 지나쳐 있었다.',
+        '돌아서서 걷기 시작하며 이번에는 신호등과 표지판을 보기로 했다. 그런데 시선을 정면으로 올리자마자 발밑이 다시 허전해졌다. 마른 길인데도 어디선가 미끄러질 것 같아 걸음이 저절로 뻣뻣해졌고, 몇 걸음 못 가 다시 발끝 쪽으로 눈이 내려갔다.',
+        '결국 두 걸음은 바닥을 보고 한 번은 고개를 드는 식으로 걷게 되었다. 앞을 보면 발걸음이 엉키고, 바닥을 보면 신호가 언제 바뀌는지 놓쳤다. 횡단보도 앞까지 다 왔을 때 초록불이 깜빡이기 시작했고, 나는 발밑의 젖은 노란 점자블록을 내려다본 채 그대로 연석 앞에 멈춰 섰다.'
+      ].join('\n\n'),
+      quote: '‘바닥을 보면서 내딛던 발에 자신감이 붙는다’',
+      oracle: '앞바퀴만 보면서는 자전거를 탈 수 없다.',
+      builtin: true
+    },
+    {
+      id: '002',
+      date: '2026.12.16',
+      title: '각주',
+      body: [
+        '어려운 책을 읽다 보면 뜻을 다 알지 못하는 말들이 자꾸 걸린다. 처음에는 내가 이미 아는 쉬운 말로 바꿔 적어 보려 했다. 그런데 쉽게 옮겨 놓을 때마다 문장이 맥없이 납작해졌고, 원래 읽었을 때의 감각과도 멀어졌다. 결국 억지로 풀어쓰는 일을 그만두고 낯선 표현을 그대로 노트에 옮겨 적기 시작했다. ‘그래서 모르는 말을 한다. 모르는 단어를 적는다.’',
+        '며칠 뒤 그 노트를 펼쳐 내 문장을 써 보려는데, 막상 뜻을 정확히 확인하지 않은 단어를 그대로 쓰려니 손이 멈췄다. 혹시 오용한 건 아닌지 걸려서 사전을 열었다. 사전 설명만으로는 부족해 해설서를 찾아보았고, 해설서 끝의 각주에 달린 논문까지 화면에 띄웠다.',
+        '그런데 용어 하나를 확인하려 들면 그 정의 안에 또 다른 낯선 개념 두셋이 따라 나왔다. 그것들까지 정확히 가려 두어야 첫 단어를 안심하고 쓸 수 있을 것 같아 탭을 하나씩 더 열었다. 한 시간쯤 지나자 화면에는 참고 자료가 여섯 개나 떠 있었고, 노트에는 밑줄 친 정의가 두 쪽 가까이 쌓였다.',
+        '다시 원래 문서로 돌아와 아까 쓰다 만 문장을 읽어 보니, 방금 정리한 정의들에 비해 지나치게 어설퍼 보였다. 제대로 익힌 뒤에 다시 쓰자고 마음먹고 그 줄을 지웠다. 한참 뒤 시계를 보니 문서 맨 위에는 제목과 깜빡이는 커서만 남아 있었다. 나는 다시 각주 탭으로 넘어가 모르는 단어 아래에 연필로 줄을 하나 더 그었다.'
+      ].join('\n\n'),
+      quote: '‘그래서 모르는 말을 한다. 모르는 단어를 적는다.’',
+      oracle: '줄을 튕겨야 음이 맞는지 안다.',
+      builtin: true
+    },
+    {
+      id: '003',
+      date: '2026.12.14',
+      title: '빈칸의 자리',
+      body: [
+        '하루에 비어 있는 시간이 보이면 어쩐지 허투루 보내는 기분이 들었다. 그래서 수업과 약속 사이사이에 할 일을 끼워 넣기 시작했다. 이동하는 이십 분에는 읽을거리를 배정하고, 저녁 전 남는 서른 분에는 밀린 심부름을 적었다. 시간표가 빈틈없이 채워진 걸 보고 나서야 마음이 놓였다. ‘결국은 모두다 틈을 메우는 일에 지나지 않는다.’',
+        '그런데 어느 날 버스가 십 분 늦게 왔다. 앞선 일정이 조금 밀리자 바로 뒤에 붙여 둔 계획까지 줄줄이 부딪쳤다. 겹치는 시간을 피하려고 하던 일을 멈춘 채 다시 일정표를 열어 남은 칸들을 뒤로 밀었다.',
+        '일정을 고쳐 쓰는 데 십오 분이 걸렸고, 그사이 다음 약속 시간은 또 가까워졌다. 이런 차질을 줄이려고 다음 날부터는 아예 ‘일정 점검’과 ‘예비 시간’까지 표에 그려 넣었다. 저녁에 달력을 다시 열어 보니, 하루 동안 지운 줄은 대부분 시간표를 수정하는 데 쓴 칸들이었다.'
+      ].join('\n\n'),
+      quote: '‘결국은 모두다 틈을 메우는 일에 지나지 않는다.’',
+      oracle: '빈칸이 없으면 아무 조각도 옮길 수 없다.',
+      builtin: true
+    }
+  ];
+
+  // 한국 시간(KST, UTC+9) 계산
+  function kstParts(d = new Date()) {
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    const y = k.getUTCFullYear();
+    const m = String(k.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(k.getUTCDate()).padStart(2, '0');
+    const hour = k.getUTCHours();
+    return { date: `${y}-${m}-${day}`, dotDate: `${y}.${m}.${day}`, hour };
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      // 저장 공간 오류 시 조용히 무시
+    }
+  }
+
+  function cloneSeed() {
+    return SEED_CARDS.map(c => ({ ...c }));
+  }
+
+  // 상태
+  let cards = loadJSON(KEYS.cards, null);
+  if (!Array.isArray(cards) || !cards.length) {
+    cards = cloneSeed();
+    saveJSON(KEYS.cards, cards);
+  }
+  let recent = loadJSON(KEYS.recent, []);
+  if (!Array.isArray(recent)) recent = [];
+  let notes = loadJSON(KEYS.notes, {});
+  if (!notes || typeof notes !== 'object') notes = {};
+
+  let todayState = loadJSON(KEYS.today, null);
+  let editingId = null;
+  let deleteConfirmId = null;
+  let wakeLock = null;
+  let feedbackTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function autoMode() {
+    const { hour } = kstParts();
+    return (hour >= 18 || hour < 5) ? 'night' : 'morning';
+  }
+
+  let modePref = loadJSON(KEYS.mode, 'auto');
+  if (modePref !== 'night' && modePref !== 'morning' && modePref !== 'auto') modePref = 'auto';
+
+  function currentMode() {
+    return modePref === 'auto' ? autoMode() : modePref;
+  }
+
+  function findCard(id) {
+    return cards.find(c => c.id === id) || null;
+  }
+
+  function pickNextId(excludeId) {
+    if (!cards.length) return null;
+    if (cards.length === 1) return cards[0].id;
+    const seen = new Set(recent);
+    if (excludeId) seen.add(excludeId);
+    let pool = cards.filter(c => !seen.has(c.id));
+    if (!pool.length) {
+      recent = excludeId ? [excludeId] : [];
+      pool = cards.filter(c => c.id !== excludeId);
+    }
+    const chosen = pool[0] || cards[0];
+    recent = [...recent.filter(x => x !== chosen.id), chosen.id].slice(-cards.length);
+    saveJSON(KEYS.recent, recent);
+    return chosen.id;
+  }
+
+  function ensureTodayCard() {
+    const { date } = kstParts();
+    if (todayState && findCard(todayState.cardId)) {
+      // 잠겨 있으면 자정이 지나 아침이 되어도 카드를 바꾸지 않는다
+      if (todayState.locked) return todayState;
+      if (todayState.date === date) return todayState;
+    }
+    const prevId = todayState ? todayState.cardId : null;
+    const nextId = pickNextId(prevId);
+    todayState = { date, cardId: nextId, locked: false };
+    saveJSON(KEYS.today, todayState);
+    return todayState;
+  }
+
+  // 점·선·면 기하 표식 (카드 번호별 고유 패턴, 알라미 시각 변별용)
+  function cardHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function buildMarkSVG(card) {
+    const id = String(card.id || '').trim();
+    const open = '<svg class="mark-svg" viewBox="0 0 132 68" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">';
+    const close = '</svg>';
+
+    if (id === '001') {
+      // 눈길: 가까운 발밑 면 + 수평 시선 선 + 먼 곳의 점
+      return open +
+        '<rect x="14" y="42" width="44" height="14" fill="var(--mark-plane)" stroke="var(--mark-line)" stroke-width="1"/>' +
+        '<line x1="14" y1="36" x2="118" y2="36" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<line x1="36" y1="36" x2="36" y2="56" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<line x1="14" y1="16" x2="118" y2="16" stroke="var(--mark-line)" stroke-width="1"/>' +
+        '<circle cx="102" cy="22" r="5" fill="var(--c-sun)"/>' +
+        close;
+    }
+    if (id === '002') {
+      // 각주: 울림판 직사각 면 + 가로 현 3줄 + 튕긴 점
+      return open +
+        '<rect x="24" y="12" width="84" height="44" fill="var(--mark-plane)" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<line x1="52" y1="12" x2="52" y2="56" stroke="var(--mark-line)" stroke-width="1"/>' +
+        '<line x1="12" y1="24" x2="120" y2="24" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<line x1="12" y1="34" x2="120" y2="34" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<line x1="12" y1="44" x2="120" y2="44" stroke="var(--mark-ink)" stroke-width="1"/>' +
+        '<circle cx="78" cy="34" r="5" fill="var(--c-sun)"/>' +
+        close;
+    }
+    if (id === '003') {
+      // 빈칸의 자리: 아홉 칸 판, 한 칸은 비워 두고 한 칸에 점
+      const x0 = 42, y0 = 10, s = 16;
+      return open +
+        `<rect x="${x0}" y="${y0}" width="${s * 3}" height="${s * 3}" fill="none" stroke="var(--mark-ink)" stroke-width="1"/>` +
+        `<rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="var(--mark-plane)"/>` +
+        `<rect x="${x0 + s}" y="${y0 + s}" width="${s}" height="${s}" fill="var(--mark-plane)"/>` +
+        `<rect x="${x0 + s * 2}" y="${y0 + s * 2}" width="${s}" height="${s}" fill="var(--bg)"/>` +
+        `<line x1="${x0 + s}" y1="${y0}" x2="${x0 + s}" y2="${y0 + s * 3}" stroke="var(--mark-ink)" stroke-width="1"/>` +
+        `<line x1="${x0 + s * 2}" y1="${y0}" x2="${x0 + s * 2}" y2="${y0 + s * 3}" stroke="var(--mark-ink)" stroke-width="1"/>` +
+        `<line x1="${x0}" y1="${y0 + s}" x2="${x0 + s * 3}" y2="${y0 + s}" stroke="var(--mark-ink)" stroke-width="1"/>` +
+        `<line x1="${x0}" y1="${y0 + s * 2}" x2="${x0 + s * 3}" y2="${y0 + s * 2}" stroke="var(--mark-ink)" stroke-width="1"/>` +
+        `<circle cx="${x0 + s * 1.5}" cy="${y0 + s * 1.5}" r="4.5" fill="var(--c-sun)"/>` +
+        close;
+    }
+    // 새 카드: ID 해시로 고유한 점·선·면 조합 생성
+    const h = cardHash(id + ':' + (card.title || ''));
+    const px = 22 + (h % 5) * 16;
+    const py = 14 + ((h >> 3) % 3) * 14;
+    const pw = 24 + ((h >> 6) % 3) * 12;
+    const ph = 18 + ((h >> 8) % 2) * 12;
+    const lx = 26 + ((h >> 10) % 5) * 20;
+    const ly = 18 + ((h >> 13) % 4) * 11;
+    const dx = 28 + ((h >> 16) % 5) * 19;
+    const dy = 18 + ((h >> 19) % 3) * 16;
+    return open +
+      '<rect x="18" y="10" width="96" height="48" fill="none" stroke="var(--mark-line)" stroke-width="1"/>' +
+      `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="var(--mark-plane)" stroke="var(--mark-ink)" stroke-width="1"/>` +
+      `<line x1="12" y1="${ly}" x2="120" y2="${ly}" stroke="var(--mark-ink)" stroke-width="1"/>` +
+      `<line x1="${lx}" y1="8" x2="${lx}" y2="60" stroke="var(--mark-ink)" stroke-width="1"/>` +
+      `<circle cx="${dx}" cy="${dy}" r="5" fill="var(--c-sun)"/>` +
+      close;
+  }
+
+  function escapeHTML(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderProse(body, quote) {
+    const paras = String(body || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    const q = (quote || '').trim();
+    return paras.map(p => {
+      const safeP = escapeHTML(p);
+      if (q) {
+        const safeQ = escapeHTML(q);
+        const idx = safeP.indexOf(safeQ);
+        if (idx >= 0) {
+          return `<p>${safeP.slice(0, idx)}<mark class="quote-mark">${safeQ}</mark>${safeP.slice(idx + safeQ.length)}</p>`;
+        }
+      }
+      return `<p>${safeP}</p>`;
+    }).join('');
+  }
+
+  function cardToMarkdown(card, noteText) {
+    const lines = [`# ${card.title}`, '', card.body.trim(), '', card.oracle.trim()];
+    if (noteText && noteText.trim()) {
+      lines.push('', `> ${noteText.trim()}`);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function setFeedback(el, text) {
+    el.textContent = text;
+    if (feedbackTimer) clearTimeout(feedbackTimer);
+    if (text) {
+      feedbackTimer = setTimeout(() => { el.textContent = ''; }, 2400);
+    }
+  }
+
+  async function copyText(text, targetEl) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        setFeedback(targetEl, '복사함.');
+        return;
+      }
+    } catch {
+      // 폴백
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      setFeedback(targetEl, '복사함.');
+    } catch {
+      setFeedback(targetEl, '복사하지 못함.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  async function toggleWakeLock(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch {
+      // 미지원 또는 권한 거부 시 무시
+    }
+  }
+
+  function applyMode() {
+    const m = currentMode();
+    document.documentElement.setAttribute('data-mode', m);
+    $('mode-night').setAttribute('aria-pressed', String(m === 'night'));
+    $('mode-morning').setAttribute('aria-pressed', String(m === 'morning'));
+    $('btn-stand').textContent = m === 'night' ? '아침 고정 화면' : '전체 화면 고정';
+  }
+
+  function renderToday() {
+    const st = ensureTodayCard();
+    const card = findCard(st.cardId) || cards[0];
+    const { date } = kstParts();
+    $('today-date').textContent = date;
+
+    const metaParts = [card.id];
+    if (card.title) metaParts.push(card.title);
+    if (card.date) metaParts.push(card.date);
+    $('plate-meta').textContent = metaParts.join(' / ');
+    $('plate-prose').innerHTML = renderProse(card.body, card.quote);
+    $('plate-mark').innerHTML = buildMarkSVG(card);
+    $('plate-oracle').textContent = card.oracle;
+
+    const statusEl = $('card-status');
+    if (st.locked) {
+      statusEl.innerHTML = '<span class="pt" aria-hidden="true"></span><span>아침 촬영 전까지 고정됨</span>';
+    } else {
+      statusEl.textContent = currentMode() === 'night' ? '오늘 밤 한 장' : '오늘 아침 한 장';
+    }
+
+    const lockBtn = $('btn-lock');
+    lockBtn.setAttribute('aria-pressed', String(!!st.locked));
+    lockBtn.textContent = st.locked ? '잠금 풀기' : '아침까지 잠금';
+    $('btn-next').disabled = !!st.locked || cards.length < 2;
+
+    const saved = notes[date];
+    const input = $('note-input');
+    input.value = saved && saved.text ? saved.text : '';
+    $('note-state').textContent = input.value.trim() ? '저장됨' : '선택';
+  }
+
+  function renderArchive() {
+    const st = ensureTodayCard();
+    const list = $('card-list');
+    list.innerHTML = '';
+
+    cards.forEach(card => {
+      const isToday = card.id === st.cardId;
+      const firstLine = (card.body || '').split(/\n/)[0] || '';
+      const snippet = firstLine.length > 76 ? firstLine.slice(0, 76) + '…' : firstLine;
+
+      const li = document.createElement('li');
+      li.className = 'card-item';
+      if (isToday) li.setAttribute('aria-current', 'true');
+
+      li.innerHTML =
+        '<div class="card-item-head">' +
+          `<span class="card-item-id">${isToday ? '<span class="pt" aria-hidden="true"></span>' : ''}<span class="tnum">${escapeHTML(card.id)}</span><span>${escapeHTML(card.title)}</span></span>` +
+          `<span class="card-item-date tnum">${escapeHTML(card.date || '')}</span>` +
+        '</div>' +
+        `<p class="card-item-oracle">${escapeHTML(card.oracle)}</p>` +
+        `<p class="card-item-snippet">${escapeHTML(snippet)}</p>` +
+        '<div class="card-item-act"></div>';
+
+      const act = li.querySelector('.card-item-act');
+
+      const useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'btn quiet';
+      if (isToday) {
+        useBtn.textContent = '오늘 카드';
+        useBtn.disabled = true;
+      } else if (st.locked) {
+        useBtn.textContent = '잠금 중';
+        useBtn.disabled = true;
+      } else {
+        useBtn.textContent = '오늘 카드로';
+        useBtn.addEventListener('click', () => {
+          todayState = { date: kstParts().date, cardId: card.id, locked: false };
+          saveJSON(KEYS.today, todayState);
+          recent = [...recent.filter(x => x !== card.id), card.id].slice(-cards.length);
+          saveJSON(KEYS.recent, recent);
+          showView('today');
+        });
+      }
+      act.appendChild(useBtn);
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn quiet';
+      editBtn.textContent = '수정';
+      editBtn.addEventListener('click', () => openEdit(card.id));
+      act.appendChild(editBtn);
+
+      list.appendChild(li);
+    });
+
+    // 남긴 한 줄 목록
+    const notesList = $('notes-list');
+    notesList.innerHTML = '';
+    const noteDates = Object.keys(notes)
+      .filter(k => notes[k] && notes[k].text && notes[k].text.trim())
+      .sort((a, b) => (a < b ? 1 : -1));
+
+    $('notes-empty').hidden = noteDates.length > 0;
+    noteDates.forEach(d => {
+      const entry = notes[d];
+      const c = findCard(entry.cardId);
+      const li = document.createElement('li');
+      li.className = 'notes-item';
+      const left = document.createElement('div');
+      left.innerHTML =
+        `<div class="notes-item-meta tnum">${escapeHTML(d)}${c ? ' · ' + escapeHTML(c.id + ' ' + c.title) : ''}</div>` +
+        `<p class="notes-item-text">${escapeHTML(entry.text)}</p>`;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn quiet';
+      del.textContent = '지우기';
+      del.addEventListener('click', () => {
+        delete notes[d];
+        saveJSON(KEYS.notes, notes);
+        renderArchive();
+        renderToday();
+      });
+      li.appendChild(left);
+      li.appendChild(del);
+      notesList.appendChild(li);
+    });
+  }
+
+  function nextCardNumber() {
+    let maxN = 0;
+    cards.forEach(c => {
+      const n = parseInt(c.id, 10);
+      if (Number.isFinite(n) && n > maxN) maxN = n;
+    });
+    return String(maxN + 1).padStart(3, '0');
+  }
+
+  function resetForm() {
+    editingId = null;
+    deleteConfirmId = null;
+    $('write-heading').textContent = '새 카드';
+    $('f-id').value = nextCardNumber();
+    $('f-date').value = kstParts().dotDate;
+    $('f-title').value = '';
+    $('f-body').value = '';
+    $('f-quote').value = '';
+    $('f-oracle').value = '';
+    $('form-err').hidden = true;
+    $('btn-delete-card').hidden = true;
+    $('btn-delete-card').textContent = '삭제';
+    $('btn-restore-card').hidden = true;
+    $('import-box').open = false;
+  }
+
+  function openEdit(id) {
+    const card = findCard(id);
+    if (!card) return;
+    editingId = card.id;
+    deleteConfirmId = null;
+    $('write-heading').textContent = `카드 ${card.id} 수정`;
+    $('f-id').value = card.id;
+    $('f-date').value = card.date || '';
+    $('f-title').value = card.title || '';
+    $('f-body').value = card.body || '';
+    $('f-quote').value = card.quote || '';
+    $('f-oracle').value = card.oracle || '';
+    $('form-err').hidden = true;
+    const isSeed = SEED_CARDS.some(s => s.id === card.id);
+    $('btn-restore-card').hidden = !isSeed;
+    $('btn-delete-card').hidden = isSeed || cards.length <= 1;
+    $('btn-delete-card').textContent = '삭제';
+    $('import-box').open = false;
+    showView('write', true);
+  }
+
+  function parseOracleMarkdown(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    let title = '';
+    const cleaned = [];
+    for (const raw of lines) {
+      const t = raw.trim();
+      if (!title && t.startsWith('# ')) {
+        title = t.slice(2).trim();
+        continue;
+      }
+      if (/^!\[.*\]\(.*\)$/.test(t)) continue;
+      cleaned.push(raw);
+    }
+    const blocks = cleaned.join('\n').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+    let oracle = '';
+    let bodyBlocks = blocks;
+    if (blocks.length >= 2) {
+      oracle = blocks[blocks.length - 1];
+      bodyBlocks = blocks.slice(0, -1);
+    } else if (blocks.length === 1) {
+      bodyBlocks = blocks;
+    }
+    const body = bodyBlocks.join('\n\n');
+    // 원문 직접 인용 후보(‘...’ 중 8자 이상 첫 구절)
+    const m = body.match(/‘[^’]{8,}’/);
+    const quote = m ? m[0] : '';
+    return { title, body, quote, oracle };
+  }
+
+  function setStand(on) {
+    document.documentElement.setAttribute('data-stand', on ? '1' : '0');
+    toggleWakeLock(on);
+    if (on) {
+      if (location.hash !== '#stand') location.hash = 'stand';
+      $('btn-exit-stand').focus();
+    } else {
+      if (location.hash === '#stand') location.hash = 'today';
+      $('btn-stand').focus();
+    }
+  }
+
+  function showView(name, keepEdit) {
+    if (document.documentElement.getAttribute('data-stand') === '1') {
+      document.documentElement.setAttribute('data-stand', '0');
+      toggleWakeLock(false);
+    }
+    const views = ['today', 'archive', 'write'];
+    if (!views.includes(name)) name = 'today';
+    views.forEach(v => {
+      $(`view-${v}`).hidden = v !== name;
+      $(`tab-${v}`).setAttribute('aria-selected', String(v === name));
+    });
+    if (name === 'today') renderToday();
+    if (name === 'archive') renderArchive();
+    if (name === 'write' && !keepEdit) resetForm();
+    const targetHash = `#${name}`;
+    if (location.hash !== targetHash && !(name === 'today' && !location.hash)) {
+      location.hash = name;
+    }
+  }
+
+  // 이벤트 연결
+  $('mode-night').addEventListener('click', () => {
+    modePref = 'night';
+    saveJSON(KEYS.mode, modePref);
+    applyMode();
+    renderToday();
+  });
+
+  $('mode-morning').addEventListener('click', () => {
+    modePref = 'morning';
+    saveJSON(KEYS.mode, modePref);
+    applyMode();
+    renderToday();
+  });
+
+  $('tab-today').addEventListener('click', () => showView('today'));
+  $('tab-archive').addEventListener('click', () => showView('archive'));
+  $('tab-write').addEventListener('click', () => showView('write'));
+
+  $('btn-stand').addEventListener('click', () => {
+    setStand(true);
+  });
+
+  $('btn-exit-stand').addEventListener('click', () => {
+    setStand(false);
+  });
+
+  $('btn-lock').addEventListener('click', () => {
+    const st = ensureTodayCard();
+    st.locked = !st.locked;
+    saveJSON(KEYS.today, st);
+    renderToday();
+    setFeedback($('action-feedback'), st.locked ? '아침까지 잠금.' : '잠금 풀림.');
+  });
+
+  $('btn-next').addEventListener('click', () => {
+    const st = ensureTodayCard();
+    if (st.locked) return;
+    const nextId = pickNextId(st.cardId);
+    todayState = { date: kstParts().date, cardId: nextId, locked: false };
+    saveJSON(KEYS.today, todayState);
+    renderToday();
+  });
+
+  $('btn-copy').addEventListener('click', () => {
+    const st = ensureTodayCard();
+    const card = findCard(st.cardId);
+    if (!card) return;
+    const n = notes[kstParts().date];
+    copyText(cardToMarkdown(card, n ? n.text : ''), $('action-feedback'));
+  });
+
+  $('note-input').addEventListener('input', e => {
+    const { date } = kstParts();
+    const st = ensureTodayCard();
+    const val = e.target.value;
+    if (val.trim()) {
+      notes[date] = { cardId: st.cardId, text: val };
+      $('note-state').textContent = '저장됨';
+    } else {
+      delete notes[date];
+      $('note-state').textContent = '선택';
+    }
+    saveJSON(KEYS.notes, notes);
+  });
+
+  function buildFullExport() {
+    const parts = cards.map(c => `<!-- ${c.id} / ${c.date || ''} -->\n` + cardToMarkdown(c, ''));
+    const noteDates = Object.keys(notes)
+      .filter(k => notes[k] && notes[k].text && notes[k].text.trim())
+      .sort();
+    if (noteDates.length) {
+      parts.push('# 남긴 한 줄\n\n' + noteDates.map(d => {
+        const c = findCard(notes[d].cardId);
+        return `- ${d}${c ? ` (${c.id} ${c.title})` : ''}: ${notes[d].text.trim()}`;
+      }).join('\n') + '\n');
+    }
+    return parts.join('\n---\n\n');
+  }
+
+  $('btn-export-copy').addEventListener('click', () => {
+    copyText(buildFullExport(), $('archive-feedback'));
+  });
+
+  $('btn-export-file').addEventListener('click', () => {
+    const blob = new Blob([buildFullExport()], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `oracle-${kstParts().date}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFeedback($('archive-feedback'), '파일을 저장함.');
+  });
+
+  $('btn-parse-md').addEventListener('click', () => {
+    const raw = $('md-paste').value.trim();
+    if (!raw) {
+      setFeedback($('import-msg'), '마크다운을 붙여 넣는다.');
+      return;
+    }
+    const parsed = parseOracleMarkdown(raw);
+    if (parsed.title) $('f-title').value = parsed.title;
+    if (parsed.body) $('f-body').value = parsed.body;
+    if (parsed.quote) $('f-quote').value = parsed.quote;
+    if (parsed.oracle) $('f-oracle').value = parsed.oracle;
+    setFeedback($('import-msg'), '칸을 채웠다.');
+  });
+
+  $('md-file').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      $('md-paste').value = text;
+      const parsed = parseOracleMarkdown(text);
+      if (parsed.title) $('f-title').value = parsed.title;
+      if (parsed.body) $('f-body').value = parsed.body;
+      if (parsed.quote) $('f-quote').value = parsed.quote;
+      if (parsed.oracle) $('f-oracle').value = parsed.oracle;
+      setFeedback($('import-msg'), `${file.name}에서 채웠다.`);
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  $('btn-new-reset').addEventListener('click', resetForm);
+  $('btn-cancel-edit').addEventListener('click', () => showView('today'));
+
+  $('btn-restore-card').addEventListener('click', () => {
+    if (!editingId) return;
+    const seed = SEED_CARDS.find(s => s.id === editingId);
+    if (!seed) return;
+    const idx = cards.findIndex(c => c.id === editingId);
+    if (idx >= 0) cards[idx] = { ...seed };
+    saveJSON(KEYS.cards, cards);
+    showView('today');
+    setFeedback($('action-feedback'), '원본으로 되돌렸다.');
+  });
+
+  $('btn-delete-card').addEventListener('click', () => {
+    if (!editingId) return;
+    if (deleteConfirmId !== editingId) {
+      deleteConfirmId = editingId;
+      $('btn-delete-card').textContent = '한 번 더 눌러 삭제';
+      return;
+    }
+    cards = cards.filter(c => c.id !== editingId);
+    saveJSON(KEYS.cards, cards);
+    if (todayState && todayState.cardId === editingId) {
+      todayState = { date: kstParts().date, cardId: cards[0].id, locked: false };
+      saveJSON(KEYS.today, todayState);
+    }
+    showView('archive');
+    setFeedback($('archive-feedback'), '카드를 지웠다.');
+  });
+
+  $('card-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('f-id').value.trim();
+    const date = $('f-date').value.trim() || kstParts().dotDate;
+    const title = $('f-title').value.trim();
+    const body = $('f-body').value.trim();
+    const quote = $('f-quote').value.trim();
+    const oracle = $('f-oracle').value.trim();
+    const errEl = $('form-err');
+
+    if (!id || !title || !body || !oracle) {
+      errEl.textContent = '번호, 제목, 산문, 신탁 한 문장을 채운다.';
+      errEl.hidden = false;
+      return;
+    }
+    if (!editingId && findCard(id)) {
+      errEl.textContent = '같은 번호의 카드가 있다.';
+      errEl.hidden = false;
+      return;
+    }
+    if (editingId && id !== editingId && findCard(id)) {
+      errEl.textContent = '같은 번호의 카드가 있다.';
+      errEl.hidden = false;
+      return;
+    }
+    errEl.hidden = true;
+
+    const item = {
+      id,
+      date,
+      title,
+      body,
+      quote,
+      oracle,
+      builtin: SEED_CARDS.some(s => s.id === id)
+    };
+
+    if (editingId) {
+      const idx = cards.findIndex(c => c.id === editingId);
+      if (idx >= 0) cards[idx] = item;
+      if (todayState && todayState.cardId === editingId) {
+        todayState.cardId = id;
+        saveJSON(KEYS.today, todayState);
+      }
+    } else {
+      cards.push(item);
+      if (!todayState || !todayState.locked) {
+        todayState = { date: kstParts().date, cardId: id, locked: false };
+        saveJSON(KEYS.today, todayState);
+      }
+    }
+    saveJSON(KEYS.cards, cards);
+    editingId = null;
+    showView('today');
+    setFeedback($('action-feedback'), '저장함.');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.documentElement.getAttribute('data-stand') === '1') {
+      setStand(false);
+    }
+  });
+
+  function syncFromHash() {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h === 'stand') {
+      showView('today');
+      setStand(true);
+    } else if (h === 'morning') {
+      modePref = 'morning';
+      applyMode();
+      showView('today');
+    } else if (h === 'night') {
+      modePref = 'night';
+      applyMode();
+      showView('today');
+    } else if (h === 'archive') {
+      showView('archive');
+    } else if (h === 'write') {
+      showView('write');
+    } else {
+      showView('today');
+    }
+  }
+
+  window.addEventListener('hashchange', syncFromHash);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      if (modePref === 'auto') applyMode();
+      renderToday();
+    } else if (wakeLock) {
+      toggleWakeLock(false);
+    }
+  });
+
+  applyMode();
+  ensureTodayCard();
+  syncFromHash();
+})();
+</script>
+</body>
+</html>

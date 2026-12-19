@@ -267,3 +267,51 @@ test('U18: 두 주 공백을 순서대로 실패 판정하고 맵 유지', async
   assert.equal(journey.progress().pendingJump.monday, '2026-11-09');
   assert.equal(journey.progress().pendingJump.result, 'stay');
 });
+
+test('에우팔리노스 계단: stairs 저장이 quarries·reviews를 지우지 않고 40개 상한을 유지한다', async t => {
+  const { journey, writes } = await fixture(t, { at: seoulNoon('2026-11-16') });
+  await journey.saveQuarries([{ id: 'q1', name: '알골', note: '', rest: 0 }]);
+  await journey.saveReviews([{ t: '목적 확인', date: '2026-11-23', from: '2026-11-16' }]);
+  const many = Array.from({ length: 45 }, (_, i) => ({
+    id: 's' + i, t: '조각 ' + i, g: '남길 것 ' + i, why: '기능', step: '계단 ' + i, date: '2026-11-15', q: 'q1',
+  }));
+  await journey.saveStairs(many);
+  assert.equal(journey.stairs().length, 40);
+  assert.equal(journey.stairs()[0].id, 's5');
+  assert.equal(journey.stairs()[39].id, 's44');
+  // 채석장·질문을 다시 저장해도 계단이 유지된다
+  await journey.saveQuarries([{ id: 'q1', name: '알골', note: '수정', rest: 0 }]);
+  assert.equal(journey.stairs().length, 40);
+  assert.equal(journey.reviews().length, 1);
+  assert.ok(writes.some(w => w.key === BASE + 'meta/quarries' && Array.isArray(w.value.stairs)));
+});
+
+test('아침 계획 → 알라미 QR: 그날 04:00~12:00에 세운 계획만 열리고, 책상 저장이 am을 지우지 않는다', async t => {
+  const key = '2026-12-21';
+  const { journey, writes } = await fixture(t, { at: key + 'T07:40:00+09:00' });
+  const at = hm => Date.parse(key + 'T' + hm + ':00+09:00');
+  assert.equal(journey.morningOpen(key), false, '계획이 없으면 닫힘');
+  await journey.savePlan(key, { b: {}, park: [], am: { at: at('07:41'), g: '공수1 10.4 풀이 3개', blk: 'morning' } });
+  assert.equal(journey.morningOpen(key), true);
+  assert.equal(JSON.stringify(journey.morning(key)), JSON.stringify({ at: at('07:41'), g: '공수1 10.4 풀이 3개', blk: 'morning' }));
+  // 책상은 {b, park}만 저장한다. am은 그대로 남아야 한다
+  await journey.savePlan(key, { b: { morning: { s: 490, p: [{ m: 50, t: '공수1' }] } }, park: [] });
+  assert.equal(journey.morningOpen(key), true, '책상 저장 뒤에도 열림');
+  assert.ok(writes.filter(w => w.key === BASE + 'plans/' + key).every(w => w.value.am && w.value.am.g === '공수1 10.4 풀이 3개'));
+  // 아침 창 밖에서 세운 계획, 빈 남길 것, 다른 날 세운 계획은 열지 않는다
+  for (const [am, why] of [
+    [{ at: at('03:59'), g: '남길 것', blk: '' }, '04:00 전'],
+    [{ at: at('12:00'), g: '남길 것', blk: '' }, '12:00부터'],
+    [{ at: at('08:00'), g: '  ', blk: '' }, '빈 남길 것'],
+    [{ at: Date.parse('2026-12-20T08:00:00+09:00'), g: '남길 것', blk: '' }, '전날 세운 계획'],
+  ]) {
+    await journey.savePlan(key, { b: {}, park: [], am });
+    assert.equal(journey.morningOpen(key), false, why);
+  }
+  // 지난 날의 열린 계획으로 오늘(now) QR을 열지 않는다
+  await journey.savePlan(key, { b: {}, park: [], am: { at: at('07:41'), g: '남길 것', blk: '' } });
+  assert.equal(journey.morningOpen(key, Date.parse('2026-12-22T07:00:00+09:00')), false);
+  // am: null을 넘기면 지운다
+  await journey.savePlan(key, { b: {}, park: [], am: null });
+  assert.equal(journey.morning(key), null);
+});

@@ -20,7 +20,9 @@
       </div>
       <div class="wake-nudge" id="wakeNudge" hidden><span>안 적으면 3선으로 남는다.</span><button type="button" data-w="goal"></button><button type="button" data-w="now">방금 일어났다</button></div>
     </div>
+    <div class="am-strip" id="amStrip" hidden></div>
     <div class="cut-strip" id="cutStrip"></div>
+    <div class="rt-strip" id="rtStrip" role="group" aria-label="루틴"></div>
     <button type="button" class="wk-pending" id="wkPending" hidden>지난 일요일 점프 보기</button>
   </section>
 
@@ -32,10 +34,10 @@
     <nav id="dayMarkers" aria-label="길 위의 장소"></nav>
     <section class="wk" id="wkPanel" aria-label="한 주 보기" hidden>
       <div class="wk-in">
-        <svg class="wk-svg" id="wkSvg" viewBox="0 0 360 300" role="img" aria-label="월요일부터 토요일까지 이어지는 길과 일요일 산꼭대기"></svg>
+        <svg class="wk-svg" id="wkSvg" viewBox="0 0 360 300" role="img" aria-label="월요일부터 토요일까지 이어지는 길과 일요일 정상"></svg>
         <div class="wk-records" id="wkRecords">
         <h2 class="wk-title" id="wkTitle"></h2>
-        <p class="wk-offline" id="wkOffline" hidden>기록이 서버에 저장되지 않아요. Claude에 로그인해 열면 저장돼요.</p>
+        <p class="wk-offline" id="wkOffline" hidden>기록이 서버에 저장되지 않는다. Claude에 로그인해 열면 저장된다.</p>
         <ol class="wk-days" id="wkDays"></ol>
         <p class="wk-status" id="wkStatus" aria-live="polite"></p>
         <div class="wk-cut" id="wkCut"></div>
@@ -103,8 +105,10 @@
       <p class="dk-clock" id="dkClock" aria-live="off"></p>
       <div class="dk-bar" aria-hidden="true"><i id="dkBar"></i></div>
       <p class="dk-next" id="dkNext"></p>
+      <p class="dk-first dk-goal" id="dkGoal" hidden></p>
       <p class="dk-warn" id="dkWarn" hidden></p>
       <p class="dk-first" id="dkFirst" hidden></p>
+      <p class="dk-first dk-stair" id="dkStair" hidden></p>
       <p class="dk-toast" id="dkToast" role="status" hidden></p>
       <div class="dk-acts">
         <button type="button" class="dk-btn dk-go" id="dkDone">했음 ✓</button>
@@ -119,7 +123,7 @@
         <label class="dk-fin-chk"><input type="checkbox" id="dkFinSleep"> 수면이나 본업 시간을 침범했다</label>
         <div class="dk-acts"><button type="submit" class="dk-btn dk-go">기록하고 손 떼기</button><button type="button" class="dk-btn" id="dkFinLater">나중에</button></div>
       </form>
-      <p class="dk-back" id="dkBack" hidden>한 걸음 물러나 방금 조각이 전체의 어디에 놓일지 본다. 판정은 내일 아침에.</p>
+      <p class="dk-back" id="dkBack" hidden>한 걸음 물러나 방금 조각이 전체에서 어디에 놓일지 본다. 판정은 내일 아침에.</p>
     </section>
     <section class="dk-judge" id="dkJudge" aria-label="어제 조각 판정" hidden></section>
     <section class="dk-plan" aria-label="조각 시간표">
@@ -173,6 +177,17 @@
       <button type="button" class="dk-x" id="qrClose" data-qa="close" aria-label="채석장 닫기">×</button>
     </header>
     <div class="qr-body" id="qrBody"></div>
+  </article>
+</div>
+
+<div id="rtOv" role="dialog" aria-modal="true" aria-labelledby="rtTitle" hidden><header class="rt-head"><h2 id="rtTitle">루틴</h2><nav class="rt-tabs" id="rtTabs" aria-label="루틴 고르기"></nav><button type="button" id="rtClose" aria-label="루틴 닫기">×</button></header><div class="rt-frame" id="rtFrame"></div></div>
+<div class="overlay" id="amOv" hidden>
+  <article class="desk qr am" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+    <header class="dk-head">
+      <div><h2 id="amTitle">아침 계획</h2><p class="dk-meta" id="amMeta"></p></div>
+      <button type="button" class="dk-x" id="amClose" aria-label="아침 계획 닫기">×</button>
+    </header>
+    <div class="qr-body" id="amBody"></div>
   </article>
 </div>
 

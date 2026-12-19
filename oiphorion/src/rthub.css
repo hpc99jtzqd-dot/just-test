@@ -1,0 +1,24 @@
+/* ── 루틴: 안내판의 루틴 띠(#rtStrip) · 루틴 화면(#rtOv). 점·선·면: 지금 맞는 장에만 해 점 ── */
+.rt-strip{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:0;min-width:0;padding:var(--s-md) 0 0;border-top:1px solid var(--c-line);font-size:var(--fs-cap);line-height:1.4;color:var(--ink)}
+.rt-strip .rt-text{flex:none;margin-right:var(--s-sm);color:var(--c-ink-mute)}
+.rt-strip button{border:0!important;padding:0 7px!important}
+.rt-strip button+button{box-shadow:-1px 0 0 var(--c-line) inset}
+.rt-strip button,.rt-tabs button{position:relative;flex:none;cursor:pointer;font:600 var(--fs-label)/1.2 var(--f-sans);color:var(--ink);background:transparent;border:1px solid var(--c-line-strong);border-radius:0;padding:0 var(--s-sm);min-height:var(--btn-h-sm)}
+.rt-strip button[data-now]::after,.rt-tabs button[data-now]::after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:var(--r-point);background:var(--c-sun)}
+.rt-strip button:focus-visible,.rt-tabs button:focus-visible,#rtClose:focus-visible{outline:var(--focus);outline-offset:2px}
+@media (hover:hover){.rt-strip button:hover,.rt-tabs button:hover{background:var(--c-primary);border-color:var(--c-primary);color:var(--c-on-primary)}}
+body:not(.journey-day) .rt-strip{display:none}
+/* 화면: 머리 한 줄(이름 · 일곱 장 · 닫기) 밑을 장 하나가 다 쓴다 */
+#rtOv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--c-glass);padding:0}
+#rtOv[hidden]{display:none}
+.rt-head{flex:none;display:flex;align-items:center;gap:var(--s-md);min-height:52px;padding:var(--s-sm) var(--s-lg);border-bottom:1px solid var(--c-line);background:var(--c-glass)}
+.rt-head h2{margin:0;font-size:var(--fs-title-sm);font-weight:600;flex:none}
+.rt-tabs{display:flex;gap:var(--s-xs);flex:1;min-width:0;overflow-x:auto;padding:4px 4px 4px 0;scrollbar-width:none}
+.rt-tabs::-webkit-scrollbar{display:none}
+.rt-tabs button[aria-pressed="true"]{background:var(--c-primary);border-color:var(--c-primary);color:var(--c-on-primary)}
+#rtClose{flex:none;width:var(--btn-h);height:var(--btn-h);border:0;background:transparent;font:300 28px/1 var(--f-sans);color:var(--ink);cursor:pointer}
+.rt-frame{flex:1;min-height:0;display:flex}
+.rt-frame iframe{flex:1;width:100%;height:100%;border:0;display:block;background:var(--c-glass)}
+body.rt-open{overflow:hidden}
+@media (max-width:560px){.rt-head{padding:var(--s-xs) var(--s-sm);gap:var(--s-sm)}.rt-head h2{display:none}}
+.rt-strip button[data-now]::after{top:2px;right:auto;left:50%;transform:translateX(-50%)}

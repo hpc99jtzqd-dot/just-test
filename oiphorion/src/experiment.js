@@ -19,7 +19,7 @@ const EXPER=(()=>{
   const md=k=>(+k.slice(5,7))+"/"+(+k.slice(8));
   const plus=(k,n)=>new Date(Date.parse(k+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
   const SPLIT={50:{A:[[45,"work"],[5,"log"]],B:[[5,"set"],[35,"work"],[5,"check"],[5,"log"]]},30:{A:[[25,"work"],[5,"log"]],B:[[3,"set"],[19,"work"],[3,"check"],[5,"log"]]}};
-  const PH={set:"범위·완료 조건 정하기",check:"완료 조건 점검",log:"저장하고 기록"};
+  const PH={set:"범위·완료 조건 정하기",check:"완료 조건 점검",log:"저장·기록"};
   const Q3=[["제 기능을 하는가","미리 정한 완료 조건을 채웠다"],["혼자 성립하는가","덧붙이는 설명 없이도 읽히거나 들린다"],["들어갈 자리가 있는가","전체 목차나 곡 구성에서 놓일 곳을 짚을 수 있다"]];
   const NEXT=[["more","조각 수도 늘고 전체와 연결도 잘된다","같은 방식으로 한 주 더 이어 간다"],
     ["link","조각은 늘었지만 전체 구조에 붙지 않는다","다음 회차는 새 조각 대신 조각 사이 연결에 쓴다"],
@@ -53,10 +53,10 @@ const EXPER=(()=>{
       '<form id="exSetup" class="qr-form">'+
       '<div class="qr-two"><label>어느 채석장의 작업인가<select name="q"><option value="">채석장 없이</option>'+qs.map(q=>'<option value="'+h(q.id)+'">'+h(q.name)+'</option>').join("")+'</select></label>'+
       '<label>한 번 앉는 시간<select name="unit"><option value="50">50분</option><option value="30">30분</option></select></label></div>'+
-      '<label>전체의 목적 <small>A·B 공통</small><input name="goal" required maxlength="160" placeholder="예: 한 선율이 반복되다 변주되는 짧은 곡"></label>'+
+      '<label>전체 목적 <small>A·B 공통</small><input name="goal" required maxlength="160" placeholder="예: 한 선율이 반복되다 변주되는 짧은 곡"></label>'+
       [0,1,2,3].map(k=>'<fieldset class="ex-pair"><legend>'+(k+1)+'쌍 <small>난도가 비슷한 둘</small></legend>'+[0,1].map(j=>{ const n=k*2+j;
         return '<div class="ex-task"><input name="t'+n+'" required maxlength="90" placeholder="과제 '+(n+1)+'" aria-label="과제 '+(n+1)+'"><select name="d'+n+'" aria-label="과제 '+(n+1)+' 예상 난도">'+diffs.map(d=>'<option'+(d==="보통"?" selected":"")+'>'+d+'</option>').join("")+'</select></div>'; }).join("")+'</fieldset>').join("")+
-      '<label>채택 기준 <small>오늘 적고 바꾸지 않는다</small><textarea name="rule" rows="2" maxlength="300" required>B 방식에서 쓸 수 있는 조각이 1개 이상 더 나오고, 부담 중앙값 상승 폭이 2점 미만이면 다음 주에도 B 방식을 유지한다.</textarea></label>'+
+      '<label>채택 기준 <small>오늘 적고 바꾸지 않는다</small><textarea name="rule" rows="2" maxlength="300" required>B 방식에서 쓸 수 있는 조각이 1개 이상 더 나오고, 부담 중앙값이 2점 이상 오르지 않으면 다음 주에도 B 방식을 유지한다.</textarea></label>'+
       '<p class="qr-soft">자료는 미리 열어 두고, 피드백은 여덟 번을 마친 뒤에 받는다.</p>'+
       '<div class="qr-actions"><button type="submit" class="dk-btn dk-go">동전 던지고 시작</button></div></form>';
   }
@@ -81,7 +81,7 @@ const EXPER=(()=>{
   }
   function recForm(i){
     return '<form class="qr-form ex-rec" data-i="'+i+'"><p class="qr-soft">시간이 되면 미완성이어도 저장하고 손을 뗀다.</p>'+
-      '<fieldset class="qr-est"><legend>약속한 시각에 앉았나</legend><label><input type="radio" name="ontime" value="1" required><span>예</span></label><label><input type="radio" name="ontime" value="0"><span>아니오</span></label></fieldset>'+
+      '<fieldset class="qr-est"><legend>약속한 시각에 앉았나</legend><label><input type="radio" name="ontime" value="1" required><span>예</span></label><label><input type="radio" name="ontime" value="0"><span>아니요</span></label></fieldset>'+
       '<fieldset class="dk-burden"><legend>지금 느끼는 부담 <small>0 없음 · 10 소진</small></legend><div class="dk-burden-row">'+
         Array.from({length:11},(_,k)=>'<label class="ex-b'+(k>=8?" hi":"")+'"><input type="radio" name="burden" value="'+k+'" required><span>'+k+'</span></label>').join("")+'</div></fieldset>'+
       '<div class="qr-two"><label>중단된 시간(분)<input name="intr" type="number" min="0" max="120" value="0"></label><label class="dk-fin-chk ex-sleep"><input type="checkbox" name="sleep"> 수면이나 본업 시간을 침범했다</label></div>'+
@@ -96,7 +96,7 @@ const EXPER=(()=>{
       '<form class="qr-form ex-judge" data-i="'+i+'"><p><b>'+h(x.tasks[v.task].t)+'</b> <small>'+md(v.date)+'</small>'+(v.plan&&v.plan.cond?'<br><small>완료 조건 · '+h(v.plan.cond)+'</small>':"")+'</p>'+
         Q3.map(([q,hint],k)=>'<fieldset class="qr-est"><legend>'+(k+1)+'. '+q+' <small>'+hint+'</small></legend>'+
           (k===2&&slots.length?'<select name="q2" required aria-label="들어갈 자리"><option value="">고른다</option>'+slots.map(sl=>'<option value="'+h(sl)+'">'+h(sl)+'</option>').join("")+'<option value="-">자리가 없다</option></select>'
-            :'<label><input type="radio" name="q'+k+'" value="1" required><span>예</span></label><label><input type="radio" name="q'+k+'" value="0"><span>아니오</span></label>')+'</fieldset>').join("")+
+            :'<label><input type="radio" name="q'+k+'" value="1" required><span>예</span></label><label><input type="radio" name="q'+k+'" value="0"><span>아니요</span></label>')+'</fieldset>').join("")+
         '<div class="qr-actions"><button type="submit" class="dk-btn dk-go">판정 저장</button></div></form>').join("")+
       '<p class="qr-soft">남에게 맡길 때도 A·B는 가린다.</p></section>';
   }
@@ -130,20 +130,20 @@ const EXPER=(()=>{
     if(!x){ box.innerHTML='<p class="qr-msg" id="exMsg" role="status" tabindex="-1">'+h(msg)+'</p>'+setupForm(); return; }
     const cur=current(x), rec=recorded(x), why=stopReason(x), finished=cur<0;
     let s='<p class="qr-msg" id="exMsg" role="status" tabindex="-1">'+h(msg)+'</p>'+
-      '<p class="qr-meta">'+(x.q?h(qName(x.q))+' · ':"")+x.unit+'분 · '+md(x.start)+' 시작 · 전체의 목적: '+h(x.goal)+'</p>';
+      '<p class="qr-meta">'+(x.q?h(qName(x.q))+' · ':"")+x.unit+'분 · '+md(x.start)+' 시작 · 전체 목적: '+h(x.goal)+'</p>';
     if(x.state==="stop") s+='<section class="ex-stop"><h3>실험을 멈췄다</h3><p>'+h(x.stopWhy||"")+'</p><p class="qr-soft">조건을 고쳐 다시 시작할 수 있다.</p>'+restartForm()+'</section>';
     else if(why) s+='<section class="ex-stop"><h3>즉시 멈춘다</h3><p>'+h(why)+' 이대로 계속하지 않는다.</p><div class="qr-actions">'+btn("실험 멈추기","stop",why,"dk-go")+'</div></section>';
     s+='<section><h3>여덟 회차 <small>'+rec+'/8 · 쌍은 이어진 날 비슷한 시각에</small></h3><ol class="ex-list">'+x.s.map((v,i)=>sessionRow(x,v,i,x.state==="stop"?-1:cur)).join("")+'</ol></section>';
     if(x.state!=="stop"&&!why&&cur>=0) s+='<section><h3>다음 회차</h3>'+curCard(x,cur)+'</section>';
     s+=judgeCards(x);
     if(rec>=4&&!(x.mid&&x.mid.done)) s+='<section class="ex-mid"><h3>네 번째 회차 뒤 · 20분 배치 점검</h3><p class="qr-soft">조각을 전체 흐름 위에 놓아 보고, 빈틈과 이을 곳을 본다.</p>'+
-      '<form class="qr-form ex-midf"><label>본 것<textarea name="note" rows="2" maxlength="400" required placeholder="예: 2·3번 단락 사이가 끊긴다. 다음 두 회차는 연결에 쓴다."></textarea></label><div class="qr-actions"><button type="submit" class="dk-btn">점검했다</button></div></form></section>';
+      '<form class="qr-form ex-midf"><label>본 것<textarea name="note" rows="2" maxlength="400" required placeholder="예: 2·3번 단락 사이가 끊긴다. 다음 두 회차는 연결에 쓴다."></textarea></label><div class="qr-actions"><button type="submit" class="dk-btn">점검했음</button></div></form></section>';
     if(x.mid&&x.mid.done) s+='<p class="qr-soft">배치 점검 · '+h(x.mid.note)+'</p>';
     if(rec) s+='<section><h3>'+(finished?"결과":"지금까지")+' <small>세 지표를 하나로 합치지 않는다</small></h3>'+results(x)+'</section>';
     if(finished&&x.state!=="stop") s+='<p class="qr-soft">다음 단계: 같은 조건에서 한 사람에게 정한 날마다 보내기와 혼자 저장하기를 비교한다. 답은 세 가지 판정으로만 받는다.</p>';
     s+='<section><h3>바꾼 것 <small>바꾸면 적어 둔다</small></h3>'+((x.changes||[]).length?'<ul class="ex-changes">'+x.changes.map(c=>'<li>'+md(c.date)+' · '+c.at+'회차 뒤 · '+h(c.t)+'</li>').join("")+'</ul>':"")+
       '<form class="qr-form ex-chg"><label class="ex-inline">바꾼 것<input name="t" required maxlength="160" placeholder="예: 5회차부터 30분으로 줄였다"></label><button type="submit" class="dk-btn qr-small">적기</button></form></section>';
-    s+='<div class="qr-actions ex-end">'+btn(armed==="del"?"정말 지울까? 한 번 더":"실험 지우기","del","","qr-small")+'</div>';
+    s+='<div class="qr-actions ex-end">'+btn(armed==="del"?"한 번 더 눌러 지우기":"실험 지우기","del","","qr-small")+'</div>';
     box.innerHTML=s;
   }
   function restartForm(){ return '<form class="qr-form ex-restart"><label>바뀐 조건<input name="t" required maxlength="160" placeholder="예: 30분 단위, 쌍마다 과제 크기를 반으로"></label><div class="qr-actions"><button type="submit" class="dk-btn">새 조건으로 다시 시작</button></div></form>'; }
@@ -163,7 +163,7 @@ const EXPER=(()=>{
       if(why) return done(why); ss.date=today(); put(x); return close(); }
     if(a==="rec"&&ss){ recOpen=i; msg=""; render(); return box.querySelector(".ex-rec input")?.focus(); }
     if(a==="recclose"){ recOpen=-1; return render(); }
-    if(a==="skip"&&ss){ if(armed!=="skip"+i){ armed="skip"+i; b.textContent="건너뜀으로 남길까? 한 번 더"; return; }
+    if(a==="skip"&&ss){ if(armed!=="skip"+i){ armed="skip"+i; b.textContent="한 번 더 눌러 건너뛰기"; return; }
       Object.assign(ss,{skip:1,date:today()}); return done((i+1)+"회차를 건너뛴 회차로 남겼다.",x); }
     if(a==="stop"){ Object.assign(x,{state:"stop",stopWhy:v}); return done("실험을 멈췄다. 기록은 그대로 남는다.",x); }
     if(a==="del"){ if(armed!=="del"){ armed="del"; return render(); } armed=""; msg="실험을 지웠다."; put(null); return render(); }
@@ -175,7 +175,7 @@ const EXPER=(()=>{
     e.preventDefault(); const f=e.target, d=new FormData(f), text=n=>String(d.get(n)??"").trim(), x=get();
     if(f.id==="exSetup"){
       const tasks=Array.from({length:8},(_,n)=>({t:text("t"+n),d:text("d"+n)||"보통"}));
-      if(tasks.some(t=>!t.t)||!text("goal")||!text("rule")) return done("여덟 과제와 전체의 목적, 채택 기준을 모두 적는다.");
+      if(tasks.some(t=>!t.t)||!text("goal")||!text("rule")) return done("여덟 과제와 전체 목적, 채택 기준을 모두 적는다.");
       const order=[0,1,2,3].map(()=>Math.random()<.5?"AB":"BA"), s=[];
       order.forEach((o,k)=>[0,1].forEach(j=>s.push({pair:k,task:k*2+j,m:o[j],date:""})));
       return done("동전을 던졌다. "+order.map((o,k)=>(k+1)+"쌍 "+o[0]+"→"+o[1]).join(" · ")+".",

@@ -17,9 +17,14 @@
    JOURNEY.plan(key)                  그날의 책상 계획(블록 조각·주차장) 객체. 없으면 null. 모양은 desk.js가 정한다
    JOURNEY.savePlan(key, obj)         그날 책상 계획 저장(이 기기 + db). savedAt을 채운다. 판정과는 무관. Promise
    JOURNEY.refreshPlan(key)           db에서 그날 계획을 다시 읽는다(다른 기기에서 고친 것 받기). 바뀌었으면 true. Promise
+   JOURNEY.todayWoke()                오늘 기록 {woke, line} 또는 null
+   JOURNEY.morning(key)               그날 아침 계획 {at, g, blk} 또는 null. 계획 문서의 am 필드(morning.js가 쓴다)
+   JOURNEY.morningOpen(key, now?)     알라미 QR을 보여도 되는가: 그날 아침(AM_WINDOW, 한국 04:00~12:00)에 세운 계획이 있고 남길 것 g가 있다
+   JOURNEY.AM_WINDOW                  [240, 720] 분. 이 안에 계획을 세워야 QR이 열린다
    JOURNEY.quarries()                 채석장(긴 작업) 목록 [{id,name,note,rest}]. 모양은 quarry.js가 정한다
    JOURNEY.saveQuarries(list)         채석장 목록 저장(이 기기 + db). 다시 볼 질문(reviews)은 그대로 둔다. Promise
    JOURNEY.reviews() / saveReviews(a) 주차장에서 '목적이 의심됨'으로 미뤄 둔 질문 [{t,date,from}] (채석장 문서에 함께 저장)
+   JOURNEY.stairs() / saveStairs(a)   실패한 조각·줄인 덩이에서 남긴 계단 [{id,t,g,why,step,date,q}] (채석장 문서에 함께 저장)
    JOURNEY.experiment()               2주 A/B 실험 문서(없으면 null). 모양은 experiment.js가 정한다
    JOURNEY.saveExperiment(obj|null)   실험 문서 저장(null이면 지움). Promise
    JOURNEY.cut(monday)                그 주의 덩이. 없으면 null
@@ -29,8 +34,9 @@
    저장(문서 경로는 짝수 칸): data/users/<id>/journey/days/<YYYY-MM-DD> = {woke, line, savedAt}
                               data/users/<id>/journey/meta/since      = {day}     처음 연 날
                               data/users/<id>/journey/meta/jumpSeen   = {monday}  본 점프의 월요일
-                              data/users/<id>/journey/plans/<YYYY-MM-DD> = {b, park, savedAt}  책상 계획(이번 주 것만 읽는다)
-                              data/users/<id>/journey/meta/quarries   = {list, reviews, savedAt} 채석장 목록 · 다시 볼 질문
+                              data/users/<id>/journey/plans/<YYYY-MM-DD> = {b, park, am?, savedAt}  책상 계획(이번 주 것만 읽는다)
+                                am = {at: 세운 시각(ms), g: 오늘 남길 것, blk: 남길 것을 할 칸 id}. savePlan에 am이 없으면 있던 것을 그대로 둔다
+                              data/users/<id>/journey/meta/quarries   = {list, reviews, stairs, savedAt} 채석장 목록 · 다시 볼 질문 · 계단
                               data/users/<id>/journey/meta/experiment = {…, savedAt}            2주 A/B 실험(하나만)
                               data/users/<id>/journey/cuts/<월요일>     = {q,t,end,to,due,est,state,closedAt,used,savedAt}  주마다 덩이 하나
    맵·회차는 저장하지 않고 열 때마다 하루 기록에서 다시 센다(기기 둘이 덮어써도 되돌아가지 않게).
@@ -39,6 +45,7 @@
 const JOURNEY = (() => {
   const DAY_MS = 864e5, KST_MS = 9 * 36e5;
   const WEEK1 = "2026-11-02", MAPS = 5, LS = "oi.journey.";
+  const AM_WINDOW = [240, 720];   // 아침 계획을 세워야 하는 때(한국 시각, 분): 04:00~12:00
 
   /* 날짜: 모두 한국 시간 "YYYY-MM-DD" 문자열로 다룬다(문자열 비교 = 날짜 비교) */
   const keyOf = ms => new Date(ms + KST_MS).toISOString().slice(0, 10);
@@ -54,7 +61,7 @@ const JOURNEY = (() => {
   let days = cacheGet("days", {});
   let since = cacheGet("since", null), jumpSeen = cacheGet("jumpSeen", null);
   let plans = cacheGet("plans", {});   // 책상 계획: 날짜 → {b, park, savedAt}
-  let quarries = cacheGet("quarries", { list: [], reviews: [], savedAt: 0 }), cuts = cacheGet("cuts", {});   // 채석장 · 주마다 덩이
+  let quarries = cacheGet("quarries", { list: [], reviews: [], stairs: [], savedAt: 0 }), cuts = cacheGet("cuts", {});   // 채석장 · 주마다 덩이
   let experiment = cacheGet("experiment", null);   // 2주 실험(없으면 null)
   let prog = Object.assign({ map: 1, round: 1 }, cacheGet("progress", {}), { pendingJump: null });
   let db = null, base = "", gaveUp = false;
@@ -115,7 +122,7 @@ const JOURNEY = (() => {
       else if (local && local.savedAt) cpush.push(k);
     });
     const qpush = !(qgot && (qgot.savedAt || 0) >= (quarries.savedAt || 0)) && quarries.savedAt > 0;
-    if (qgot && !qpush) quarries = { list: Array.isArray(qgot.list) ? qgot.list : [], reviews: Array.isArray(qgot.reviews) ? qgot.reviews : [], savedAt: qgot.savedAt || 0 };
+    if (qgot && !qpush) quarries = { list: Array.isArray(qgot.list) ? qgot.list : [], reviews: Array.isArray(qgot.reviews) ? qgot.reviews : [], stairs: Array.isArray(qgot.stairs) ? qgot.stairs : [], savedAt: qgot.savedAt || 0 };
     const epush = !(egot && (egot.savedAt || 0) >= ((experiment && experiment.savedAt) || 0)) && !!(experiment && experiment.savedAt);
     if (egot && !epush) experiment = egot.gone ? null : egot;
     cacheSet("cuts", cuts); cacheSet("quarries", quarries); cacheSet("experiment", experiment);
@@ -234,6 +241,9 @@ const JOURNEY = (() => {
     plan(key) { return plans[key] || null; },
     async savePlan(key, obj) {
       const rec = Object.assign({}, obj, { savedAt: Date.now() });
+      // 책상은 {b, park}만 넘긴다. 아침 계획(am)은 morning.js가 넣은 것을 지우지 않고 이어 간다
+      if (!("am" in rec) && plans[key] && plans[key].am) rec.am = plans[key].am;
+      if (rec.am == null) delete rec.am;
       plans[key] = rec;
       cacheSet("plans", plans);
       if (api.online) await dset(base + "plans/" + key, rec);
@@ -243,6 +253,13 @@ const JOURNEY = (() => {
     async saveReviews(reviews) {
       quarries = Object.assign({}, quarries, { reviews, savedAt: Date.now() });
       cacheSet("quarries", quarries);
+      if (api.online) await dset(base + "meta/quarries", quarries);
+    },
+    stairs() { return (quarries.stairs || []).map(q => Object.assign({}, q)); },
+    async saveStairs(stairs) {
+      quarries = Object.assign({}, quarries, { stairs: stairs.slice(-40), savedAt: Date.now() });
+      cacheSet("quarries", quarries);
+      emit();
       if (api.online) await dset(base + "meta/quarries", quarries);
     },
     experiment() { return experiment ? JSON.parse(JSON.stringify(experiment)) : null; },
@@ -255,7 +272,7 @@ const JOURNEY = (() => {
       if (api.online) await dset(base + "meta/experiment", rec);
     },
     async saveQuarries(list) {
-      quarries = { list, reviews: quarries.reviews || [], savedAt: Date.now() };
+      quarries = { list, reviews: quarries.reviews || [], stairs: quarries.stairs || [], savedAt: Date.now() };
       cacheSet("quarries", quarries);
       if (api.online) await dset(base + "meta/quarries", quarries);
     },
@@ -266,6 +283,21 @@ const JOURNEY = (() => {
       cuts[monday] = rec;
       cacheSet("cuts", cuts);
       if (api.online) await dset(base + "cuts/" + monday, rec);
+    },
+    todayWoke() { const r = days[todayKey()]; return hasLine(r) ? { woke: r.woke, line: r.line } : null; },
+    AM_WINDOW,
+    morning(key) {
+      const a = plans[key] && plans[key].am;
+      if (!a || typeof a !== "object" || !Number.isFinite(a.at)) return null;
+      return { at: a.at, g: String(a.g || "").slice(0, 140), blk: String(a.blk || "") };
+    },
+    morningOpen(key, now) {
+      key = key || todayKey();
+      const a = api.morning(key);
+      if (!a || !a.g.trim() || keyOf(a.at) !== key) return false;
+      const m = Math.floor(((a.at + KST_MS) % DAY_MS) / 6e4);
+      if (m < AM_WINDOW[0] || m >= AM_WINDOW[1]) return false;
+      return now == null || keyOf(now) === key;   // 지난 날의 계획으로 오늘 QR을 열지 않는다
     },
     async refreshPlan(key) {
       if (!api.online) return false;

@@ -38,11 +38,21 @@ leave = [int(x) for x in lm.group(1).split(",")] if lm else []
 if len(leave) != 4: errs.append("LEAVE_AT에서 월~목 출발 시각 4개를 읽지 못함")
 
 head = (read("head.html")
-        .replace("/*@NODES_CSS@*/", read("font-sans.css") + "\n" + read("font-hand.css") + "\n" + read("nodes.css") + "\n" + read("week.css") + "\n" + read("desk.css") + "\n" + read("quarry.css"))
+        .replace("/*@NODES_CSS@*/", read("font-sans.css") + "\n" + read("font-hand.css") + "\n" + read("nodes.css") + "\n" + read("week.css") + "\n" + read("desk.css") + "\n" + read("quarry.css") + "\n" + read("morning.css") + "\n" + read("rthub.css"))
         .replace("/*@SCROLL_CSS@*/", read("scroll.css"))
         .replace("/*@ATLAS_CSS@*/", read("atlas.css"))
         .replace("/*@MOTION_CSS@*/", read("motion.css")))
-js = "\n".join(read(f) for f in ["data.js", "school.js", "routines.js", "journey.js", "scroll.js", "desk.js", "quarry.js", "experiment.js", "map-scenes.js", "atlas.js", "boy.js", "map.js", "week.js"])
+js = "\n".join(read(f) for f in ["data.js", "school.js", "routines.js", "journey.js", "scroll.js", "desk.js", "quarry.js", "experiment.js", "alarm-qr.js", "morning.js", "rthub.js", "map-scenes.js", "atlas.js", "boy.js", "map.js", "week.js"])
+# 루틴 일곱 장(../routines/<이름>/src.html): 글꼴·토큰 자리표시자는 남겨 두고(열 때 rthub.js가 채운다) 줄 앞 들여쓰기와 빈 줄을 걷어 넣는다
+RT = ROOT.parent / "routines"
+rt_pages = {}
+for n in ["kitchen", "body", "reading", "writing", "yoga", "oracle", "sleep"]:
+    h = (RT / n / "src.html").read_text(encoding="utf-8")
+    for a in ("panel.css", "local.js"):
+        h = h.replace("<!--@" + a + "@-->", (RT / "shared" / a).read_text(encoding="utf-8"))
+    rt_pages[n] = re.sub(r"\n{2,}", "\n", re.sub(r"(?m)^[ \t]+", "", h))
+dump = lambda v: json.dumps(v, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")  # 스크립트 안에서 HTML 파서가 끊지 않게
+js = js.replace("__RT_PAGES__", dump(rt_pages)).replace("__RT_TOKENS__", dump((RT / "shared" / "tokens.css").read_text(encoding="utf-8")))
 js = js.replace("__CPP__", json.dumps(cpp, ensure_ascii=False).replace("</", "<\\/"))
 js = js.replace("__ANCHORS__", json.dumps(anchors)).replace("__LEAVE__", json.dumps(leave))
 

@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밤 요가</title><!--@FONT@--><!--@TOKENS@-->
+<style><!--@panel.css@-->
+#steps{display:grid;grid-template-columns:repeat(6,1fr);margin:var(--s-xl) 0}
+#steps span{border-top:1px solid var(--line);padding:var(--s-md) 0;font-size:var(--fs-title-md)}
+#steps .current{border-color:var(--ink)}
+#steps .current:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-sun);margin-left:var(--s-xs)}
+#steps .past{text-decoration:line-through}
+#next{flex:1}section{padding:var(--s-lg) 0}
+</style></head><body class="night"><main>
+<header><h1>밤 요가</h1><small id="date"></small></header>
+<div class="grid"><section>
+<small id="count"></small><h2 class="big" id="pose" aria-live="polite"></h2>
+<div id="steps" aria-label="동작 순서"></div>
+<div class="row"><button id="prev">이전</button><button class="primary" id="next"></button></div>
+</section><aside><h2>오늘 밤</h2><p class="line" id="hint"></p>
+<label>몸에 남은 느낌<textarea rows="3" id="note" maxlength="400"></textarea></label>
+<details><summary>지난 기록</summary><div id="log"></div></details></aside></div>
+<p role="alert" id="error"></p></main>
+<script><!--@local.js@-->
+const prefix='rt.yoga.', poses=[1,2,17,16,14,1], nights=read('nights',{});
+const nightKey=()=>day(0,Date.now()-4*3600000);
+const key=nightKey();
+const state=nights[key]??={i:0,note:''};
+get('date').textContent=key;
+get('note').value=state.note;
+get('note').oninput=e=>{state.note=e.target.value;save('nights',nights)};
+function draw(){
+  const i=state.i, done=i===poses.length;
+  get('count').textContent=done?'여섯 동작을 마쳤다':'동작 '+(i+1)+' / '+poses.length;
+  get('pose').textContent=done?'마침':poses[i]+'번';
+  get('steps').replaceChildren(...poses.map((n,j)=>{
+    const el=document.createElement('span');el.textContent=n;el.className=j<i?'past':j===i?'current':'';return el
+  }));
+  get('hint').textContent=done?'오늘 순서를 모두 마쳤다.':i===5?'처음 동작으로 돌아왔다.':'다음은 '+poses[i+1]+'번이다.';
+  get('prev').disabled=i===0;
+  get('next').hidden=done;
+  get('next').textContent=i===5?'마치기':'다음 동작';
+}
+function move(delta){state.i+=delta;save('nights',nights);draw()}
+get('prev').onclick=()=>move(-1);
+get('next').onclick=()=>move(1);
+get('log').style.whiteSpace='pre-wrap';
+get('log').textContent=Object.keys(nights).sort().reverse().filter(k=>k<key).slice(0,7).map(k=>k+' · '+nights[k].i+'/6 '+nights[k].note).join('\n')||'지난 기록이 없다.';
+draw();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nightKey()!==key)location.reload()});
+</script></body></html>

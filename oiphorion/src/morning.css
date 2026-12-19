@@ -1,0 +1,112 @@
+/* ── 아침 계획 → 알라미 QR: 안내판의 아침 띠(#amStrip) · 아침 계획 화면(#amOv) ──
+   점·선·면(DESIGN.md): 해 점 = 지금 할 걸음, 먹 점 = 끝낸 걸음·고른 칸, 테 점 = 아직. 선은 걸음을 잇고 판을 나눈다.
+   QR은 흰 면 위의 검은 칸 그대로 둔다(색을 입히거나 겹치지 않는다). 칸 하나 = 9px(등록용 8px) 정수 픽셀. */
+
+/* 안내판의 아침 띠: 바로 밑 덩이 띠(.cut-strip)와 같은 한 줄 */
+.am-strip{flex-basis:100%;display:flex;align-items:center;gap:var(--s-sm);min-width:0;padding:var(--s-md) 0;border-top:1px solid var(--c-line);font-size:var(--fs-cap);line-height:1.4;color:var(--ink)}
+.am-strip[hidden]{display:none}
+.am-strip .am-text{position:relative;flex:1 1 auto;min-width:0;padding-left:15px;overflow-wrap:anywhere}
+.am-strip .am-text::before{content:"";position:absolute;left:0;top:calc(.7em - 3.5px);width:7px;height:7px;border-radius:var(--r-point);border:1.5px solid var(--c-line-strong)}
+.am-strip[data-k="plan"] .am-text::before{background:var(--c-sun);border-color:var(--c-sun)}
+.am-strip[data-k="open"] .am-text::before{background:var(--ink);border-color:var(--ink)}
+.am-strip button{flex:none;cursor:pointer;font:600 var(--fs-label)/1.2 var(--f-sans);color:var(--ink);background:transparent;border:1px solid var(--c-line-strong);border-radius:0;padding:0 var(--s-md);min-height:var(--btn-h-sm);transition:transform .06s}
+.am-strip[data-k="plan"] button{background:var(--c-primary);border-color:var(--c-primary);color:var(--c-on-primary)}
+.am-strip button:active{transform:scale(.97)}
+.am-strip button:focus-visible{outline:var(--focus);outline-offset:2px}
+@media (hover:hover){
+  .am-strip button:hover{background:var(--c-primary);border-color:var(--c-primary);color:var(--c-on-primary)}
+  .am-strip[data-k="plan"] button:hover{background:var(--ink-soft);border-color:var(--ink-soft)}
+}
+body:not(.journey-day) .am-strip{display:none}
+
+/* 화면: 책상과 같은 종이 한 장. 구역은 상자 없이 간격과 머리카락 선으로 나눈다 */
+#amOv{background:var(--c-scrim);align-items:flex-start;overflow:auto;overscroll-behavior:contain}
+.am .qr-body{gap:var(--s-xl);word-break:keep-all}
+/* 채석장의 '.qr-body section' 위 선을 걸음 구역에서는 뺀다(머리 밑 선과 겹쳐 두 줄로 보였다) */
+.am .qr-body>.am-step{border-top:0;padding-top:0;gap:var(--s-lg)}
+
+/* 세 걸음: 점 · 이름 · 다음 점까지 잇는 선 */
+.am-path{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:var(--s-sm);max-width:400px;font-size:var(--fs-label);line-height:1.2;color:var(--ink-soft)}
+.am-path li{display:flex;align-items:center;gap:var(--s-sm);flex:1 1 0;min-width:0;white-space:nowrap}
+.am-path li:last-child{flex:none}
+.am-path li::before{content:"";flex:none;width:9px;height:9px;border-radius:var(--r-point);border:1.5px solid var(--c-line-strong)}
+.am-path li::after{content:"";flex:1 1 auto;min-width:var(--s-lg);height:1px;background:var(--c-line-strong)}
+.am-path li:last-child::after{content:none}
+.am-path [data-s="done"]{color:var(--ink)}
+.am-path [data-s="done"]::before{background:var(--ink);border-color:var(--ink)}
+.am-path [data-s="done"]::after{background:var(--ink)}
+.am-path [data-s="now"]{color:var(--ink);font-weight:600}
+.am-path [data-s="now"]::before{background:var(--c-sun);border-color:var(--c-sun)}
+
+/* ① 일어남: 가는 큰 숫자(책상 시계와 같은 굵기 200) 하나와 목표 */
+.am-clock{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--s-xs) var(--s-lg)}
+.am-now{margin:0;font-size:clamp(56px,16vw,84px);font-weight:200;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.am-goal{font-size:var(--fs-sm);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.am-goal b{font-weight:600;color:var(--ink)}
+.am-go{align-self:stretch}
+
+/* ② 계획: 남길 것 한 줄(가장 크게) → 칸마다 한 줄(표처럼 낮게) → 계획 세움 */
+.am-form{gap:var(--s-xl)}
+.am-form .am-g{gap:var(--s-sm);color:var(--ink)}
+.am-k{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--s-sm);font-size:var(--fs-title-sm);font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.am-form .am-k small{margin:0;letter-spacing:0}
+.am-form #amG{font-size:var(--fs-title-sm);font-weight:600;letter-spacing:-.015em;padding:var(--s-md)}
+.am-form #amG::placeholder{font-weight:400;color:var(--c-ink-mute)}
+.am-blocks{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column}
+.am-blocks legend{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px var(--s-md);width:100%;padding:0;margin-bottom:var(--s-sm);font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
+.am-blocks legend small{display:flex;align-items:center;gap:6px;margin:0}
+.am-blocks legend i{width:12px;height:12px;border-radius:var(--r-point);background:var(--ink)}
+.am-row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:var(--s-sm) var(--s-lg);align-items:center;padding:var(--s-md) 0;border-top:1px solid var(--c-line)}
+.am-row:last-child{border-bottom:1px solid var(--c-line)}
+.am-form .am-pick{flex-direction:row;align-items:center;gap:var(--s-md);color:var(--ink);cursor:pointer}
+.am-pick input{appearance:none;-webkit-appearance:none;flex:none;width:12px;height:12px;margin:0;border-radius:var(--r-point);border:1.5px solid var(--c-line-strong);background:transparent;cursor:pointer}
+.am-pick input:checked{background:var(--ink);border-color:var(--ink)}
+.am-pick input:focus-visible{outline:var(--focus);outline-offset:3px}
+.am-bn{display:flex;flex-direction:column;gap:1px;min-width:0}
+.am-bn b{font-size:var(--fs-md);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.am-tm{font-size:var(--fs-cap);color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.am-has{font-size:var(--fs-sm);color:var(--ink-soft);overflow-wrap:anywhere}
+.am-form .am-warn{margin:0 0 calc(-1 * var(--s-sm))}
+.am-warn:empty{display:none}
+
+/* ③ QR: 넓은 화면은 QR 옆에 말, 좁은 화면은 위아래. 말 칸의 위·아래 끝을 QR의 위·아래 끝에 맞춘다 */
+.am .am-open{flex-direction:row;align-items:stretch;gap:var(--s-xl)}
+.am-qr{display:block;flex:none;box-sizing:content-box;width:calc(var(--n, 33) * 9px);max-width:100%;height:auto;border:1px solid var(--c-line);background:var(--c-surface)}
+.am-cap{flex:1 1 12em;min-width:0;display:flex;flex-direction:column;gap:var(--s-md)}
+.am-lead{margin:0;font-size:var(--fs-title-md);font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.am-far{display:none}
+.am-plan{margin:var(--s-xs) 0 0;padding-top:var(--s-md);border-top:1px solid var(--c-line);display:flex;flex-direction:column;gap:2px}
+.am-plan span{font-size:var(--fs-cap);font-weight:500;color:var(--ink-soft)}
+.am-plan b{font-size:var(--fs-lg);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.am-plan small{font-size:var(--fs-sm);color:var(--ink-soft)}
+.am-cap .qr-actions{margin-top:auto;padding-top:var(--s-sm);gap:var(--s-sm)}
+
+/* 계획이 막 서서 QR이 열린 때 한 번: '계획'에서 'QR'까지 선이 그어지고 QR 점이 찍힌다. QR 자체는 움직이지 않는다 */
+@media (prefers-reduced-motion:no-preference){
+  .am-unlock li:nth-child(2)::after{transform-origin:0 50%;animation:am-draw .42s cubic-bezier(.23,1,.32,1) both}
+  .am-unlock li:last-child::before{animation:am-pop .24s .34s cubic-bezier(.23,1,.32,1) both}
+}
+@keyframes am-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes am-pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* 아침 창 밖: 알림 한 줄과 등록 */
+.am-info .qr-lead{margin:0}
+.am-reg-note{padding-top:var(--s-md);border-top:1px solid var(--c-line);font-size:var(--fs-label);color:var(--ink-soft)}
+.am .qr-body>.am-reg{gap:var(--s-md);padding-top:var(--s-lg)}
+.am-reg h3{font-size:var(--fs-title-sm)}
+.am-reg h3 small{font-weight:400;letter-spacing:0}
+.am-regbox{display:flex;align-items:stretch;gap:var(--s-xl)}
+.am-regbox .am-qr{width:calc(var(--n, 33) * 8px)}
+.am-steps{margin:0;padding-left:1.2em;font-size:var(--fs-sm);line-height:1.5;color:var(--ink);display:flex;flex-direction:column;gap:var(--s-sm)}
+.am-steps li::marker{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.am-reg>.qr-actions{margin-top:0}
+
+/* 좁은 화면(폰): 위아래로 쌓고, 칸 줄은 이름 밑에 입력칸. 같은 폰의 알라미로는 이 화면을 찍을 수 없으니 그 한 줄만 보인다 */
+@media (max-width:520px){
+  .am .am-open,.am-regbox{flex-direction:column;gap:var(--s-lg)}
+  .am-cap{flex:none}
+  .am-cap .qr-actions{margin-top:0;padding-top:0}
+  .am-row{grid-template-columns:minmax(0,1fr)}
+  .am-form .am-row>input,.am-row>.am-has{margin-left:24px;width:calc(100% - 24px)}
+}
+@media (max-width:520px),(pointer:coarse){.am-far{display:block}}

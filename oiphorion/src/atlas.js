@@ -2,7 +2,7 @@ const vistaButton=document.getElementById('vista');
 function vistaMode(on){
   document.body.classList.toggle('vista',on);
   vistaButton.setAttribute('aria-pressed',String(on));
-  vistaButton.title=on?'지도 조작부 보이기':'풍경만 보기';
+  vistaButton.title=on?'메뉴·안내판 보이기':'풍경만 보기';
   vistaButton.setAttribute('aria-label',vistaButton.title);
   if(!VW.land) {
     sizeStage();

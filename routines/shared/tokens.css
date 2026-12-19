@@ -1,0 +1,51 @@
+/* 루틴 페이지 공용 토큰과 바탕. 원본은 oiphorion/DESIGN.md(「점·선·면」)다. 값을 바꾸려면 거기부터 고친다.
+   점 = 지금(--c-sun, 글자색으로는 쓰지 않는다) · 선 = 구조(1px) · 면 = 판과 행동(종이색 판, 먹색 채운 단추).
+   둥근 것은 점뿐이다. 그림자·광택·그라데이션·아이콘·삽화·알약 단추를 쓰지 않는다. */
+:root{
+  color-scheme:light;
+  --f-sans:"Oi Sans","Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  /* 색 */
+  --c-sun:#e0502c; --c-sun-deep:#b8391a;
+  --c-primary:#1d2422; --c-on-primary:#f7f5ef;
+  --c-ink:#1d2422; --c-ink-soft:#47504c; --c-ink-mute:#5c6561;
+  --c-surface:#ffffff; --c-sheet:#f2f0e9; --c-selected:#e6e3d9; --c-glass:#f7f5ef;
+  --c-line:rgba(29,36,34,.14); --c-line-strong:rgba(29,36,34,.34);
+  /* 어두운 면(지금 판, 밤 화면): 바탕 --c-focus-bg, 글자 --c-on-primary / --c-on-focus-soft, 강조 --c-on-focus-accent */
+  --c-focus-bg:#1d2422; --c-on-focus-soft:#d6d9d3; --c-on-focus-accent:#f2a48c; --c-on-focus-warn:#ffd59a;
+  --c-line-on-dark:rgba(247,245,239,.18);
+  --c-stone:#6b5724; --c-stone-tint:#e7e3d4; --c-stone-line:#8a8366;
+  --c-danger:#b3261e; --c-danger-tint:#f8e6e1; --c-warn:#7a3410; --c-warn-tint:#f5e9d6; --c-warn-line:#d9a45f;
+  --c-scrim:rgba(22,27,26,.84);
+  /* 글자 크기: 이 아홉 단계와 시계(clamp)만 쓴다 */
+  --fs-display:26px; --fs-title-lg:28px; --fs-title-md:24px; --fs-title-sm:18px;
+  --fs-lg:16px; --fs-md:15px; --fs-sm:14px; --fs-label:13px; --fs-cap:12px;
+  --fs-clock:clamp(56px,16vw,84px);
+  /* 모서리: 직각과 점뿐 */
+  --r-none:0; --r-point:50%;
+  /* 간격 */
+  --s-xs:4px; --s-sm:8px; --s-md:12px; --s-lg:16px; --s-xl:24px; --s-xxl:32px;
+  --focus:2px solid var(--c-primary); --focus-on-dark:2px solid var(--c-on-primary);
+  --btn-h:40px; --btn-h-sm:34px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--c-glass);color:var(--c-ink);font-family:var(--f-sans);font-size:var(--fs-md);line-height:1.55;font-synthesis:none;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:max(16px,1em)} /* 16px보다 작으면 폰이 확대한다 */
+:focus-visible{outline:var(--focus);outline-offset:2px}
+.tnum{font-variant-numeric:tabular-nums}
+/* 점: 지금 */
+.pt{display:inline-block;width:10px;height:10px;border-radius:var(--r-point);background:var(--c-sun);flex:none}
+/* 선: 구조 */
+.rule{border:0;border-top:1px solid var(--c-line);margin:0}
+/* 면: 행동. 채운 단추는 한 화면에 하나가 기본이다 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-sm);min-height:var(--btn-h);padding:0 var(--s-lg);
+  border:1px solid var(--c-primary);border-radius:0;background:var(--c-primary);color:var(--c-on-primary);
+  font-size:var(--fs-md);font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn.quiet{background:transparent;color:var(--c-primary);border-color:var(--c-line-strong)}
+.btn:disabled{opacity:.45;cursor:default}
+@media (hover:hover){.btn:not(:disabled):hover{background:var(--c-ink-soft);border-color:var(--c-ink-soft)}.btn.quiet:not(:disabled):hover{background:var(--c-selected);border-color:var(--c-line-strong)}}
+.btn:active:not(:disabled){transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

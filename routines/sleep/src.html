@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잠</title><!--@FONT@--><!--@TOKENS@-->
+<style><!--@panel.css@-->
+table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:var(--s-sm) 0;border-bottom:1px solid var(--line)}
+#remaining{font-size:clamp(44px,10vw,76px)}#quiet{max-width:480px;margin:25vh auto}
+#schedule p{display:flex;justify-content:space-between;padding:var(--s-md) 0;border-bottom:1px solid var(--line)}
+</style></head><body class="night"><main>
+<div id="home"><header><h1>잠</h1><nav><button id="pm">오늘 밤</button> <button id="am">아침 기록</button></nav></header>
+<div class="grid"><section id="evening">
+<h2><span class="pt"></span> <span id="phase"></span></h2>
+<div id="countdown"><small>야영까지</small><p class="big" id="remaining"></p></div>
+<label>내일 할 일<textarea id="tomorrow" rows="3" maxlength="300" placeholder="아침에 다시 볼 한 줄"></textarea></label>
+<button class="primary" id="off">불 끄고 잔다</button>
+<button id="awake">잠이 안 올 때</button></section>
+<form id="morning" hidden><h2>아침 기록</h2><p id="carry" style="white-space:pre-wrap"></p>
+<label>기상 시각<input type="time" required id="woke"></label><button type="button" id="now">방금 일어났다</button>
+<label>개운함<select id="feel"><option value="">적지 않음</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>메모<textarea id="memo" rows="2"></textarea></label><button class="primary">기록하기</button><p role="status" id="saved"></p></form>
+<aside><h2>하루 순서</h2><div id="schedule"></div>
+<details><summary>시각 바꾸기</summary><form id="config"><label>야영<input id="bed" required type="time"></label><label>기상<input id="rise" required type="time"></label><button>적용</button></form></details>
+<details><summary>최근 일주일</summary><table><thead><tr><th>아침</th><th>전날 소등</th><th>기상</th></tr></thead><tbody id="week"></tbody></table><div id="notes"></div></details></aside></div></div>
+<section id="quiet" hidden><h2 id="message" tabindex="-1"></h2><button id="back">돌아가기</button></section><p id="error" role="alert"></p></main>
+<script><!--@local.js@-->
+const prefix='rt.sleep.', nights=read('nights',{}), mornings=read('mornings',{});
+let cfg=read('cfg',{bed:'00:00',rise:'07:30'});
+const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
+const fmt=m=>pad(Math.floor((m+1440)%1440/60))+':'+pad((m+1440)%60);
+const seconds=()=>Math.floor((Date.now()/1000+32400)%86400);
+const nightKey=()=>day(0,Date.now()-14400000);
+let night, date, tab, lastPhase;
+function show(am){
+  tab=am;get('morning').hidden=!am;get('evening').hidden=am;
+  get('am').setAttribute('aria-pressed',am);get('pm').setAttribute('aria-pressed',!am);
+  get('carry').textContent=nights[day(-1)]?.text||'';
+  tick();
+}
+function week(){
+  get('week').replaceChildren();get('notes').replaceChildren();
+  for(let i=0;i<7;i++){
+    const d=day(-i), m=mornings[d], tr=get('week').insertRow();
+    for(const val of [d.slice(5),nights[day(-i-1)]?.off,m?.woke])tr.insertCell().textContent=val||'—';
+    if(m?.memo||m?.feel){
+      const p=document.createElement('p');p.textContent=[d.slice(5),m.feel&&'개운함 '+m.feel,m.memo].filter(Boolean).join(' · ');get('notes').append(p)
+    }
+  }
+}
+function load(){
+  night=nightKey();date=day();get('tomorrow').value=nights[night]?.text||'';
+  for(const k of ['woke','feel','memo'])get(k).value=mornings[date]?.[k]||'';
+  get('saved').textContent='';get('carry').textContent=nights[day(-1)]?.text||'';
+  week()
+}
+function tick(){
+  if(night!==nightKey()||date!==day()){
+    const newNight=night!==nightKey();load();
+    if(newNight&&seconds()<43200){show(true);return}
+  }
+  if(get('home').hidden||tab)return;
+  const bed=minutes(cfg.bed), left=(bed*60-seconds()+86400)%86400;
+  const phase=nights[night]?.off?'불을 껐다':left>0&&left<=7200?(left<=1800?'마감 준비':'쉬기'):seconds()<14400||left>20*3600?'야영':'오늘 밤 준비';
+  if(lastPhase!==phase){get('phase').textContent=phase;lastPhase=phase}
+  get('countdown').hidden=phase!=='쉬기'&&phase!=='마감 준비';
+  if(!get('countdown').hidden)get('remaining').textContent=[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(pad).join(':')
+}
+function schedule(){
+  const b=minutes(cfg.bed);
+  get('bed').value=cfg.bed;get('rise').value=cfg.rise;
+  get('schedule').replaceChildren(...[['카페인 마감',fmt(b-530)],['쉬기',fmt(b-120)],['마감 준비',fmt(b-30)],['야영',cfg.bed],['기상',cfg.rise]].map(([label,time])=>{
+    const p=document.createElement('p'), t=document.createElement('span');t.textContent=time;p.append(label,t);return p
+  }))
+}
+get('config').onsubmit=e=>{e.preventDefault();cfg={bed:get('bed').value,rise:get('rise').value};save('cfg',cfg);schedule();tick()};
+get('tomorrow').oninput=e=>{(nights[night]??={}).text=e.target.value;save('nights',nights)};
+get('pm').onclick=()=>show(false);get('am').onclick=()=>show(true);
+get('morning').onsubmit=e=>{
+  e.preventDefault();mornings[date]={woke:get('woke').value,feel:get('feel').value,memo:get('memo').value};
+  if(save('mornings',mornings))get('saved').textContent='아침 기록을 남겼다.';week()
+};
+get('now').onclick=()=>{get('woke').value=fmt(Math.floor(seconds()/60));get('morning').requestSubmit()};
+function quiet(text){get('home').hidden=true;get('quiet').hidden=false;get('message').textContent=text;get('message').focus()}
+get('off').onclick=()=>{
+  (nights[night]??={}).off??=fmt(Math.floor(seconds()/60));
+  if(save('nights',nights)){week();quiet('오늘은 여기까지.')}
+};
+get('awake').onclick=()=>quiet('시계는 덮어 둔다. 잠깐 일어나 조용히 책을 읽다가 졸리면 다시 눕는다.');
+get('back').onclick=()=>{get('home').hidden=false;get('quiet').hidden=true;show(seconds()>=14400&&seconds()<43200)};
+schedule();load();show(seconds()>=14400&&seconds()<43200);watch(tick);
+</script></body></html>

@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>몸 — 루틴</title>
+<!--@FONT@-->
+<!--@TOKENS@-->
+<style>
+  .wrap{max-width:1040px;margin:0 auto;padding:var(--s-lg) var(--s-lg) var(--s-xxl)}
+  @media (min-width:860px){.wrap{padding:var(--s-xl) var(--s-xl) var(--s-xxl)}}
+
+  /* 머리글 */
+  .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-sm) var(--s-lg);padding-bottom:var(--s-md);border-bottom:1px solid var(--c-line-strong)}
+  .top-left{display:flex;align-items:baseline;gap:var(--s-md);flex-wrap:wrap}
+  .top h1{margin:0;font-size:var(--fs-title-lg);font-weight:600;line-height:1.2;letter-spacing:-.03em}
+  .top-date{font-size:var(--fs-sm);color:var(--c-ink-soft)}
+  .top-summary{font-size:var(--fs-sm);color:var(--c-ink-mute)}
+
+  /* 상태 안내(조용한 한 줄) */
+  .notice{margin-top:var(--s-md);padding:var(--s-sm) var(--s-md);background:var(--c-sheet);border-left:2px solid var(--c-primary);font-size:var(--fs-sm);color:var(--c-ink);display:flex;align-items:center;justify-content:space-between;gap:var(--s-md)}
+  .notice-close{min-height:var(--btn-h);padding:0 var(--s-sm);border:0;background:transparent;color:var(--c-ink-soft);font-size:var(--fs-label);cursor:pointer}
+
+  /* 지금 판 (진행 중 타이머 — 어두운 면) */
+  .active-panel{margin-top:var(--s-lg);background:var(--c-focus-bg);color:var(--c-on-primary);border:1px solid var(--c-focus-bg);padding:var(--s-lg)}
+  @media (min-width:860px){.active-panel{padding:var(--s-xl)}}
+  .active-panel :focus-visible{outline:var(--focus-on-dark);outline-offset:2px}
+  .active-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-sm);padding-bottom:var(--s-md);border-bottom:1px solid var(--c-line-on-dark)}
+  .active-title-row{display:flex;align-items:center;gap:var(--s-sm)}
+  .active-kind{font-size:var(--fs-label);font-weight:500;color:var(--c-on-focus-accent)}
+  .active-name{font-size:var(--fs-title-sm);font-weight:600;color:var(--c-on-primary);letter-spacing:-.015em}
+  .active-state{font-size:var(--fs-label);color:var(--c-on-focus-soft)}
+
+  .active-body{display:grid;grid-template-columns:1fr;gap:var(--s-lg);padding:var(--s-lg) 0}
+  @media (min-width:860px){.active-body{grid-template-columns:auto 1fr;align-items:center;gap:var(--s-xxl)}}
+  .clock{font-size:var(--fs-clock);font-weight:200;line-height:1;letter-spacing:-.04em;color:var(--c-on-primary)}
+  .active-detail{min-width:0}
+  .step-now-name{margin:0 0 var(--s-xs);font-size:var(--fs-title-sm);font-weight:600;color:var(--c-on-primary)}
+  .step-now-cue{margin:0;font-size:var(--fs-md);color:var(--c-on-focus-soft)}
+
+  .step-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-xs);margin-top:var(--s-md)}
+  .step-cell{min-height:var(--btn-h);padding:var(--s-xs) var(--s-sm);border:1px solid var(--c-line-on-dark);background:transparent;color:var(--c-on-focus-soft);font-size:var(--fs-label);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+  .step-cell[aria-current="step"]{border-color:var(--c-on-primary);background:rgba(247,245,239,.1);color:var(--c-on-primary);font-weight:600}
+  .step-cell.done{color:var(--c-on-focus-accent);border-color:rgba(242,164,140,.4)}
+
+  .active-extra{display:flex;flex-wrap:wrap;gap:var(--s-sm);margin-top:var(--s-md)}
+  .dark-check{min-height:var(--btn-h);padding:0 var(--s-md);border:1px solid var(--c-line-on-dark);background:transparent;color:var(--c-on-focus-soft);font-size:var(--fs-label);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-sm)}
+  .dark-check[aria-pressed="true"]{border-color:var(--c-on-primary);background:rgba(247,245,239,.12);color:var(--c-on-primary);font-weight:600}
+  .check-box{display:inline-block;width:12px;height:12px;border:1px solid currentColor;flex:none}
+  [aria-pressed="true"] .check-box{background:currentColor}
+
+  .active-note-row{margin-top:var(--s-md);display:grid;gap:var(--s-xs)}
+  .active-note-row label{font-size:var(--fs-cap);color:var(--c-on-focus-soft)}
+  .dark-input{width:100%;min-height:var(--btn-h);padding:var(--s-sm) var(--s-md);border:1px solid var(--c-line-on-dark);border-radius:0;background:rgba(247,245,239,.06);color:var(--c-on-primary)}
+  .dark-input::placeholder{color:rgba(214,217,211,.6)}
+
+  .active-actions{display:flex;flex-wrap:wrap;gap:var(--s-sm);padding-top:var(--s-md);border-top:1px solid var(--c-line-on-dark)}
+  .btn-on-dark{display:inline-flex;align-items:center;justify-content:center;min-height:var(--btn-h);padding:0 var(--s-lg);border:1px solid var(--c-on-primary);border-radius:0;background:var(--c-on-primary);color:var(--c-primary);font-size:var(--fs-md);font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation}
+  .btn-on-dark.quiet{background:transparent;color:var(--c-on-primary);border-color:var(--c-line-on-dark);font-weight:500}
+  @media (hover:hover){
+    .btn-on-dark:hover{background:var(--c-on-focus-soft);border-color:var(--c-on-focus-soft)}
+    .btn-on-dark.quiet:hover{background:rgba(247,245,239,.1);border-color:var(--c-on-primary)}
+  }
+
+  /* 본문 2단 레이아웃 */
+  .layout{margin-top:var(--s-lg);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-xl);align-items:start}
+  @media (min-width:860px){.layout{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:var(--s-xl)}}
+  .col{display:grid;gap:var(--s-lg);min-width:0}
+
+  /* 공용 판 */
+  .panel{background:var(--c-surface);border:1px solid var(--c-line);padding:var(--s-lg)}
+  .panel-floor{border-top:2px solid var(--c-primary)}
+  .panel-floor.is-done{background:var(--c-stone-tint);border-color:var(--c-stone-line);border-top:2px solid var(--c-stone)}
+
+  .eyebrow{margin:0 0 var(--s-xs);font-size:var(--fs-cap);font-weight:500;color:var(--c-ink-mute)}
+  .panel-floor.is-done .eyebrow{color:var(--c-stone)}
+  .floor-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-sm)}
+  .floor-title{margin:0;font-size:var(--fs-title-md);font-weight:600;line-height:1.25;letter-spacing:-.025em}
+  .floor-status{font-size:var(--fs-label);color:var(--c-stone);font-weight:600}
+  .floor-desc{margin:var(--s-sm) 0 var(--s-lg);font-size:var(--fs-sm);color:var(--c-ink-soft)}
+  .actions{display:flex;flex-wrap:wrap;gap:var(--s-sm)}
+  .actions .btn{flex:1 1 auto}
+  @media (min-width:520px){.actions .btn{flex:0 0 auto}}
+
+  /* 세 갈래 탭 */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-sm);margin-bottom:var(--s-md)}
+  .sec-title{margin:0;font-size:var(--fs-title-sm);font-weight:600;line-height:1.3;letter-spacing:-.015em}
+  .sec-sub{font-size:var(--fs-cap);color:var(--c-ink-mute)}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--c-line-strong);margin-bottom:var(--s-lg)}
+  .tab{min-height:44px;padding:var(--s-sm) var(--s-xs);border:0;border-right:1px solid var(--c-line);border-radius:0;background:var(--c-sheet);color:var(--c-ink-soft);font-size:var(--fs-label);font-weight:500;cursor:pointer;touch-action:manipulation;text-align:center}
+  .tab:last-child{border-right:0}
+  .tab[aria-selected="true"]{background:var(--c-surface);color:var(--c-ink);font-weight:600;border-bottom:2px solid var(--c-primary)}
+  @media (hover:hover){.tab:not([aria-selected="true"]):hover{background:var(--c-selected);color:var(--c-ink)}}
+
+  /* 폼 요소 */
+  .field{margin-bottom:var(--s-lg)}
+  .field:last-child{margin-bottom:0}
+  .field-label{display:block;margin:0 0 var(--s-sm);font-size:var(--fs-label);font-weight:500;color:var(--c-ink-soft)}
+  .seg-row{display:flex;flex-wrap:wrap;gap:var(--s-sm)}
+  .opt{min-height:var(--btn-h);padding:0 var(--s-md);border:1px solid var(--c-line-strong);border-radius:0;background:var(--c-surface);color:var(--c-ink);font-size:var(--fs-sm);font-weight:500;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;gap:var(--s-sm)}
+  .opt[aria-pressed="true"]{background:var(--c-selected);border-color:var(--c-primary);font-weight:600}
+  @media (hover:hover){.opt:hover{background:var(--c-selected)}}
+
+  .text-input{width:100%;min-height:var(--btn-h);padding:var(--s-sm) var(--s-md);border:1px solid var(--c-line-strong);border-radius:0;background:var(--c-surface);color:var(--c-ink)}
+  .text-input::placeholder{color:var(--c-ink-mute)}
+
+  /* 책상 풀기 단계 목록 */
+  .step-list{list-style:none;margin:0 0 var(--s-lg);padding:0;border-top:1px solid var(--c-line)}
+  .step-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--s-sm);align-items:baseline;padding:var(--s-md) 0;border-bottom:1px solid var(--c-line)}
+  .step-num{font-size:var(--fs-label);color:var(--c-ink-mute);font-weight:600}
+  .step-part{font-size:var(--fs-md);font-weight:600;color:var(--c-ink)}
+  .step-cue{margin:2px 0 0;font-size:var(--fs-sm);color:var(--c-ink-soft)}
+  .step-dur{font-size:var(--fs-label);color:var(--c-ink-mute)}
+
+  .branch-footnote{margin:var(--s-md) 0 0;padding-top:var(--s-md);border-top:1px solid var(--c-line);font-size:var(--fs-cap);color:var(--c-ink-mute)}
+
+  /* 조용한 기록 (오른쪽/하단) */
+  .log-panel{background:var(--c-sheet);border:1px solid var(--c-line);padding:var(--s-lg)}
+  .today-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
+  .today-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-sm);align-items:start;padding:var(--s-md) 0;border-bottom:1px solid var(--c-line)}
+  .log-main{min-width:0}
+  .log-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-sm)}
+  .log-name{font-size:var(--fs-md);font-weight:600;color:var(--c-ink)}
+  .log-meta{font-size:var(--fs-cap);color:var(--c-ink-mute)}
+  .log-tags{margin:2px 0 0;font-size:var(--fs-label);color:var(--c-ink-soft)}
+  .log-note{margin:var(--s-xs) 0 0;font-size:var(--fs-sm);color:var(--c-ink-soft);overflow-wrap:anywhere}
+  .del-btn{min-height:var(--btn-h);padding:0 var(--s-sm);border:1px solid transparent;border-radius:0;background:transparent;color:var(--c-ink-mute);font-size:var(--fs-cap);cursor:pointer;touch-action:manipulation}
+  @media (hover:hover){.del-btn:hover{color:var(--c-danger);border-color:var(--c-line-strong);background:var(--c-surface)}}
+  .empty-today{margin:0;padding:var(--s-md) 0;border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line);font-size:var(--fs-sm);color:var(--c-ink-mute)}
+
+  /* 오늘 몸 상태 한 줄 메모 */
+  .state-note-box{margin-top:var(--s-lg);padding-top:var(--s-lg);border-top:1px solid var(--c-line)}
+  .state-note-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-sm);align-items:stretch}
+  .state-note-saved{margin:var(--s-xs) 0 0;font-size:var(--fs-cap);color:var(--c-ink-mute)}
+
+  /* 최근 7일 (빈 날은 빈칸으로 둔다) */
+  .week-block{margin-top:var(--s-xl);padding-top:var(--s-lg);border-top:1px solid var(--c-line-strong)}
+  .week-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-line)}
+  .week-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--s-md);align-items:baseline;padding:var(--s-sm) var(--s-xs);border-bottom:1px solid var(--c-line);min-height:38px}
+  .week-row.is-today{background:var(--c-surface)}
+  .week-date{font-size:var(--fs-label);color:var(--c-ink-soft);white-space:nowrap}
+  .week-row.is-today .week-date{color:var(--c-ink);font-weight:600}
+  .week-content{min-width:0}
+  .week-summary{font-size:var(--fs-sm);color:var(--c-ink);overflow-wrap:anywhere}
+  .week-note{margin:2px 0 0;font-size:var(--fs-cap);color:var(--c-ink-soft);overflow-wrap:anywhere}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-left">
+      <h1>몸</h1>
+      <span id="today-date" class="top-date tnum"></span>
+    </div>
+    <span id="today-summary" class="top-summary tnum"></span>
+  </header>
+
+  <div id="live-status" class="sr-only" aria-live="polite"></div>
+
+  <div id="notice-bar" class="notice" hidden>
+    <span id="notice-text"></span>
+    <button type="button" id="notice-close" class="notice-close">닫기</button>
+  </div>
+
+  <!-- 지금 판: 타이머가 켜졌을 때만 열린다 -->
+  <section id="active-panel" class="active-panel" aria-label="진행 중인 움직임" hidden>
+    <div class="active-head">
+      <div class="active-title-row">
+        <span id="active-dot" class="pt" aria-hidden="true"></span>
+        <span id="active-kind" class="active-kind"></span>
+        <span id="active-name" class="active-name"></span>
+      </div>
+      <span id="active-state" class="active-state"></span>
+    </div>
+
+    <div class="active-body">
+      <div id="active-clock" class="clock tnum" aria-live="off">10:00</div>
+      <div class="active-detail">
+        <p id="active-step-name" class="step-now-name" hidden></p>
+        <p id="active-step-cue" class="step-now-cue"></p>
+
+        <div id="active-steps" class="step-strip" hidden></div>
+
+        <div id="active-walk-checks" class="active-extra" hidden>
+          <button type="button" class="dark-check" data-active-tag="햇빛" aria-pressed="true">
+            <span class="check-box" aria-hidden="true"></span>햇빛
+          </button>
+          <button type="button" class="dark-check" data-active-tag="바깥 공기" aria-pressed="true">
+            <span class="check-box" aria-hidden="true"></span>바깥 공기
+          </button>
+        </div>
+
+        <div class="active-note-row">
+          <label for="active-note">몸 상태 한 줄 (선택)</label>
+          <input id="active-note" class="dark-input" type="text" maxlength="100" placeholder="예: 어깨가 덜 뻐근하다, 다리가 가볍다">
+        </div>
+      </div>
+    </div>
+
+    <div class="active-actions">
+      <button type="button" id="act-finish" class="btn-on-dark">기록하고 끝</button>
+      <button type="button" id="act-pause" class="btn-on-dark quiet">일시정지</button>
+      <button type="button" id="act-prev" class="btn-on-dark quiet" hidden>이전 단계</button>
+      <button type="button" id="act-next" class="btn-on-dark quiet" hidden>다음 단계</button>
+      <button type="button" id="act-cancel" class="btn-on-dark quiet">취소</button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div class="col">
+      <!-- 오늘의 최소선 -->
+      <section id="floor-panel" class="panel panel-floor" aria-labelledby="floor-heading">
+        <p class="eyebrow">오늘의 최소선 · 3선 기준</p>
+        <div class="floor-head">
+          <h2 id="floor-heading" class="floor-title">바깥 공기 10분</h2>
+          <span id="floor-status" class="floor-status" hidden>오늘 기록됨</span>
+        </div>
+        <p id="floor-desc" class="floor-desc">힘이 없는 날에는 여기까지만 하고 끝낸다.</p>
+        <div class="actions">
+          <button type="button" id="floor-start" class="btn">바깥 공기 10분 시작</button>
+          <button type="button" id="floor-quick" class="btn quiet">이미 다녀왔다</button>
+        </div>
+      </section>
+
+      <!-- 세 갈래 선택 -->
+      <section class="panel" aria-labelledby="branches-heading">
+        <div class="sec-head">
+          <h2 id="branches-heading" class="sec-title">오늘 에너지에 맞는 갈래</h2>
+          <span class="sec-sub">하나만 고른다</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="움직임 갈래">
+          <button type="button" role="tab" id="tab-walk" class="tab" aria-controls="panel-walk" aria-selected="true" data-branch="walk">바깥 걷기</button>
+          <button type="button" role="tab" id="tab-desk" class="tab" aria-controls="panel-desk" aria-selected="false" data-branch="desk">책상 사이 풀기</button>
+          <button type="button" role="tab" id="tab-wii" class="tab" aria-controls="panel-wii" aria-selected="false" data-branch="wii">Wii Fit Plus</button>
+        </div>
+
+        <!-- 갈래 1: 바깥 걷기 -->
+        <div id="panel-walk" role="tabpanel" aria-labelledby="tab-walk">
+          <div class="field">
+            <span class="field-label">시간</span>
+            <div class="seg-row" role="group" aria-label="걷기 시간 선택">
+              <button type="button" class="opt tnum" data-walk-min="10" aria-pressed="true">10분</button>
+              <button type="button" class="opt tnum" data-walk-min="20" aria-pressed="false">20분</button>
+              <button type="button" class="opt tnum" data-walk-min="30" aria-pressed="false">30분</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">함께 확인</span>
+            <div class="seg-row" role="group" aria-label="햇빛과 바깥 공기 확인">
+              <button type="button" class="opt" data-walk-tag="햇빛" aria-pressed="true">
+                <span class="check-box" aria-hidden="true"></span>햇빛
+              </button>
+              <button type="button" class="opt" data-walk-tag="바깥 공기" aria-pressed="true">
+                <span class="check-box" aria-hidden="true"></span>바깥 공기
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="walk-note">몸 상태 한 줄 (선택)</label>
+            <input id="walk-note" class="text-input" type="text" maxlength="100" placeholder="예: 바람이 차갑다, 다리가 가볍다">
+          </div>
+
+          <div class="actions">
+            <button type="button" id="walk-start" class="btn quiet">걷기 타이머 시작</button>
+            <button type="button" id="walk-log" class="btn quiet">바로 기록</button>
+          </div>
+        </div>
+
+        <!-- 갈래 2: 책상 사이 풀기 -->
+        <div id="panel-desk" role="tabpanel" aria-labelledby="tab-desk" hidden>
+          <div class="field">
+            <span class="field-label">전체 길이</span>
+            <div class="seg-row" role="group" aria-label="풀기 길이 선택">
+              <button type="button" class="opt tnum" data-desk-sec="45" aria-pressed="false">3분 (45초씩)</button>
+              <button type="button" class="opt tnum" data-desk-sec="60" aria-pressed="true">4분 (60초씩)</button>
+              <button type="button" class="opt tnum" data-desk-sec="75" aria-pressed="false">5분 (75초씩)</button>
+            </div>
+          </div>
+
+          <ol id="desk-step-list" class="step-list" aria-label="풀기 순서"></ol>
+
+          <div class="field">
+            <label class="field-label" for="desk-note">몸 상태 한 줄 (선택)</label>
+            <input id="desk-note" class="text-input" type="text" maxlength="100" placeholder="예: 오른쪽 어깨 뻐근함, 손목 묵직함">
+          </div>
+
+          <div class="actions">
+            <button type="button" id="desk-start" class="btn quiet">순서대로 시작</button>
+            <button type="button" id="desk-log" class="btn quiet">바로 기록</button>
+          </div>
+        </div>
+
+        <!-- 갈래 3: Wii Fit Plus -->
+        <div id="panel-wii" role="tabpanel" aria-labelledby="tab-wii" hidden>
+          <div class="field">
+            <span class="field-label">오늘 고른 조합</span>
+            <div class="seg-row" role="group" aria-label="Wii Fit Plus 갈래 선택">
+              <button type="button" class="opt" data-wii-cat="근력" aria-pressed="true">
+                <span class="check-box" aria-hidden="true"></span>근력
+              </button>
+              <button type="button" class="opt" data-wii-cat="유산소" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"></span>유산소
+              </button>
+              <button type="button" class="opt" data-wii-cat="밸런스" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"></span>밸런스
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">시간</span>
+            <div class="seg-row" role="group" aria-label="Wii Fit Plus 시간 선택">
+              <button type="button" class="opt tnum" data-wii-min="10" aria-pressed="false">10분</button>
+              <button type="button" class="opt tnum" data-wii-min="15" aria-pressed="true">15분</button>
+              <button type="button" class="opt tnum" data-wii-min="20" aria-pressed="false">20분</button>
+              <button type="button" class="opt tnum" data-wii-min="30" aria-pressed="false">30분</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="wii-note">한 줄 메모 (선택)</label>
+            <input id="wii-note" class="text-input" type="text" maxlength="100" placeholder="예: 스텝 리듬 2판, 팔굽혀펴기 조금 힘듦">
+          </div>
+
+          <div class="actions">
+            <button type="button" id="wii-log" class="btn quiet">기록 남기기</button>
+          </div>
+
+          <p class="branch-footnote">밤 요가는 요가 페이지에서 따로 기록한다.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 오른쪽/하단: 조용한 몸 기록 -->
+    <div class="col">
+      <section class="log-panel" aria-labelledby="log-heading">
+        <div class="sec-head">
+          <h2 id="log-heading" class="sec-title">오늘 기록</h2>
+          <span id="today-total" class="sec-sub tnum"></span>
+        </div>
+
+        <ul id="today-list" class="today-list"></ul>
+        <p id="today-empty" class="empty-today">아직 기록이 없다.</p>
+
+        <div class="state-note-box">
+          <label class="field-label" for="day-note-input">오늘 몸 상태 메모</label>
+          <div class="state-note-row">
+            <input id="day-note-input" class="text-input" type="text" maxlength="120" placeholder="어깨 뻐근함, 다리 가벼움 등">
+            <button type="button" id="day-note-save" class="btn quiet">저장</button>
+          </div>
+          <p id="day-note-status" class="state-note-saved" hidden></p>
+        </div>
+
+        <div class="week-block">
+          <div class="sec-head">
+            <h2 class="sec-title">최근 7일</h2>
+            <span class="sec-sub">빈 날은 비워 둔다</span>
+          </div>
+          <ul id="week-list" class="week-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const KEY_LOGS = 'rt.body.logs';
+  const KEY_NOTES = 'rt.body.notes';
+  const KEY_ACTIVE = 'rt.body.active';
+  const KEY_UI = 'rt.body.ui';
+
+  const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const DESK_STEPS = [
+    { part: '목', cue: '고개를 좌우로 천천히 기울이고 턱을 당긴다.' },
+    { part: '어깨', cue: '어깨를 귀 쪽으로 올렸다가 툭 내리고 뒤로 돌린다.' },
+    { part: '손목', cue: '팔을 앞으로 뻗어 손바닥과 손등을 번갈아 당긴다.' },
+    { part: '허리', cue: '자리에서 일어나 두 팔을 위로 뻗고 등을 편다.' }
+  ];
+
+  // 한국 시간(UTC+9) 헬퍼 — Date.now() 기반이므로 --at 고정 시각과 일치한다
+  function kstDateObj(ms) {
+    return new Date((ms == null ? Date.now() : ms) + 9 * 3600000);
+  }
+  function kstKey(ms) {
+    return kstDateObj(ms).toISOString().slice(0, 10);
+  }
+  function kstTime(ms) {
+    const d = kstDateObj(ms);
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+  function kstLongLabel(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return `${m}월 ${d}일 ${DAYS_KO[dt.getUTCDay()]}요일`;
+  }
+  function kstShortLabel(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return `${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} ${DAYS_KO[dt.getUTCDay()]}`;
+  }
+  function recentKeys(count) {
+    const base = kstKey();
+    const [y, m, d] = base.split('-').map(Number);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const dt = new Date(Date.UTC(y, m - 1, d - i));
+      out.push(dt.toISOString().slice(0, 10));
+    }
+    return out;
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function saveJSON(key, val) {
+    try {
+      if (val == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  // 상태
+  let logs = loadJSON(KEY_LOGS, {});
+  let dayNotes = loadJSON(KEY_NOTES, {});
+  let active = loadJSON(KEY_ACTIVE, null);
+  let ui = Object.assign(
+    { branch: 'walk', walkMin: 10, walkTags: ['햇빛', '바깥 공기'], deskSec: 60, wiiCats: ['근력'], wiiMin: 15 },
+    loadJSON(KEY_UI, {})
+  );
+
+  // 해시(#walk, #desk, #wii) 반영
+  const hashBranch = location.hash.replace('#', '');
+  if (['walk', 'desk', 'wii'].includes(hashBranch)) ui.branch = hashBranch;
+
+  let timerId = null;
+  let lastClockText = '';
+  let noticeTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    todayDate: $('today-date'),
+    todaySummary: $('today-summary'),
+    liveStatus: $('live-status'),
+    noticeBar: $('notice-bar'),
+    noticeText: $('notice-text'),
+    noticeClose: $('notice-close'),
+
+    activePanel: $('active-panel'),
+    activeDot: $('active-dot'),
+    activeKind: $('active-kind'),
+    activeName: $('active-name'),
+    activeState: $('active-state'),
+    activeClock: $('active-clock'),
+    activeStepName: $('active-step-name'),
+    activeStepCue: $('active-step-cue'),
+    activeSteps: $('active-steps'),
+    activeWalkChecks: $('active-walk-checks'),
+    activeNote: $('active-note'),
+    actFinish: $('act-finish'),
+    actPause: $('act-pause'),
+    actPrev: $('act-prev'),
+    actNext: $('act-next'),
+    actCancel: $('act-cancel'),
+
+    floorPanel: $('floor-panel'),
+    floorStatus: $('floor-status'),
+    floorDesc: $('floor-desc'),
+    floorStart: $('floor-start'),
+    floorQuick: $('floor-quick'),
+
+    walkNote: $('walk-note'),
+    walkStart: $('walk-start'),
+    walkLog: $('walk-log'),
+
+    deskStepList: $('desk-step-list'),
+    deskNote: $('desk-note'),
+    deskStart: $('desk-start'),
+    deskLog: $('desk-log'),
+
+    wiiNote: $('wii-note'),
+    wiiLog: $('wii-log'),
+
+    todayTotal: $('today-total'),
+    todayList: $('today-list'),
+    todayEmpty: $('today-empty'),
+    dayNoteInput: $('day-note-input'),
+    dayNoteSave: $('day-note-save'),
+    dayNoteStatus: $('day-note-status'),
+    weekList: $('week-list')
+  };
+
+  function announce(msg) {
+    els.liveStatus.textContent = msg;
+    els.noticeText.textContent = msg;
+    els.noticeBar.hidden = false;
+    if (noticeTimer) clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { els.noticeBar.hidden = true; }, 4500);
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function getTodayEntries() {
+    const key = kstKey();
+    return Array.isArray(logs[key]) ? logs[key] : [];
+  }
+
+  function hasFloorToday() {
+    return getTodayEntries().some(e => e.kind === 'floor' || (e.kind === 'walk' && e.minutes >= 10));
+  }
+
+  function addEntry({ kind, label, minutes, tags, note }) {
+    const key = kstKey();
+    if (!Array.isArray(logs[key])) logs[key] = [];
+    const entry = {
+      id: 'b' + Date.now() + Math.random().toString(36).slice(2, 6),
+      kind,
+      label,
+      minutes: Math.max(1, Math.round(minutes)),
+      at: kstTime(),
+      tags: Array.isArray(tags) ? tags.filter(Boolean) : [],
+      note: (note || '').trim()
+    };
+    logs[key].unshift(entry);
+    saveJSON(KEY_LOGS, logs);
+    renderAll();
+    announce(`${label} 기록을 남겼다.`);
+  }
+
+  function removeEntry(dateKey, id) {
+    if (!Array.isArray(logs[dateKey])) return;
+    logs[dateKey] = logs[dateKey].filter(e => e.id !== id);
+    if (logs[dateKey].length === 0) delete logs[dateKey];
+    saveJSON(KEY_LOGS, logs);
+    renderAll();
+    announce('기록을 지웠다.');
+  }
+
+  // 타이머 제어 (Date.now() 기준, 탭 숨김 시 정지)
+  function startSession(cfg) {
+    const now = Date.now();
+    active = {
+      kind: cfg.kind, // 'floor' | 'walk' | 'desk'
+      label: cfg.label,
+      stepIdx: cfg.stepIdx || 0,
+      stepSec: cfg.stepSec || 0,
+      totalSec: cfg.totalSec,
+      startedAt: now,
+      endAt: now + (cfg.kind === 'desk' ? cfg.stepSec : cfg.totalSec) * 1000,
+      pausedRemainSec: null,
+      elapsedBaseSec: 0,
+      done: false,
+      tags: Array.isArray(cfg.tags) ? cfg.tags.slice() : [],
+      note: (cfg.note || '').trim()
+    };
+    saveJSON(KEY_ACTIVE, active);
+    lastClockText = '';
+    els.activeNote.value = active.note;
+    renderAll();
+    startTick();
+    els.activePanel.scrollIntoView({ block: 'nearest' });
+  }
+
+  function currentRemainSec(now) {
+    if (!active) return 0;
+    if (active.done) return 0;
+    if (active.pausedRemainSec != null) return active.pausedRemainSec;
+    return Math.max(0, Math.ceil((active.endAt - now) / 1000));
+  }
+
+  function advanceIfNeeded(now) {
+    if (!active || active.done || active.pausedRemainSec != null) return false;
+    let changed = false;
+    if (active.kind === 'desk') {
+      while (!active.done && now >= active.endAt) {
+        active.elapsedBaseSec += active.stepSec;
+        if (active.stepIdx < DESK_STEPS.length - 1) {
+          active.stepIdx += 1;
+          active.endAt += active.stepSec * 1000;
+          changed = true;
+        } else {
+          active.done = true;
+          changed = true;
+        }
+      }
+    } else if (now >= active.endAt) {
+      active.elapsedBaseSec = active.totalSec;
+      active.done = true;
+      changed = true;
+    }
+    if (changed) saveJSON(KEY_ACTIVE, active);
+    return changed;
+  }
+
+  function syncClock(forceRender) {
+    if (!active) return;
+    const now = Date.now();
+    const stepped = advanceIfNeeded(now);
+    const remain = currentRemainSec(now);
+    const text = formatMMSS(remain);
+    if (text !== lastClockText) {
+      els.activeClock.textContent = text;
+      lastClockText = text;
+    }
+    if (stepped || forceRender) {
+      renderActivePanel();
+    }
+    if (active.done) stopTick();
+  }
+
+  function startTick() {
+    stopTick();
+    if (!active || active.done || active.pausedRemainSec != null || document.hidden) return;
+    syncClock(false);
+    timerId = setInterval(() => syncClock(false), 1000);
+  }
+
+  function stopTick() {
+    if (timerId != null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function togglePause() {
+    if (!active || active.done) return;
+    const now = Date.now();
+    if (active.pausedRemainSec == null) {
+      const rem = currentRemainSec(now);
+      const segLen = active.kind === 'desk' ? active.stepSec : active.totalSec;
+      active.elapsedBaseSec = Math.max(active.elapsedBaseSec, (active.kind === 'desk' ? active.stepIdx * active.stepSec : 0) + (segLen - rem));
+      active.pausedRemainSec = rem;
+      active.endAt = null;
+      stopTick();
+    } else {
+      active.endAt = now + active.pausedRemainSec * 1000;
+      active.pausedRemainSec = null;
+      startTick();
+    }
+    saveJSON(KEY_ACTIVE, active);
+    renderActivePanel();
+  }
+
+  function jumpDeskStep(idx) {
+    if (!active || active.kind !== 'desk') return;
+    if (idx < 0 || idx >= DESK_STEPS.length) return;
+    const now = Date.now();
+    active.stepIdx = idx;
+    active.done = false;
+    if (active.pausedRemainSec != null) {
+      active.pausedRemainSec = active.stepSec;
+    } else {
+      active.endAt = now + active.stepSec * 1000;
+      startTick();
+    }
+    saveJSON(KEY_ACTIVE, active);
+    lastClockText = '';
+    syncClock(true);
+  }
+
+  function finishSession() {
+    if (!active) return;
+    const now = Date.now();
+    advanceIfNeeded(now);
+    let minutes;
+    if (active.done) {
+      minutes = Math.round(active.totalSec / 60);
+    } else if (active.kind === 'desk') {
+      const rem = currentRemainSec(now);
+      const elapsed = active.stepIdx * active.stepSec + (active.stepSec - rem);
+      minutes = Math.max(1, Math.round(elapsed / 60));
+    } else {
+      const rem = currentRemainSec(now);
+      const elapsed = active.totalSec - rem;
+      minutes = Math.max(1, Math.round(elapsed / 60));
+    }
+    const payload = {
+      kind: active.kind,
+      label: active.label,
+      minutes,
+      tags: active.kind === 'desk' ? [] : active.tags,
+      note: els.activeNote.value
+    };
+    active = null;
+    saveJSON(KEY_ACTIVE, null);
+    stopTick();
+    addEntry(payload);
+  }
+
+  function cancelSession() {
+    active = null;
+    saveJSON(KEY_ACTIVE, null);
+    stopTick();
+    renderAll();
+    announce('진행 중인 타이머를 닫았다.');
+  }
+
+  // 렌더링
+  function renderHeader() {
+    const key = kstKey();
+    els.todayDate.textContent = kstLongLabel(key);
+    const items = getTodayEntries();
+    if (items.length === 0) {
+      els.todaySummary.textContent = '오늘 기록 없음';
+    } else {
+      const totalMin = items.reduce((sum, e) => sum + (e.minutes || 0), 0);
+      els.todaySummary.textContent = `오늘 ${items.length}건 · ${totalMin}분`;
+    }
+  }
+
+  function renderFloor() {
+    const done = hasFloorToday();
+    els.floorPanel.classList.toggle('is-done', done);
+    els.floorStatus.hidden = !done;
+    els.floorDesc.textContent = done
+      ? '오늘 최소선을 남겼다. 더 움직이지 않아도 된다.'
+      : '힘이 없는 날에는 여기까지만 하고 끝낸다.';
+    els.floorStart.textContent = done ? '한 번 더 10분 시작' : '바깥 공기 10분 시작';
+    els.floorStart.className = done ? 'btn quiet' : 'btn';
+    els.floorQuick.hidden = done;
+
+    // 한 화면에 채운 단추 하나 원칙: 최소선이 채워졌으면 현재 갈래의 주 행동 단추를 채운다
+    const fillBranch = done && !active;
+    els.walkStart.className = fillBranch && ui.branch === 'walk' ? 'btn' : 'btn quiet';
+    els.deskStart.className = fillBranch && ui.branch === 'desk' ? 'btn' : 'btn quiet';
+    els.wiiLog.className = fillBranch && ui.branch === 'wii' ? 'btn' : 'btn quiet';
+  }
+
+  function renderActivePanel() {
+    if (!active) {
+      els.activePanel.hidden = true;
+      return;
+    }
+    els.activePanel.hidden = false;
+    const isRunning = !active.done && active.pausedRemainSec == null;
+    els.activeDot.hidden = !isRunning;
+
+    const kindMap = { floor: '최소선', walk: '바깥 걷기', desk: '책상 사이 풀기' };
+    els.activeKind.textContent = kindMap[active.kind] || '';
+    els.activeName.textContent = active.label;
+
+    if (active.done) {
+      els.activeState.textContent = '시간이 끝났다';
+    } else if (active.pausedRemainSec != null) {
+      els.activeState.textContent = '일시정지';
+    } else {
+      els.activeState.textContent = '진행 중';
+    }
+
+    const remain = currentRemainSec(Date.now());
+    const text = formatMMSS(remain);
+    els.activeClock.textContent = text;
+    lastClockText = text;
+
+    const isDesk = active.kind === 'desk';
+    els.activeSteps.hidden = !isDesk;
+    els.activeStepName.hidden = !isDesk;
+    els.actPrev.hidden = !isDesk;
+    els.actNext.hidden = !isDesk;
+    els.activeWalkChecks.hidden = isDesk;
+
+    if (isDesk) {
+      const step = DESK_STEPS[active.stepIdx] || DESK_STEPS[0];
+      els.activeStepName.textContent = active.done
+        ? '네 단계를 마쳤다'
+        : `${active.stepIdx + 1}/${DESK_STEPS.length} · ${step.part}`;
+      els.activeStepCue.textContent = active.done
+        ? '아래에서 몸 상태 한 줄을 적고 기록을 남긴다.'
+        : step.cue;
+
+      els.activeSteps.innerHTML = '';
+      DESK_STEPS.forEach((st, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-cell' + (i < active.stepIdx || active.done ? ' done' : '');
+        if (!active.done && i === active.stepIdx) btn.setAttribute('aria-current', 'step');
+        btn.textContent = `${i + 1}. ${st.part}`;
+        btn.addEventListener('click', () => jumpDeskStep(i));
+        els.activeSteps.appendChild(btn);
+      });
+      els.actPrev.disabled = active.stepIdx <= 0;
+      els.actNext.disabled = active.stepIdx >= DESK_STEPS.length - 1;
+    } else {
+      els.activeStepCue.textContent = active.done
+        ? '시간이 끝났다. 햇빛과 바깥 공기 여부를 확인하고 기록을 남긴다.'
+        : '바깥 공기를 쐬며 천천히 걷는다. 화면을 꺼 두어도 시간이 이어진다.';
+      document.querySelectorAll('[data-active-tag]').forEach(btn => {
+        const tag = btn.getAttribute('data-active-tag');
+        btn.setAttribute('aria-pressed', active.tags.includes(tag) ? 'true' : 'false');
+      });
+    }
+
+    els.actPause.hidden = active.done;
+    els.actPause.textContent = active.pausedRemainSec != null ? '이어서' : '일시정지';
+    els.actFinish.textContent = active.done ? '기록하고 닫기' : '기록하고 끝';
+  }
+
+  function renderBranches() {
+    document.querySelectorAll('[role="tab"]').forEach(tab => {
+      const name = tab.getAttribute('data-branch');
+      const sel = name === ui.branch;
+      tab.setAttribute('aria-selected', sel ? 'true' : 'false');
+      tab.tabIndex = sel ? 0 : -1;
+      const panel = $('panel-' + name);
+      if (panel) panel.hidden = !sel;
+    });
+
+    document.querySelectorAll('[data-walk-min]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-walk-min')) === ui.walkMin ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-walk-tag]').forEach(btn => {
+      const tag = btn.getAttribute('data-walk-tag');
+      btn.setAttribute('aria-pressed', ui.walkTags.includes(tag) ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-desk-sec]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-desk-sec')) === ui.deskSec ? 'true' : 'false');
+    });
+    els.deskStepList.innerHTML = '';
+    DESK_STEPS.forEach((st, i) => {
+      const li = document.createElement('li');
+      li.className = 'step-item';
+      const num = document.createElement('span');
+      num.className = 'step-num tnum';
+      num.textContent = String(i + 1);
+      const body = document.createElement('div');
+      const part = document.createElement('div');
+      part.className = 'step-part';
+      part.textContent = st.part;
+      const cue = document.createElement('p');
+      cue.className = 'step-cue';
+      cue.textContent = st.cue;
+      body.appendChild(part);
+      body.appendChild(cue);
+      const dur = document.createElement('span');
+      dur.className = 'step-dur tnum';
+      dur.textContent = `${ui.deskSec}초`;
+      li.appendChild(num);
+      li.appendChild(body);
+      li.appendChild(dur);
+      els.deskStepList.appendChild(li);
+    });
+
+    document.querySelectorAll('[data-wii-cat]').forEach(btn => {
+      const cat = btn.getAttribute('data-wii-cat');
+      btn.setAttribute('aria-pressed', ui.wiiCats.includes(cat) ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-wii-min]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-wii-min')) === ui.wiiMin ? 'true' : 'false');
+    });
+  }
+
+  function renderLog() {
+    const todayKey = kstKey();
+    const items = getTodayEntries();
+
+    els.todayTotal.textContent = items.length > 0
+      ? `${items.reduce((s, e) => s + (e.minutes || 0), 0)}분`
+      : '';
+
+    els.todayList.innerHTML = '';
+    els.todayEmpty.hidden = items.length > 0;
+    els.todayList.hidden = items.length === 0;
+
+    items.forEach(entry => {
+      const li = document.createElement('li');
+      li.className = 'today-item';
+
+      const main = document.createElement('div');
+      main.className = 'log-main';
+
+      const head = document.createElement('div');
+      head.className = 'log-head';
+      const name = document.createElement('span');
+      name.className = 'log-name';
+      name.textContent = entry.label;
+      const meta = document.createElement('span');
+      meta.className = 'log-meta tnum';
+      meta.textContent = `${entry.minutes}분 · ${entry.at}`;
+      head.appendChild(name);
+      head.appendChild(meta);
+      main.appendChild(head);
+
+      if (entry.tags && entry.tags.length > 0) {
+        const tags = document.createElement('p');
+        tags.className = 'log-tags';
+        tags.textContent = entry.tags.join(' · ');
+        main.appendChild(tags);
+      }
+      if (entry.note) {
+        const note = document.createElement('p');
+        note.className = 'log-note';
+        note.textContent = entry.note;
+        main.appendChild(note);
+      }
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del-btn';
+      del.textContent = '지우기';
+      del.setAttribute('aria-label', `${entry.label} 기록 지우기`);
+      del.addEventListener('click', () => removeEntry(todayKey, entry.id));
+
+      li.appendChild(main);
+      li.appendChild(del);
+      els.todayList.appendChild(li);
+    });
+
+    // 오늘 몸 상태 메모 (포커스 중이 아닐 때만 동기화)
+    if (document.activeElement !== els.dayNoteInput) {
+      els.dayNoteInput.value = dayNotes[todayKey] || '';
+    }
+    if (dayNotes[todayKey]) {
+      els.dayNoteStatus.hidden = false;
+      els.dayNoteStatus.textContent = '오늘 메모가 저장되어 있다.';
+    } else {
+      els.dayNoteStatus.hidden = true;
+    }
+
+    // 최근 7일 (빈 날은 빈칸)
+    const keys = recentKeys(7);
+    els.weekList.innerHTML = '';
+    keys.forEach(k => {
+      const li = document.createElement('li');
+      li.className = 'week-row' + (k === todayKey ? ' is-today' : '');
+
+      const dt = document.createElement('span');
+      dt.className = 'week-date tnum';
+      dt.textContent = kstShortLabel(k);
+
+      const content = document.createElement('div');
+      content.className = 'week-content';
+
+      const dayEntries = Array.isArray(logs[k]) ? logs[k] : [];
+      const dayNote = (dayNotes[k] || '').trim();
+
+      if (dayEntries.length > 0) {
+        const summary = document.createElement('div');
+        summary.className = 'week-summary';
+        summary.textContent = dayEntries
+          .slice()
+          .reverse()
+          .map(e => `${e.label} ${e.minutes}분`)
+          .join(' · ');
+        content.appendChild(summary);
+      }
+      if (dayNote) {
+        const noteEl = document.createElement('p');
+        noteEl.className = 'week-note';
+        noteEl.textContent = dayNote;
+        content.appendChild(noteEl);
+      }
+
+      li.appendChild(dt);
+      li.appendChild(content);
+      els.weekList.appendChild(li);
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderActivePanel();
+    renderFloor();
+    renderBranches();
+    renderLog();
+  }
+
+  // 이벤트 연결
+  els.noticeClose.addEventListener('click', () => { els.noticeBar.hidden = true; });
+
+  els.floorStart.addEventListener('click', () => {
+    startSession({
+      kind: 'floor',
+      label: '바깥 공기 10분',
+      totalSec: 600,
+      tags: ['햇빛', '바깥 공기'],
+      note: ''
+    });
+  });
+
+  els.floorQuick.addEventListener('click', () => {
+    addEntry({
+      kind: 'floor',
+      label: '바깥 공기 10분',
+      minutes: 10,
+      tags: ['바깥 공기'],
+      note: ''
+    });
+  });
+
+  // 탭 전환 + 키보드 좌우 이동
+  const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+  function selectBranch(name, focusTab) {
+    ui.branch = name;
+    saveJSON(KEY_UI, ui);
+    try { history.replaceState(null, '', '#' + name); } catch (_) {}
+    renderFloor();
+    renderBranches();
+    if (focusTab) {
+      const t = $('tab-' + name);
+      if (t) t.focus();
+    }
+  }
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectBranch(btn.getAttribute('data-branch'), false));
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectBranch(tabBtns[(idx + 1) % tabBtns.length].getAttribute('data-branch'), true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectBranch(tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length].getAttribute('data-branch'), true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        selectBranch(tabBtns[0].getAttribute('data-branch'), true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        selectBranch(tabBtns[tabBtns.length - 1].getAttribute('data-branch'), true);
+      }
+    });
+  });
+
+  // 갈래 1: 바깥 걷기
+  document.querySelectorAll('[data-walk-min]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ui.walkMin = Number(btn.getAttribute('data-walk-min'));
+      saveJSON(KEY_UI, ui);
+      renderBranches();
+    });
+  });
+  document.querySelectorAll('[data-walk-tag]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-walk-tag');
+      if (ui.walkTags.includes(tag)) ui.walkTags = ui.walkTags.filter(t => t !== tag);
+      else ui.walkTags.push(tag);
+      saveJSON(KEY_UI, ui);
+      renderBranches();
+    });
+  });
+  els.walkStart.addEventListener('click', () => {
+    startSession({
+      kind: 'walk',
+      label: `바깥 걷기 ${ui.walkMin}분`,
+      totalSec: ui.walkMin * 60,
+      tags: ui.walkTags,
+      note: els.walkNote.value
+    });
+    els.walkNote.value = '';
+  });
+  els.walkLog.addEventListener('click', () => {
+    addEntry({
+      kind: 'walk',
+      label: '바깥 걷기',
+      minutes: ui.walkMin,
+      tags: ui.walkTags,
+      note: els.walkNote.value
+    });
+    els.walkNote.value = '';
+  });
+
+  // 갈래 2: 책상 사이 풀기
+  document.querySelectorAll('[data-desk-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ui.deskSec = Number(btn.getAttribute('data-desk-sec'));
+      saveJSON(KEY_UI, ui);
+      renderBranches();
+    });
+  });
+  els.deskStart.addEventListener('click', () => {
+    startSession({
+      kind: 'desk',
+      label: '책상 사이 풀기',
+      stepIdx: 0,
+      stepSec: ui.deskSec,
+      totalSec: ui.deskSec * DESK_STEPS.length,
+      tags: [],
+      note: els.deskNote.value
+    });
+    els.deskNote.value = '';
+  });
+  els.deskLog.addEventListener('click', () => {
+    addEntry({
+      kind: 'desk',
+      label: '책상 사이 풀기',
+      minutes: Math.round((ui.deskSec * DESK_STEPS.length) / 60),
+      tags: ['목 · 어깨 · 손목 · 허리'],
+      note: els.deskNote.value
+    });
+    els.deskNote.value = '';
+  });
+
+  // 갈래 3: Wii Fit Plus
+  document.querySelectorAll('[data-wii-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-wii-cat');
+      if (ui.wiiCats.includes(cat)) {
+        if (ui.wiiCats.length > 1) ui.wiiCats = ui.wiiCats.filter(c => c !== cat);
+      } else {
+        ui.wiiCats.push(cat);
+      }
+      saveJSON(KEY_UI, ui);
+      renderBranches();
+    });
+  });
+  document.querySelectorAll('[data-wii-min]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ui.wiiMin = Number(btn.getAttribute('data-wii-min'));
+      saveJSON(KEY_UI, ui);
+      renderBranches();
+    });
+  });
+  els.wiiLog.addEventListener('click', () => {
+    const ordered = ['근력', '유산소', '밸런스'].filter(c => ui.wiiCats.includes(c));
+    addEntry({
+      kind: 'wii',
+      label: 'Wii Fit Plus',
+      minutes: ui.wiiMin,
+      tags: ordered,
+      note: els.wiiNote.value
+    });
+    els.wiiNote.value = '';
+  });
+
+  // 지금 판 컨트롤
+  document.querySelectorAll('[data-active-tag]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!active) return;
+      const tag = btn.getAttribute('data-active-tag');
+      if (active.tags.includes(tag)) active.tags = active.tags.filter(t => t !== tag);
+      else active.tags.push(tag);
+      saveJSON(KEY_ACTIVE, active);
+      renderActivePanel();
+    });
+  });
+  els.activeNote.addEventListener('input', () => {
+    if (!active) return;
+    active.note = els.activeNote.value;
+    saveJSON(KEY_ACTIVE, active);
+  });
+  els.actPause.addEventListener('click', togglePause);
+  els.actPrev.addEventListener('click', () => active && jumpDeskStep(active.stepIdx - 1));
+  els.actNext.addEventListener('click', () => active && jumpDeskStep(active.stepIdx + 1));
+  els.actFinish.addEventListener('click', finishSession);
+  els.actCancel.addEventListener('click', cancelSession);
+
+  // 오늘 몸 상태 메모
+  function saveDayNote() {
+    const key = kstKey();
+    const val = els.dayNoteInput.value.trim();
+    if (val) dayNotes[key] = val;
+    else delete dayNotes[key];
+    saveJSON(KEY_NOTES, dayNotes);
+    renderLog();
+    announce(val ? '몸 상태 메모를 저장했다.' : '몸 상태 메모를 비웠다.');
+  }
+  els.dayNoteSave.addEventListener('click', saveDayNote);
+  els.dayNoteInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveDayNote(); }
+  });
+
+  // 탭 숨김 시 시계 정지, 돌아오면 재계산
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopTick();
+    } else if (active) {
+      syncClock(true);
+      startTick();
+    }
+  });
+
+  // 초기 복원 및 렌더링
+  if (active) {
+    els.activeNote.value = active.note || '';
+    advanceIfNeeded(Date.now());
+  }
+  renderAll();
+  if (active && !active.done && active.pausedRemainSec == null) {
+    startTick();
+  }
+})();
+</script>
+</body>
+</html>

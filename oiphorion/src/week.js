@@ -63,7 +63,7 @@ const WEEK = (() => {
       if (d.hatLost) g += hatSvg(x + 16, y + 10, 38);
       if (d.trampolineBreaks) g += trampBroken(x - 14, y + 16);
     });
-    const sx = P[6][0], sy = P[6][1], label = sun ? "일요일 점프 보기" : "일요일 꼭대기";
+    const sx = P[6][0], sy = P[6][1], label = sun ? "일요일 점프 보기" : "일요일 정상";
     g += `<g class="wk-summit${sun ? " on" : ""}" id="wkSummit" ${sun ? 'role="button" tabindex="0"' : 'role="img"'} aria-label="${label}">` +
          `<rect x="${sx-34}" y="${sy-52}" width="68" height="62" fill="transparent"/>` +
          `<line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy-34}" stroke="#10243f" stroke-width="2.5"/>` +
@@ -143,7 +143,7 @@ const WEEK = (() => {
     const w = JOURNEY.week(), pr = JOURNEY.progress();
     const alive = pj ? pj.result === "advance" : w.trampolineAlive;
     const ending = pj ? !!pj.ending : (alive && pr.map === 5);
-    $("wkJumpText").textContent = !alive ? "이번 주는 같은 맵에서 다시" : ending ? "하얀 문 너머로 — 2회차 시작" : `다음 맵으로! · ${MAPS[Math.min(pr.map,4)].name}`;
+    $("wkJumpText").textContent = !alive ? "이번 주는 같은 맵에서 다시" : ending ? "하얀 문 너머로 — 2회차 시작" : `다음 맵으로 · ${MAPS[Math.min(pr.map,4)].name}`;
     jumpEl.className = "wk-jump" + (alive ? "" : " stay") + (alive && ending ? " ending" : "");
     const boy=$('dwarf').querySelector('.dw-boy').cloneNode(true);
     boy.querySelector('.dw-strap')?.remove();
